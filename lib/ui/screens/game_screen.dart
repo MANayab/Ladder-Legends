@@ -402,7 +402,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       builder: (context, _) {
         final t = _diceThrowing ? _diceAnim.value : 0.0;
         var center = _diceAtRest ? _lastDiceEnd : _lastDiceStart;
-        var rx = 0.0, ry = 0.0, rz = 0.0;
+        var rx = -0.38, ry = -0.42, rz = 0.0;
         if (_diceThrowing) {
           final eased = Curves.easeInOutCubic.transform(t);
           final arcHeight = _diceReduceMotion ? 42.0 : 100.0;
