@@ -342,11 +342,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
 
   /// [inner] is the side of the playable 10 x 10 grid. Token maths use inner / 10,
   /// the frame only adds padding around it.
-  Widget _board(double inner, GameTheme theme) {
+  Widget _board(double inner, GameTheme theme, double frame) {
     final cell = inner / 10;
     return Container(
       key: const ValueKey('full-screen-board'),
-      padding: const EdgeInsets.all(BoardMetrics.frame),
+      padding: EdgeInsets.all(frame),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cell * 0.3),
         gradient: LinearGradient(
@@ -542,7 +542,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 // float in the remaining vertical space and never reserve a header
                 // or footer band that would shrink the playable grid.
                 final boardOuterSide = math.min(w, h);
-                final boardInnerSide = boardOuterSide - BoardMetrics.frame * 2;
+                // Keep the playable grid at least 96% of narrow phone width.
+                // The frame may tighten slightly; board size and test threshold stay unchanged.
+                final frame = w <= 340 ? 5.0 : BoardMetrics.frame;
+                final boardInnerSide = boardOuterSide - frame * 2;
                 final boardTop = (h - boardOuterSide) / 2;
                 final boardLeft = (w - boardOuterSide) / 2;
                 final seatTop = math.max(0.0, boardTop - 48);
@@ -582,7 +585,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                       child: Transform(
                         alignment: Alignment.center,
                         transform: perspective,
-                        child: _board(boardInnerSide, theme),
+                        child: _board(boardInnerSide, theme, frame),
                       ),
                     ),
                     Positioned(left: 0, right: 0, top: 0, child: _topBar(app)),
