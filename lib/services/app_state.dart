@@ -24,6 +24,8 @@ class AppState extends ChangeNotifier {
   bool haptics = true;
   bool flatView = false;
   bool reduceEffects = false;
+  /// 0 = full width/gentle tilt, 1 = 96% width/gentle tilt, 2 = full width/flat.
+  int boardPresentation = 0;
   int themeIndex = 0;
   int playerCount = 2;
   GameMode mode = GameMode.vsComputer;
@@ -66,6 +68,7 @@ class AppState extends ChangeNotifier {
       haptics = p.getBool('haptics') ?? true;
       flatView = p.getBool('flatView') ?? false;
       reduceEffects = p.getBool('reduceEffects') ?? false;
+      boardPresentation = (p.getInt('boardPresentation') ?? 0).clamp(0, 2).toInt();
       themeIndex = (p.getInt('theme') ?? 0).clamp(0, kThemes.length - 1).toInt();
       playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
       mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
@@ -98,6 +101,7 @@ class AppState extends ChangeNotifier {
       await p.setBool('haptics', haptics);
       await p.setBool('flatView', flatView);
       await p.setBool('reduceEffects', reduceEffects);
+      await p.setInt('boardPresentation', boardPresentation);
       await p.setInt('theme', themeIndex);
       await p.setInt('count', playerCount);
       await p.setInt('mode', mode.index);
@@ -147,6 +151,11 @@ class AppState extends ChangeNotifier {
 
   void setReduceEffects(bool v) {
     reduceEffects = v;
+    _commit();
+  }
+
+  void setBoardPresentation(int value) {
+    boardPresentation = value.clamp(0, 2).toInt();
     _commit();
   }
 
