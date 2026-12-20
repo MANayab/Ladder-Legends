@@ -48,6 +48,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   late final List<Mood> _moods;
   late final AnimationController _anim;
   late final AnimationController _pulse;
+  late final AnimationController _diceAnim;
+  Offset _lastDiceStart = Offset.zero;
+  Offset _lastDiceEnd = Offset.zero;
+  bool _diceThrowing = false;
+  bool _diceAtRest = false;
+  bool _diceReduceMotion = false;
+  int _bouncePlayed = 0;
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   Timer? _cpuTimer;
 
@@ -78,6 +85,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     _moods = List<Mood>.filled(cfg.players.length, Mood.idle);
     _anim = AnimationController(vsync: this);
     _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
+    _diceAnim = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150));
+    _diceAnim.addListener(_onDiceFrame);
     _status = _turnText();
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeCpuTurn());
   }
@@ -87,6 +96,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     WidgetsBinding.instance.removeObserver(this);
     _cpuTimer?.cancel();
     _anim.dispose();
+    _diceAnim.removeListener(_onDiceFrame);
+    _diceAnim.dispose();
     _pulse.dispose();
     _frame.dispose();
     super.dispose();
@@ -117,6 +128,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       _cpuTimer = Timer(const Duration(milliseconds: 750), () {
         if (mounted && !_paused) _takeTurn();
       });
+    }
+  }
+
+  void _onDiceFrame() {
+    if (!mounted || _diceReduceMotion || !_diceThrowing) return;
+    final t = _diceAnim.value;
+    const marks = [0.72, 0.81, 0.90];
+    while (_bouncePlayed < marks.length && t >= marks[_bouncePlayed]) {
+      _bouncePlayed++;
+      AudioService.instance.play(Sfx.diceBounce);
     }
   }
 
@@ -157,22 +178,39 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     _busy = true;
     _cpuTimer?.cancel();
 
-    // Resolve the move in game state before updating the static die face.
+    // The engine determines the result before the visual throw begins.
     final roll = cfg.isCpu ? AiPlayer.chooseRoll(_engine, cfg.ai) : _engine.dice.roll();
     final result = _engine.preview(roll);
+    _diceReduceMotion = _app.reduceEffects || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
+    _bouncePlayed = 0;
     setState(() {
       _diceValue = roll;
+      _diceThrowing = true;
+      _diceAtRest = false;
       _status = '${cfg.name} rolled ${roll}…';
     });
     AudioService.instance.play(Sfx.dice);
-    _app.mediumHaptic();
-    await Future<void>.delayed(const Duration(milliseconds: 380));
+    _diceAnim.duration = Duration(milliseconds: _diceReduceMotion ? 430 : 1150);
+    try {
+      await _diceAnim.forward(from: 0).orCancel;
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _diceThrowing = false;
+      _diceAtRest = true;
+    });
+    AudioService.instance.play(Sfx.diceSettle);
+    _app.lightHaptic();
+    await Future<void>.delayed(Duration(milliseconds: _diceReduceMotion ? 100 : 320));
     if (!mounted) return;
 
     if (!cfg.isCpu && roll == 6) _sixes++;
     _engine.applyRoll(roll);
     await _animateMove(result, cfg);
     if (!mounted) return;
+    _diceAtRest = false;
 
     if (_engine.isOver) {
       await _finish();
