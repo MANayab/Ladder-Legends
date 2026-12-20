@@ -43,7 +43,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 80));
         expect(tester.takeException(), isNull);
         for (var i = 1; i <= count; i++) {
-          expect(find.text('Player $i'), findsOneWidget);
+          final expectedName = i == 1 ? 'Player $i' : 'Player $i 🤖';
+          expect(find.text(expectedName), findsOneWidget);
         }
         final board = tester.getSize(find.byWidgetPredicate(
           (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'BoardPainter',
@@ -75,6 +76,9 @@ void main() {
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
       await tester.tap(find.text('Human'));
       expect(dice.calls, 1);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 260));
     });
 
     testWidgets('tapping the active human seat triggers one roll', (tester) async {
@@ -95,6 +99,9 @@ void main() {
 
       await tester.tap(find.text('Human'));
       expect(dice.calls, 1);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 260));
     });
 
     testWidgets('roll taps are ignored during a CPU turn', (tester) async {
