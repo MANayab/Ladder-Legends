@@ -154,14 +154,14 @@ class BoardPainter extends CustomPainter {
     final r = unit * 0.06;
     final lightEdge = Path()
       ..moveTo(rect.left + r, rect.top + unit * 0.01)
-      ..lineTo(rect.right - r, rect.top + cell * 0.01)
-      ..moveTo(rect.left + cell * 0.01, rect.top + r)
-      ..lineTo(rect.left + cell * 0.01, rect.bottom - r);
+      ..lineTo(rect.right - r, rect.top + unit * 0.01)
+      ..moveTo(rect.left + unit * 0.01, rect.top + r)
+      ..lineTo(rect.left + unit * 0.01, rect.bottom - r);
     final darkEdge = Path()
-      ..moveTo(rect.left + r, rect.bottom - cell * 0.01)
-      ..lineTo(rect.right - r, rect.bottom - cell * 0.01)
-      ..moveTo(rect.right - cell * 0.01, rect.top + r)
-      ..lineTo(rect.right - cell * 0.01, rect.bottom - r);
+      ..moveTo(rect.left + r, rect.bottom - unit * 0.01)
+      ..lineTo(rect.right - r, rect.bottom - unit * 0.01)
+      ..moveTo(rect.right - unit * 0.01, rect.top + r)
+      ..lineTo(rect.right - unit * 0.01, rect.bottom - r);
     final edgeWidth = material == TileMaterial.stone ? unit * 0.04 : unit * 0.022;
     canvas.drawPath(
       lightEdge,
@@ -197,7 +197,7 @@ class BoardPainter extends CustomPainter {
       for (var i = 0; i < 4; i++) {
         canvas.drawCircle(
           Offset(rect.left + rng.nextDouble() * rect.width, rect.top + rng.nextDouble() * rect.height),
-          cell * (0.012 + rng.nextDouble() * 0.018),
+          unit * (0.012 + rng.nextDouble() * 0.018),
           Paint()..color = Colors.black.withValues(alpha: 0.10),
         );
       }
@@ -218,7 +218,7 @@ class BoardPainter extends CustomPainter {
       canvas,
       text,
       plate.center,
-      boardTextStyle(cell * 0.125, theme.numberFg, weight: FontWeight.w700, letterSpacing: unit * 0.018),
+      boardTextStyle(unit * 0.125, theme.numberFg, weight: FontWeight.w700, letterSpacing: unit * 0.018),
     );
   }
 
