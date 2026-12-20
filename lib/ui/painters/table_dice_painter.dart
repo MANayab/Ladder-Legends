@@ -84,7 +84,7 @@ class DiceThrowPainter extends CustomPainter {
         path.lineTo(p.dx, p.dy);
       }
       path.close();
-      final brightness = (0.70 + (item.depth + 1) * 0.13).clamp(0.55, 1.0);
+      final brightness = (0.70 + (item.depth + 1) * 0.13).clamp(0.55, 1.0).toDouble();
       final base = Color.lerp(theme.tileA, Colors.white, 0.78)!;
       final lit = Color.lerp(base, Colors.white, (brightness - 0.7) * 0.8)!;
       canvas.drawPath(
