@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../../logic/board_geometry.dart';
 import '../../models/board_layout.dart';
 import '../../theme/game_theme.dart';
-import 'shapes.dart';
 
 /// One snake of a layout. [index] decides its species, colours and wiggle.
 class SnakeSpec {
