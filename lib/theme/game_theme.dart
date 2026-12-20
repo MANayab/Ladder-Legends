@@ -41,6 +41,11 @@ class GameTheme {
     required this.tileStart,
     required this.tileEnd,
     required this.numberColor,
+    required this.frameA,
+    required this.frameB,
+    required this.grout,
+    required this.numberBg,
+    required this.numberFg,
     required this.border,
     required this.panel,
     required this.ladderStyle,
@@ -63,6 +68,11 @@ class GameTheme {
   final Color tileStart;
   final Color tileEnd;
   final Color numberColor;
+  final Color frameA;
+  final Color frameB;
+  final Color grout;
+  final Color numberBg;
+  final Color numberFg;
   final Color border;
   final Color panel;
   final LadderStyle ladderStyle;
@@ -83,11 +93,16 @@ const GameTheme kCandyMeadow = GameTheme(
   brightness: Brightness.light,
   seed: Color(0xFF6A3DC8),
   background: [Color(0xFFFFE6F2), Color(0xFFEDE3FF), Color(0xFFDDF8F0)],
-  tileA: Color(0xFFFFD9E8),
-  tileB: Color(0xFFD9F1FF),
+  tileA: Color(0xFFFFF0F6),
+  tileB: Color(0xFFE3F4FF),
   tileStart: Color(0xFFBFF2D6),
   tileEnd: Color(0xFFFFE08A),
   numberColor: Color(0xFF6B4E8C),
+  frameA: Color(0xFFFF9CC4),
+  frameB: Color(0xFFB48CF2),
+  grout: Color(0xFFE8B7D4),
+  numberBg: Color(0xF2503A78),
+  numberFg: Color(0xFFFFFFFF),
   border: Color(0xFFA77BD6),
   panel: Color(0xCCFFFFFF),
   ladderStyle: LadderStyle.wood,
@@ -112,10 +127,15 @@ const GameTheme kNeonNight = GameTheme(
   seed: Color(0xFF7C4DFF),
   background: [Color(0xFF120A2B), Color(0xFF1E1052), Color(0xFF062A3A)],
   tileA: Color(0xFF1E1550),
-  tileB: Color(0xFF2A1C6E),
+  tileB: Color(0xFF2B1F75),
   tileStart: Color(0xFF0E5A55),
   tileEnd: Color(0xFF6B5410),
   numberColor: Color(0xFF8FEBFF),
+  frameA: Color(0xFF00E5FF),
+  frameB: Color(0xFF7C4DFF),
+  grout: Color(0xFF090626),
+  numberBg: Color(0xF2060321),
+  numberFg: Color(0xFF7DF9FF),
   border: Color(0xFF00E5FF),
   panel: Color(0x66000000),
   ladderStyle: LadderStyle.crystal,
@@ -139,11 +159,16 @@ const GameTheme kJungleRuins = GameTheme(
   brightness: Brightness.dark,
   seed: Color(0xFF2E7D32),
   background: [Color(0xFF12331F), Color(0xFF284A2A), Color(0xFF4A3A22)],
-  tileA: Color(0xFF6E8456),
-  tileB: Color(0xFF5D7249),
+  tileA: Color(0xFF7E9266),
+  tileB: Color(0xFF6C7F57),
   tileStart: Color(0xFF8FC27A),
   tileEnd: Color(0xFFD9B75A),
   numberColor: Color(0xFFF6EDC9),
+  frameA: Color(0xFF9A6A35),
+  frameB: Color(0xFF5A381B),
+  grout: Color(0xFF3B4630),
+  numberBg: Color(0xF22B2618),
+  numberFg: Color(0xFFF6EDC9),
   border: Color(0xFFC9A25A),
   panel: Color(0x55000000),
   ladderStyle: LadderStyle.vine,
