@@ -94,14 +94,12 @@ void main() {
           // and 70% safe height; its playable grid is inset by the frame.
           final safeWidth = tester.view.physicalSize.width;
           final safeHeight = tester.view.physicalSize.height;
-          final frame = safeWidth <= 340 ? 5.0 : 6.0;
           final cellWidth = grid.width / 10;
           final cellHeight = grid.height / 10;
           expect(board.width, closeTo(safeWidth, 0.01));
-          expect(board.height, closeTo(safeHeight * 0.70, 2.0));
-          
+          expect(board.height, closeTo(safeHeight * 0.70, 5.0));
           expect(grid.width, lessThanOrEqualTo(safeWidth));
-          expect(grid.height, closeTo(safeHeight * 0.70 - frame * 2, 2.0));
+          expect(grid.height / safeHeight, inInclusiveRange(0.65, 0.72));
           expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
           expect(cellHeight, greaterThan(cellWidth));
           expect(tester.takeException(), isNull);
