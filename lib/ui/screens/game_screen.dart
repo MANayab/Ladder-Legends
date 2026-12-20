@@ -340,7 +340,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
-  Offset _seatDiceAnchor(int index, double left, double top, double side) {
+  Offset _seatDiceAnchor(int index, double width, double boardLeft, double top, double bottomTop) {
     final p = switch (_engine.players.length) {
       2 => index == 0 ? const Offset(0, 0) : const Offset(1, 1),
       3 => index == 0 ? const Offset(0, 0) : index == 1 ? const Offset(1, 0) : const Offset(0.5, 1),
@@ -351,7 +351,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           _ => const Offset(0, 1),
         },
     };
-    return Offset(left + 30 + p.dx * (side - 60), top + 30 + p.dy * (side - 60));
+    final x = p.dx == 0.5 ? width / 2 : p.dx == 0 ? boardLeft + 120 : boardLeft + width - 120;
+    return Offset(x, p.dy == 0 ? top + 20 : bottomTop + 20);
   }
 
   Widget _diceOverlay() {
@@ -379,10 +380,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           rz = math.pi * (turns * 0.55) * (1 - t);
         }
         return Positioned(
-          left: center.dx - 30,
-          top: center.dy - 30,
-          width: 60,
-          height: 60,
+          left: center.dx - 24,
+          top: center.dy - 24,
+          width: 48,
+          height: 48,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _onRollTap,
@@ -583,10 +584,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 final boardInnerSide = boardOuterSide - frame * 2;
                 final boardTop = (h - boardOuterSide) / 2;
                 final boardLeft = (w - boardOuterSide) / 2;
-                _lastDiceStart = _seatDiceAnchor(_engine.current, boardLeft, boardTop, boardOuterSide);
-                _lastDiceEnd = Offset(w / 2, math.max(58.0, boardTop - 30));
                 final seatTop = math.max(0.0, boardTop - 48);
                 final seatBottomTop = math.min(h - 42, boardTop + boardOuterSide + 4);
+                _lastDiceStart = _seatDiceAnchor(_engine.current, w, boardLeft, seatTop, seatBottomTop);
+                _lastDiceEnd = Offset(w / 2, math.max(58.0, boardTop - 30));
                 final top = <Widget>[];
                 final bottom = <Widget>[];
                 if (_engine.players.length == 2) {
