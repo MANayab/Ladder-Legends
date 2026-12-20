@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../logic/ai.dart';
 import '../../logic/board_generator.dart';
+import '../../logic/dice.dart';
 import '../../logic/game_engine.dart';
 import '../../models/board_layout.dart';
 import '../../models/player_config.dart';
@@ -29,9 +30,10 @@ class _TokenVis {
 }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.config});
+  const GameScreen({super.key, required this.config, this.dice});
 
   final GameConfig config;
+  final Dice? dice;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -69,7 +71,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     _layout = (cfg.mode == GameMode.quickMatch || cfg.board == BoardDifficulty.random)
         ? BoardGenerator.generateRandom(rng)
         : BoardGenerator.forDifficulty(cfg.board);
-    _engine = GameEngine(layout: _layout, players: cfg.players, rules: _app.rules);
+    _engine = GameEngine(layout: _layout, players: cfg.players, rules: _app.rules, dice: widget.dice);
     _snakes = snakeSpecsFor(_layout);
     final start = SnakeGeometry.centerOf(1);
     _vis = [for (var i = 0; i < cfg.players.length; i++) _TokenVis(start.dx, start.dy)];
@@ -140,29 +142,35 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     _frame.value++;
   }
 
+  bool get _canHumanRoll =>
+      mounted && !_busy && !_engine.isOver && !_paused && !_engine.currentPlayer.config.isCpu;
+
+  void _onRollTap() {
+    if (_canHumanRoll) _takeTurn();
+  }
+
   Future<void> _takeTurn() async {
     if (_busy || _engine.isOver || !mounted) return;
-    _busy = true;
-    _cpuTimer?.cancel();
     final idx = _engine.current;
     final cfg = _engine.players[idx].config;
-    final roll = cfg.isCpu ? AiPlayer.chooseRoll(_engine, cfg.ai) : _engine.dice.roll();
+    if (!cfg.isCpu && !_canHumanRoll) return;
+    _busy = true;
+    _cpuTimer?.cancel();
 
+    // Resolve the move in game state before updating the static die face.
+    final roll = cfg.isCpu ? AiPlayer.chooseRoll(_engine, cfg.ai) : _engine.dice.roll();
+    final result = _engine.preview(roll);
     setState(() {
-      _status = '${cfg.name} rolls…';
+      _diceValue = roll;
+      _status = '${cfg.name} rolled ${roll}…';
     });
     AudioService.instance.play(Sfx.dice);
     _app.mediumHaptic();
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    setState(() {
-      _diceValue = roll;
-    });
     await Future<void>.delayed(const Duration(milliseconds: 380));
     if (!mounted) return;
 
     if (!cfg.isCpu && roll == 6) _sixes++;
-    final result = _engine.applyRoll(roll);
+    _engine.applyRoll(roll);
     await _animateMove(result, cfg);
     if (!mounted) return;
 
@@ -373,12 +381,36 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               ),
             ),
             Center(
-              child: IgnorePointer(
-                child: SizedBox(
-                  width: cell * 1.55,
-                  height: cell * 1.55,
-                  child: CustomPaint(painter: TableDicePainter(theme: theme, value: _diceValue,
-                    reduceEffects: _app.reduceEffects)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _onRollTap,
+                child: Semantics(
+                  button: true,
+                  label: _canHumanRoll ? 'Tap to roll dice' : 'Dice showing $_diceValue',
+                  child: SizedBox(
+                    width: cell * 2.15,
+                    height: cell * 2.45,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: cell * 1.55,
+                          height: cell * 1.55,
+                          child: CustomPaint(painter: TableDicePainter(
+                            theme: theme, value: _diceValue, reduceEffects: _app.reduceEffects)),
+                        ),
+                        const SizedBox(height: 2),
+                        if (_canHumanRoll)
+                          Text('TAP TO ROLL', style: TextStyle(
+                            color: theme.isDark ? Colors.white : theme.ink,
+                            fontSize: math.max(8, cell * 0.20),
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.1,
+                            shadows: [Shadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 4)],
+                          )),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -477,9 +509,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   Widget _tableSeat(int index) {
     final p = _engine.players[index];
     final active = index == _engine.current && !_engine.isOver;
+    final tappable = active && !p.config.isCpu && _canHumanRoll;
     return Semantics(
-      label: '${p.config.name}, ${p.config.isCpu ? 'computer' : 'human'}, square ${p.position}${active ? ', active player' : ''}',
-      child: _playerChip(index, _app.theme),
+      button: tappable,
+      label: '${p.config.name}, ${p.config.isCpu ? 'computer' : 'human'}, square ${p.position}${active ? ', active player' : ''}${tappable ? ', tap to roll' : ''}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: tappable ? _onRollTap : null,
+        child: _playerChip(index, _app.theme),
+      ),
     );
   }
 
