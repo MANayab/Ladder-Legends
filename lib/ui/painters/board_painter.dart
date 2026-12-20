@@ -48,13 +48,13 @@ class BoardMetrics {
 class NumberChip {
   NumberChip._();
 
-  static double fontSize(double cell) => cell * 0.37;
+  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.37;
 
-  static Rect rect(int square, double cell) {
+  static Rect rect(int square, double cellW, double cellH) {
     final c = BoardGeometry.cellOf(square);
     final digits = '$square'.length;
-    final w = cell * (digits >= 3 ? 0.76 : (digits == 2 ? 0.66 : 0.42));
-    return Rect.fromLTWH(c.col * cell + cell * 0.04, (9 - c.row) * cell + cell * 0.04, w, cell * 0.42);
+    final w = cellW * (digits >= 3 ? 0.76 : (digits == 2 ? 0.66 : 0.42));
+    return Rect.fromLTWH(c.col * cellW + cellW * 0.04, (9 - c.row) * cellH + cellH * 0.04, w, cellH * 0.42);
   }
 }
 
@@ -63,13 +63,13 @@ class NumberChip {
 class TokenMetrics {
   TokenMetrics._();
 
-  static double size(double cell) => cell * 0.56;
+  static double size(double cellW, double cellH) => math.min(cellW * 0.56, cellH * 0.52);
 
-  /// [center] is the square centre in cell units, [offsetUnits] a small sideways shift.
-  static Rect box(Offset center, double offsetUnits, double cell) {
-    final s = size(cell);
-    final cx = (center.dx + offsetUnits) * cell;
-    final bottom = (center.dy + 0.49) * cell;
+  /// [center] is in logical cell units; the destination character box stays square.
+  static Rect box(Offset center, double offsetUnits, double cellW, double cellH) {
+    final s = size(cellW, cellH);
+    final cx = (center.dx + offsetUnits) * cellW;
+    final bottom = (center.dy + 0.49) * cellH;
     return Rect.fromLTWH(cx - s / 2, bottom - s, s, s);
   }
 
@@ -85,41 +85,43 @@ class BoardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / 10;
-    final board = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(cell * 0.16));
+    final cellW = size.width / 10;
+    final cellH = size.height / 10;
+    final unit = math.min(cellW, cellH);
+    final board = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(unit * 0.16));
     canvas.save();
     canvas.clipRRect(board);
     canvas.drawRect(Offset.zero & size, Paint()..color = theme.grout);
 
-    final gap = cell * 0.03;
-    final radius = Radius.circular(cell * 0.06);
+    final gap = unit * 0.03;
+    final radius = Radius.circular(unit * 0.06);
     for (var sq = 1; sq <= 100; sq++) {
       final c = BoardGeometry.cellOf(sq);
-      final rect = Rect.fromLTWH(c.col * cell, (9 - c.row) * cell, cell, cell).deflate(gap);
-      _tile(canvas, RRect.fromRectAndRadius(rect, radius), rect, sq, (c.col + c.row).isEven, cell);
+      final rect = Rect.fromLTWH(c.col * cellW, (9 - c.row) * cellH, cellW, cellH).deflate(gap);
+      _tile(canvas, RRect.fromRectAndRadius(rect, radius), rect, sq, (c.col + c.row).isEven, cellW, cellH, unit);
     }
-    _start(canvas, cell);
-    _finish(canvas, cell);
+    _start(canvas, cellW, cellH, unit);
+    _finish(canvas, cellW, cellH, unit);
     canvas.restore();
 
     // Inlay line and a dark keyline just inside the frame.
     canvas.drawRRect(
-      board.deflate(cell * 0.03),
+      board.deflate(unit * 0.03),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.035
+        ..strokeWidth = unit * 0.035
         ..color = theme.inlay.withValues(alpha: 0.9),
     );
     canvas.drawRRect(
-      board.deflate(cell * 0.075),
+      board.deflate(unit * 0.075),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.02
+        ..strokeWidth = unit * 0.02
         ..color = Colors.black.withValues(alpha: 0.35),
     );
   }
 
-  void _tile(Canvas canvas, RRect rr, Rect rect, int sq, bool even, double cell) {
+  void _tile(Canvas canvas, RRect rr, Rect rect, int sq, bool even, double cellW, double cellH, double unit) {
     var base = even ? theme.tileA : theme.tileB;
     if (sq == 1) base = theme.tileStart;
     if (sq == 100) base = theme.tileEnd;
@@ -149,9 +151,9 @@ class BoardPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final r = cell * 0.06;
+    final r = unit * 0.06;
     final lightEdge = Path()
-      ..moveTo(rect.left + r, rect.top + cell * 0.01)
+      ..moveTo(rect.left + r, rect.top + unit * 0.01)
       ..lineTo(rect.right - r, rect.top + cell * 0.01)
       ..moveTo(rect.left + cell * 0.01, rect.top + r)
       ..lineTo(rect.left + cell * 0.01, rect.bottom - r);
@@ -160,7 +162,7 @@ class BoardPainter extends CustomPainter {
       ..lineTo(rect.right - r, rect.bottom - cell * 0.01)
       ..moveTo(rect.right - cell * 0.01, rect.top + r)
       ..lineTo(rect.right - cell * 0.01, rect.bottom - r);
-    final edgeWidth = material == TileMaterial.stone ? cell * 0.04 : cell * 0.022;
+    final edgeWidth = material == TileMaterial.stone ? unit * 0.04 : unit * 0.022;
     canvas.drawPath(
       lightEdge,
       Paint()
@@ -181,7 +183,7 @@ class BoardPainter extends CustomPainter {
     if (material == TileMaterial.lacquer) {
       // A soft gloss across the upper half of each lacquered tile.
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTRB(rect.left, rect.top, rect.right, rect.center.dy), Radius.circular(cell * 0.06)),
+        RRect.fromRectAndRadius(Rect.fromLTRB(rect.left, rect.top, rect.right, rect.top + cellH * 0.5), Radius.circular(unit * 0.06)),
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
@@ -202,57 +204,57 @@ class BoardPainter extends CustomPainter {
     }
   }
 
-  void _label(Canvas canvas, Rect cellRect, String text, double cell) {
+  void _label(Canvas canvas, Rect cellRect, String text, double cellW, double cellH, double unit) {
     final plate = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: Offset(cellRect.center.dx, cellRect.bottom - cell * 0.16),
-        width: cell * 0.84,
-        height: cell * 0.2,
+        center: Offset(cellRect.center.dx, cellRect.bottom - cellH * 0.16),
+        width: cellW * 0.84,
+        height: cellH * 0.2,
       ),
-      Radius.circular(cell * 0.06),
+      Radius.circular(unit * 0.06),
     );
     canvas.drawRRect(plate, Paint()..color = theme.numberBg);
     paintCenteredText(
       canvas,
       text,
       plate.center,
-      boardTextStyle(cell * 0.125, theme.numberFg, weight: FontWeight.w700, letterSpacing: cell * 0.018),
+      boardTextStyle(cell * 0.125, theme.numberFg, weight: FontWeight.w700, letterSpacing: unit * 0.018),
     );
   }
 
-  void _start(Canvas canvas, double cell) {
-    final r = Rect.fromLTWH(0, 9 * cell, cell, cell);
+  void _start(Canvas canvas, double cellW, double cellH, double unit) {
+    final r = Rect.fromLTWH(0, 9 * cellH, cellW, cellH);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = cell * 0.05
+      ..strokeWidth = unit * 0.05
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..color = Colors.white.withValues(alpha: 0.6);
     for (var i = 0; i < 2; i++) {
-      final x = r.left + cell * (0.60 + i * 0.14);
+      final x = r.left + cellW * (0.60 + i * 0.14);
       final path = Path()
-        ..moveTo(x, r.top + cell * 0.2)
-        ..lineTo(x + cell * 0.09, r.top + cell * 0.31)
-        ..lineTo(x, r.top + cell * 0.42);
+        ..moveTo(x, r.top + cellH * 0.2)
+        ..lineTo(x + cellW * 0.09, r.top + cellH * 0.31)
+        ..lineTo(x, r.top + cellH * 0.42);
       canvas.drawPath(path, p);
     }
-    _label(canvas, r, 'START', cell);
+    _label(canvas, r, 'START', cellW, cellH, unit);
   }
 
-  void _finish(Canvas canvas, double cell) {
-    final r = Rect.fromLTWH(0, 0, cell, cell);
-    final c = Offset(r.left + cell * 0.62, r.top + cell * 0.57);
+  void _finish(Canvas canvas, double cellW, double cellH, double unit) {
+    final r = Rect.fromLTWH(0, 0, cellW, cellH);
+    final c = Offset(r.left + cellW * 0.62, r.top + cellH * 0.57);
     final gold = Color.lerp(theme.tileEnd, Colors.black, 0.4)!;
     canvas.drawCircle(
       c,
-      cell * 0.15,
+      unit * 0.15,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.025
+        ..strokeWidth = unit * 0.025
         ..color = gold.withValues(alpha: 0.85),
     );
-    canvas.drawPath(starPath(c, cell * 0.11, cell * 0.045, points: 8), Paint()..color = gold.withValues(alpha: 0.9));
-    _label(canvas, r, 'FINISH', cell);
+    canvas.drawPath(starPath(c, unit * 0.11, unit * 0.045, points: 8), Paint()..color = gold.withValues(alpha: 0.9));
+    _label(canvas, r, 'FINISH', cellW, cellH, unit);
   }
 
   @override
@@ -267,18 +269,20 @@ class BoardNumbersPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / 10;
+    final cellW = size.width / 10;
+    final cellH = size.height / 10;
+    final unit = math.min(cellW, cellH);
     final fill = Paint()..color = theme.numberBg;
     final edge = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = cell * 0.016
+      ..strokeWidth = unit * 0.016
       ..color = theme.numberFg.withValues(alpha: 0.28);
     for (var sq = 1; sq <= 100; sq++) {
-      final rect = NumberChip.rect(sq, cell);
-      final rr = RRect.fromRectAndRadius(rect, Radius.circular(cell * 0.08));
+      final rect = NumberChip.rect(sq, cellW, cellH);
+      final rr = RRect.fromRectAndRadius(rect, Radius.circular(unit * 0.08));
       canvas.drawRRect(rr, fill);
       canvas.drawRRect(rr, edge);
-      var fontSize = NumberChip.fontSize(cell);
+      var fontSize = NumberChip.fontSize(cellW, cellH);
       var tp = _layout('$sq', fontSize);
       if (tp.width > rect.width * 0.92) {
         fontSize *= rect.width * 0.92 / tp.width;
