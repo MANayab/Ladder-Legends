@@ -36,20 +36,31 @@ class SnakeGeometry {
   }
 
   /// Points from the head (index 0) to the tail (last) along a smooth wave.
-  static List<Offset> build(int head, int tail, int index, {int samples = 36}) {
-    final a = centerOf(head);
-    final b = centerOf(tail);
+  static List<Offset> build(
+    int head,
+    int tail,
+    int index, {
+    int samples = 36,
+    double cellW = 1,
+    double cellH = 1,
+  }) {
+    final aCell = centerOf(head);
+    final bCell = centerOf(tail);
+    final a = Offset(aCell.dx * cellW, aCell.dy * cellH);
+    final b = Offset(bCell.dx * cellW, bCell.dy * cellH);
     final d = b - a;
     final len = d.distance;
     final n = len == 0 ? Offset.zero : Offset(-d.dy / len, d.dx / len);
-    final waves = math.max(2, (len * 0.55).round());
+    final waves = math.max(2, (len / math.min(cellW, cellH) * 0.55).round());
     final sign = index.isEven ? 1.0 : -1.0;
+    final unit = math.min(cellW, cellH);
     final pts = <Offset>[];
     for (var i = 0; i <= samples; i++) {
       final t = i / samples;
       final env = math.sqrt(math.sin(math.pi * t));
-      final off = math.sin(t * waves * math.pi) * 0.32 * env * sign;
-      pts.add(a + d * t + n * off);
+      final off = math.sin(t * waves * math.pi) * unit * 0.32 * env * sign;
+      final point = a + d * t + n * off;
+      pts.add(Offset(point.dx / cellW, point.dy / cellH));
     }
     return pts;
   }
@@ -64,17 +75,20 @@ class SnakeGeometry {
 
 /// Ladder geometry shared by the shadow pass and the drawing pass (pixels).
 class _LadderGeo {
-  _LadderGeo(int base, int top, double cell) {
-    final a0 = SnakeGeometry.centerOf(base) * cell;
-    final b0 = SnakeGeometry.centerOf(top) * cell;
+  _LadderGeo(int base, int top, double cellW, double cellH) {
+    final ac = SnakeGeometry.centerOf(base);
+    final bc = SnakeGeometry.centerOf(top);
+    final a0 = Offset(ac.dx * cellW, ac.dy * cellH);
+    final b0 = Offset(bc.dx * cellW, bc.dy * cellH);
+    final unit = math.min(cellW, cellH);
     final d0 = b0 - a0;
     final l0 = d0.distance;
     u = l0 == 0 ? const Offset(0, -1) : d0 / l0;
     n = Offset(-u.dy, u.dx);
-    a = a0 - u * (cell * 0.1);
-    b = b0 + u * (cell * 0.1);
+    a = a0 - u * (unit * 0.1);
+    b = b0 + u * (unit * 0.1);
     len = (b - a).distance;
-    half = cell * 0.12;
+    half = unit * 0.12;
   }
 
   late final Offset u;
@@ -84,7 +98,7 @@ class _LadderGeo {
   late final double len;
   late final double half;
 
-  int rungCount(double cell) => math.max(2, (len / (cell * 0.42)).floor());
+  int rungCount(double unit) => math.max(2, (len / (unit * 0.42)).floor());
 }
 
 void _seg(Canvas canvas, Offset p, Offset q, Color color, double width) {
@@ -99,7 +113,7 @@ void _seg(Canvas canvas, Offset p, Offset q, Color color, double width) {
 }
 
 /// Slim, tapering body: widest at the head, fine at the tail.
-double _snakeWidth(double cell, int i, int n) => cell * 0.24 * (1 - 0.7 * (i / (n - 1)));
+double _snakeWidth(double unit, int i, int n) => unit * 0.24 * (1 - 0.7 * (i / (n - 1)));
 
 /// Layer 2: ladders and snakes with soft cast shadows. Numbers are drawn above this layer.
 class BoardArtPainter extends CustomPainter {
@@ -110,46 +124,48 @@ class BoardArtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / 10;
+    final cellW = size.width / 10;
+    final cellH = size.height / 10;
+    final unit = math.min(cellW, cellH);
     final snakes = snakeSpecsFor(layout);
-    _castShadows(canvas, snakes, cell);
-    layout.ladders.forEach((base, top) => _ladder(canvas, base, top, cell));
+    _castShadows(canvas, snakes, cellW, cellH, unit);
+    layout.ladders.forEach((base, top) => _ladder(canvas, base, top, cellW, cellH, unit));
     for (final s in snakes) {
-      _snake(canvas, s, cell);
+      _snake(canvas, s, cellW, cellH, unit);
     }
   }
 
-  void _castShadows(Canvas canvas, List<SnakeSpec> snakes, double cell) {
-    final shift = Offset(cell * 0.04, cell * 0.07);
+  void _castShadows(Canvas canvas, List<SnakeSpec> snakes, double cellW, double cellH, double unit) {
+    final shift = Offset(unit * 0.04, unit * 0.07);
     canvas.saveLayer(
-      Rect.fromLTWH(0, 0, cell * 10, cell * 10).inflate(cell),
+      Rect.fromLTWH(0, 0, cellW * 10, cellH * 10).inflate(unit),
       Paint()
         ..color = Color(theme.isDark ? 0x80000000 : 0x4D000000)
-        ..imageFilter = ImageFilter.blur(sigmaX: cell * 0.045, sigmaY: cell * 0.045),
+        ..imageFilter = ImageFilter.blur(sigmaX: unit * 0.045, sigmaY: unit * 0.045),
     );
     const ink = Color(0xFF000000);
     layout.ladders.forEach((base, top) {
-      final g = _LadderGeo(base, top, cell);
+      final g = _LadderGeo(base, top, cellW, cellH);
       for (final side in const [1.0, -1.0]) {
-        _seg(canvas, g.a + g.n * g.half * side + shift, g.b + g.n * g.half * side + shift, ink, cell * 0.08);
+        _seg(canvas, g.a + g.n * g.half * side + shift, g.b + g.n * g.half * side + shift, ink, unit * 0.08);
       }
-      final count = g.rungCount(cell);
+      final count = g.rungCount(unit);
       for (var i = 1; i <= count; i++) {
         final p = g.a + (g.b - g.a) * (i / (count + 1)) + shift;
-        _seg(canvas, p + g.n * g.half, p - g.n * g.half, ink, cell * 0.055);
+        _seg(canvas, p + g.n * g.half, p - g.n * g.half, ink, unit * 0.055);
       }
     });
     for (final s in snakes) {
-      final pts = [for (final p in SnakeGeometry.build(s.head, s.tail, s.index, samples: 40)) p * cell + shift];
+      final pts = [for (final p in SnakeGeometry.build(s.head, s.tail, s.index, samples: 40, cellW: cellW, cellH: cellH)) Offset(p.dx * cellW, p.dy * cellH) + shift];
       for (var i = pts.length - 1; i > 0; i--) {
-        _seg(canvas, pts[i], pts[i - 1], ink, _snakeWidth(cell, i, pts.length) + cell * 0.04);
+        _seg(canvas, pts[i], pts[i - 1], ink, _snakeWidth(unit, i, pts.length) + unit * 0.04);
       }
     }
     canvas.restore();
   }
 
-  void _ladder(Canvas canvas, int base, int top, double cell) {
-    final g = _LadderGeo(base, top, cell);
+  void _ladder(Canvas canvas, int base, int top, double cellW, double cellH, double unit) {
+    final g = _LadderGeo(base, top, cellW, cellH);
     final rail = theme.ladderRail;
     final rung = theme.ladderRung;
     final accent = theme.ladderAccent;
@@ -158,10 +174,10 @@ class BoardArtPainter extends CustomPainter {
     final railLight = Color.lerp(rail, Colors.white, 0.42)!;
     final rungDark = Color.lerp(rung, Colors.black, 0.5)!;
     final rungLight = Color.lerp(rung, Colors.white, 0.45)!;
-    final railW = cell * 0.062;
-    final rungW = cell * 0.042;
-    final lift = Offset(-cell * 0.01, -cell * 0.014);
-    final count = g.rungCount(cell);
+    final railW = unit * 0.062;
+    final rungW = unit * 0.042;
+    final lift = Offset(-unit * 0.01, -unit * 0.014);
+    final count = g.rungCount(unit);
 
     // Rungs first so the rails overlap their ends.
     for (var i = 1; i <= count; i++) {
@@ -210,8 +226,8 @@ class BoardArtPainter extends CustomPainter {
     }
   }
 
-  void _snake(Canvas canvas, SnakeSpec s, double cell) {
-    final pts = [for (final p in SnakeGeometry.build(s.head, s.tail, s.index, samples: 40)) p * cell];
+  void _snake(Canvas canvas, SnakeSpec s, double cellW, double cellH, double unit) {
+    final pts = [for (final p in SnakeGeometry.build(s.head, s.tail, s.index, samples: 40, cellW: cellW, cellH: cellH)) Offset(p.dx * cellW, p.dy * cellH)];
     final n = pts.length;
     final pal = theme.snakes[s.index % theme.snakes.length];
     final base = pal.body;
@@ -220,19 +236,19 @@ class BoardArtPainter extends CustomPainter {
     final lightC = Color.lerp(base, Colors.white, 0.2)!;
     final glintC = Color.lerp(base, Colors.white, 0.6)!;
     final patternC = pal.pattern;
-    final lift = Offset(-cell * 0.014, -cell * 0.018);
+    final lift = Offset(-unit * 0.014, -unit * 0.018);
 
     void pass(Color color, {double scale = 1, double extra = 0, Offset shift = Offset.zero}) {
       final paint = Paint()
         ..color = color
         ..strokeCap = StrokeCap.round;
       for (var i = n - 1; i > 0; i--) {
-        paint.strokeWidth = _snakeWidth(cell, i, n) * scale + extra;
+        paint.strokeWidth = _snakeWidth(unit, i, n) * scale + extra;
         canvas.drawLine(pts[i] + shift, pts[i - 1] + shift, paint);
       }
     }
 
-    pass(outlineC, extra: cell * 0.035);
+    pass(outlineC, extra: unit * 0.035);
     pass(shadeC);
     pass(lightC, scale: 0.66, shift: lift * 0.5);
 
@@ -248,7 +264,7 @@ class BoardArtPainter extends CustomPainter {
         for (var i = 4; i < n - 2; i += 4) {
           final nn = Offset(-forward(i).dy, forward(i).dx);
           final w = _snakeWidth(cell, i, n);
-          _seg(canvas, pts[i] + nn * w * 0.42, pts[i] - nn * w * 0.42, patternC, cell * 0.026);
+          _seg(canvas, pts[i] + nn * w * 0.42, pts[i] - nn * w * 0.42, patternC, unit * 0.026);
         }
       case SnakeSpecies.zap:
         // Diamond-back.
@@ -268,7 +284,7 @@ class BoardArtPainter extends CustomPainter {
             diamond,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = cell * 0.012
+              ..strokeWidth = unit * 0.012
               ..color = lightC,
           );
         }
@@ -309,7 +325,7 @@ class BoardArtPainter extends CustomPainter {
     // Head: a refined tapered wedge with small almond eyes.
     final dir = pts[0] - pts[1];
     final angle = math.atan2(dir.dy, dir.dx);
-    final hr = cell * 0.15;
+    final hr = unit * 0.15;
     final hl = hr * 2.2;
     final hw = hr * 0.95;
     final head = Path()
@@ -326,7 +342,7 @@ class BoardArtPainter extends CustomPainter {
       head,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.05
+        ..strokeWidth = unit * 0.05
         ..strokeJoin = StrokeJoin.round
         ..color = outlineC,
     );
@@ -366,7 +382,7 @@ class BoardArtPainter extends CustomPainter {
     }
     canvas.restore();
 
-    canvas.drawCircle(pts[n - 1], _snakeWidth(cell, n - 1, n) * 0.55, Paint()..color = patternC);
+    canvas.drawCircle(pts[n - 1], _snakeWidth(unit, n - 1, n) * 0.55, Paint()..color = patternC);
   }
 
   @override
