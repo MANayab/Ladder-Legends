@@ -95,7 +95,7 @@ void main() {
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       expect(dice.calls, 1);
       await tester.pump(const Duration(milliseconds: 20));
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
+      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       await tester.tap(find.text('Human'));
       expect(dice.calls, 1);
       await tester.pump(const Duration(milliseconds: 400));
