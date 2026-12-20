@@ -83,9 +83,9 @@ void main() {
       final config = GameConfig(
         players: [
           PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-          PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+          PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
         ],
-        mode: GameMode.vsComputer,
+        mode: GameMode.passAndPlay,
         board: BoardDifficulty.classic,
       );
       await tester.pumpWidget(AppScope(state: state,
@@ -122,9 +122,11 @@ void main() {
 
       await tester.tap(find.text('Human'));
       expect(dice.calls, 1);
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.pump(const Duration(milliseconds: 260));
+      for (var frame = 0; frame < 8; frame++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
     });
 
     testWidgets('roll taps are ignored during a CPU turn', (tester) async {
@@ -148,10 +150,12 @@ void main() {
       expect(dice.calls, 0);
       await tester.pump(const Duration(milliseconds: 800));
       expect(dice.calls, 0);
+      expect(find.textContaining('CPU rolled'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1200));
-      for (var frame = 0; frame < 12; frame++) {
+      for (var frame = 0; frame < 16; frame++) {
         await tester.pump(const Duration(milliseconds: 250));
       }
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
 
