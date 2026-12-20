@@ -44,9 +44,6 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
-      - name: Format changed Dart files
-        run: dart format lib/ui/painters/board_painter.dart test/board_art_test.dart
-
 
       - name: Create Android scaffold if missing
         run: |
@@ -81,16 +78,6 @@ jobs:
 
       - name: Unit and widget tests
         run: flutter test
-
-      - name: Upload formatted Dart sources (temporary)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dart-formatted-sources-temporary
-          path: |
-            lib/ui/painters/board_painter.dart
-            test/board_art_test.dart
-          retention-days: 3
 
 
       - name: Build release APK
