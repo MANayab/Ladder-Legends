@@ -61,7 +61,7 @@ class SettingsScreen extends StatelessWidget {
                               leading: const Icon(Icons.aspect_ratio_rounded, size: 30),
                               title: const Text('Board zoom / tilt', style: TextStyle(fontWeight: FontWeight.w800)),
                               subtitle: Text(switch (app.boardPresentation) {
-                                1 => '96% width · gentle tilt',
+                                1 => 'Full width · stronger tilt',
                                 2 => 'Full width · flat',
                                 _ => 'Full width · gentle tilt',
                               }),
@@ -69,8 +69,8 @@ class SettingsScreen extends StatelessWidget {
                                 value: app.boardPresentation,
                                 underline: const SizedBox.shrink(),
                                 items: const [
-                                  DropdownMenuItem(value: 0, child: Text('Full')),
-                                  DropdownMenuItem(value: 1, child: Text('96%')),
+                                  DropdownMenuItem(value: 0, child: Text('Gentle')),
+                                  DropdownMenuItem(value: 1, child: Text('More tilt')),
                                   DropdownMenuItem(value: 2, child: Text('Flat')),
                                 ],
                                 onChanged: (value) {
