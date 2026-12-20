@@ -541,8 +541,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 // Size the board from safe width first. Controls and player plaques
                 // float in the remaining vertical space and never reserve a header
                 // or footer band that would shrink the playable grid.
-                final scale = app.boardPresentation == 1 ? 0.96 : 1.0;
-                final boardOuterSide = math.min(w * scale, h);
+                final boardOuterSide = math.min(w, h);
                 final boardInnerSide = boardOuterSide - BoardMetrics.frame * 2;
                 final boardTop = (h - boardOuterSide) / 2;
                 final boardLeft = (w - boardOuterSide) / 2;
@@ -566,7 +565,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 }
                 final tilt = _flatView || app.boardPresentation == 2
                     ? 0.0
-                    : (app.reduceEffects ? -0.018 : -0.035);
+                    : app.boardPresentation == 1
+                        ? (app.reduceEffects ? -0.035 : -0.06)
+                        : (app.reduceEffects ? -0.018 : -0.035);
                 final perspective = Matrix4.identity()
                   ..setEntry(3, 2, 0.0010)
                   ..rotateX(tilt);
