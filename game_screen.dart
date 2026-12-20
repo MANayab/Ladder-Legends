@@ -1,0 +1,514 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../logic/ai.dart';
+import '../../logic/board_generator.dart';
+import '../../logic/game_engine.dart';
+import '../../models/board_layout.dart';
+import '../../models/player_config.dart';
+import '../../services/app_state.dart';
+import '../../services/audio_service.dart';
+import '../../theme/game_theme.dart';
+import '../painters/board_art_painter.dart';
+import '../painters/board_painter.dart';
+import '../painters/character_painter.dart';
+import '../widgets/common.dart';
+import '../widgets/dice_widget.dart';
+import 'winner_screen.dart';
+
+/// Token position and pose, in board "cell units".
+class _TokenVis {
+  _TokenVis(this.x, this.y);
+
+  double x;
+  double y;
+  double lift = 0;
+  double squash = 0;
+}
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key, required this.config});
+
+  final GameConfig config;
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, WidgetsBindingObserver {
+  late final AppState _app;
+  late final GameEngine _engine;
+  late final BoardLayout _layout;
+  late final List<SnakeSpec> _snakes;
+  late final List<_TokenVis> _vis;
+  late final List<Mood> _moods;
+  late final AnimationController _anim;
+  late final AnimationController _pulse;
+  final ValueNotifier<int> _frame = ValueNotifier<int>(0);
+  Timer? _cpuTimer;
+
+  bool _busy = false;
+  bool _rolling = false;
+  bool _paused = false;
+  int _diceValue = 1;
+  String _status = '';
+  int _snakesHit = 0;
+  int _laddersClimbed = 0;
+  int _sixes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _app = AppScope.read(context);
+    final cfg = widget.config;
+    final rng = math.Random();
+    _layout = (cfg.mode == GameMode.quickMatch || cfg.board == BoardDifficulty.random)
+        ? BoardGenerator.generateRandom(rng)
+        : BoardGenerator.forDifficulty(cfg.board);
+    _engine = GameEngine(layout: _layout, players: cfg.players, rules: _app.rules);
+    _snakes = snakeSpecsFor(_layout);
+    final start = SnakeGeometry.centerOf(1);
+    _vis = [for (var i = 0; i < cfg.players.length; i++) _TokenVis(start.dx, start.dy)];
+    _moods = List<Mood>.filled(cfg.players.length, Mood.idle);
+    _anim = AnimationController(vsync: this);
+    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
+    _status = _turnText();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeCpuTurn());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cpuTimer?.cancel();
+    _anim.dispose();
+    _pulse.dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _paused = false;
+      _maybeCpuTurn();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _paused = true;
+      _cpuTimer?.cancel();
+    }
+  }
+
+  String _turnText() {
+    final cfg = _engine.currentPlayer.config;
+    return cfg.isCpu ? '${cfg.name} (CPU) is thinking…' : '${cfg.name}, tap ROLL!';
+  }
+
+  void _maybeCpuTurn() {
+    if (!mounted || _engine.isOver || _busy || _paused) return;
+    if (_engine.currentPlayer.config.isCpu) {
+      _cpuTimer?.cancel();
+      _cpuTimer = Timer(const Duration(milliseconds: 750), () {
+        if (mounted && !_paused) _takeTurn();
+      });
+    }
+  }
+
+  /// Runs one animation segment on the shared controller.
+  Future<void> _run(Duration d, void Function(double t) onT, {Curve curve = Curves.linear}) async {
+    if (!mounted) return;
+    _anim.duration = d;
+    void listener() {
+      onT(curve.transform(_anim.value));
+      _frame.value++;
+    }
+
+    _anim.addListener(listener);
+    try {
+      await _anim.forward(from: 0).orCancel;
+    } catch (_) {
+      // Controller disposed while running: nothing to do.
+    } finally {
+      if (mounted) _anim.removeListener(listener);
+    }
+    if (!mounted) return;
+    onT(curve.transform(1.0));
+    _frame.value++;
+  }
+
+  Future<void> _takeTurn() async {
+    if (_busy || _engine.isOver || !mounted) return;
+    _busy = true;
+    _cpuTimer?.cancel();
+    final idx = _engine.current;
+    final cfg = _engine.players[idx].config;
+    final roll = cfg.isCpu ? AiPlayer.chooseRoll(_engine, cfg.ai) : _engine.dice.roll();
+
+    setState(() {
+      _rolling = true;
+      _status = '${cfg.name} rolls…';
+    });
+    AudioService.instance.play(Sfx.dice);
+    _app.mediumHaptic();
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    setState(() {
+      _rolling = false;
+      _diceValue = roll;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 380));
+    if (!mounted) return;
+
+    if (!cfg.isCpu && roll == 6) _sixes++;
+    final result = _engine.applyRoll(roll);
+    await _animateMove(result, cfg);
+    if (!mounted) return;
+
+    if (_engine.isOver) {
+      await _finish();
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    if (!mounted) return;
+    _moods[idx] = Mood.idle;
+    _busy = false;
+    setState(() {
+      _status = result.extraTurn ? '${cfg.name} rolled a 6 — roll again!' : _turnText();
+    });
+    _maybeCpuTurn();
+  }
+
+  Future<void> _animateMove(MoveResult r, PlayerConfig cfg) async {
+    final idx = r.playerIndex;
+    final v = _vis[idx];
+    if (!r.moved) {
+      setState(() => _status = '${cfg.name} needs the exact number to finish!');
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      return;
+    }
+    var prev = r.from;
+    for (final sq in r.steps) {
+      await _hop(idx, prev, sq);
+      if (!mounted) return;
+      prev = sq;
+    }
+    if (r.hitSnake) {
+      final spec = _snakes.firstWhere((s) => s.head == r.landing);
+      final pts = SnakeGeometry.build(spec.head, spec.tail, spec.index);
+      if (!cfg.isCpu) _snakesHit++;
+      setState(() {
+        _moods[idx] = Mood.sad;
+        _status = 'Oh no! ${spec.species.label} the snake got ${cfg.name}!';
+      });
+      AudioService.instance.play(Sfx.snake);
+      _app.heavyHaptic();
+      await _run(const Duration(milliseconds: 1300), (t) {
+        final p = SnakeGeometry.pointAt(pts, t);
+        v.x = p.dx;
+        v.y = p.dy;
+        v.lift = 0;
+        v.squash = math.sin(t * math.pi * 6) * 0.4;
+      }, curve: Curves.easeInOut);
+      v.squash = 0;
+    } else if (r.climbedLadder) {
+      final a = SnakeGeometry.centerOf(r.landing);
+      final b = SnakeGeometry.centerOf(r.finalSquare);
+      if (!cfg.isCpu) _laddersClimbed++;
+      setState(() {
+        _moods[idx] = Mood.happy;
+        _status = 'Ladder! ${cfg.name} climbs up!';
+      });
+      AudioService.instance.play(Sfx.ladder);
+      _app.mediumHaptic();
+      await _run(const Duration(milliseconds: 1000), (t) {
+        v.x = a.dx + (b.dx - a.dx) * t;
+        v.y = a.dy + (b.dy - a.dy) * t;
+        v.lift = 0.12 * math.sin(t * math.pi * 8).abs();
+        v.squash = 0;
+      }, curve: Curves.easeInOut);
+      v.lift = 0;
+    }
+  }
+
+  Future<void> _hop(int idx, int from, int to) async {
+    if (!mounted) return;
+    final a = SnakeGeometry.centerOf(from);
+    final b = SnakeGeometry.centerOf(to);
+    final v = _vis[idx];
+    AudioService.instance.play(Sfx.hop);
+    _app.lightHaptic();
+    await _run(const Duration(milliseconds: 220), (t) {
+      v.x = a.dx + (b.dx - a.dx) * t;
+      v.y = a.dy + (b.dy - a.dy) * t;
+      v.lift = math.sin(math.pi * t);
+      v.squash = t > 0.85 ? 0.4 * (1 - t) / 0.15 : -0.2 * math.sin(math.pi * t);
+    }, curve: Curves.easeInOut);
+    v.lift = 0;
+    v.squash = 0;
+  }
+
+  Future<void> _finish() async {
+    final winnerIdx = _engine.winner!;
+    final winner = _engine.players[winnerIdx].config;
+    setState(() {
+      for (var i = 0; i < _moods.length; i++) {
+        _moods[i] = i == winnerIdx ? Mood.happy : Mood.sad;
+      }
+      _status = '${winner.name} wins!';
+    });
+    AudioService.instance.play(Sfx.win);
+    _app.heavyHaptic();
+    _app.recordGame(winner: winner, snakes: _snakesHit, ladders: _laddersClimbed, sixes: _sixes);
+    await Future<void>.delayed(const Duration(milliseconds: 1700));
+    if (!mounted) return;
+    final ranking = [for (final p in _engine.ranking()) RankEntry(p.config, p.position)];
+    Navigator.of(context).pushReplacement(
+      fadeSlideRoute<void>(WinnerScreen(config: widget.config, ranking: ranking)),
+    );
+  }
+
+  Future<void> _askQuit() async {
+    final quit = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Quit this game?'),
+        content: const Text('Your current game will be lost.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep playing')),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Quit')),
+        ],
+      ),
+    );
+    if (quit == true && mounted) {
+      _cpuTimer?.cancel();
+      Navigator.of(context).pop();
+    }
+  }
+
+  // ---------- UI ----------
+
+  Widget _topBar(AppState app) {
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          IconButton(
+            iconSize: 28,
+            constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+            tooltip: 'Quit',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: _askQuit,
+          ),
+          Expanded(
+            child: Text(
+              _layout.name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
+          ),
+          IconButton(
+            iconSize: 28,
+            constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+            tooltip: app.muted ? 'Unmute' : 'Mute',
+            icon: Icon(app.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+            onPressed: app.toggleMute,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _board(double side, GameTheme theme) {
+    final cell = side / 10;
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Stack(
+        children: [
+          Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
+          Positioned.fill(
+            child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout))),
+          ),
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_frame, _pulse]),
+              builder: (context, _) => _tokens(cell),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tokens(double cell) {
+    final order = [for (var i = 0; i < _vis.length; i++) i];
+    order.sort((a, b) {
+      if (a == _engine.current) return 1;
+      if (b == _engine.current) return -1;
+      return a.compareTo(b);
+    });
+    const offsets = [Offset(-0.16, -0.1), Offset(0.16, -0.1), Offset(-0.16, 0.14), Offset(0.16, 0.14)];
+    final size = cell * 0.78;
+    final ringT = 0.5 + 0.5 * math.sin(_pulse.value * 2 * math.pi);
+    final children = <Widget>[];
+    for (final i in order) {
+      final v = _vis[i];
+      final o = offsets[i % offsets.length];
+      final cx = (v.x + o.dx) * cell;
+      final cy = (v.y + o.dy) * cell;
+      final isCurrent = i == _engine.current && !_engine.isOver;
+      children.add(
+        Positioned(
+          left: cx - size / 2,
+          top: cy - size * 0.8,
+          width: size,
+          height: size,
+          child: CustomPaint(
+            painter: CharacterPainter(
+              character: _engine.players[i].config.character,
+              phase: (_pulse.value + i * 0.23) % 1.0,
+              lift: v.lift,
+              squash: v.squash,
+              mood: _moods[i],
+              ring: isCurrent ? kGold : null,
+              ringT: ringT,
+            ),
+          ),
+        ),
+      );
+    }
+    return IgnorePointer(child: Stack(clipBehavior: Clip.none, children: children));
+  }
+
+  Widget _playerChip(int i, GameTheme theme) {
+    final p = _engine.players[i];
+    final active = i == _engine.current && !_engine.isOver;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+      decoration: BoxDecoration(
+        color: theme.panel,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: active ? kGold : Colors.transparent, width: 2.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 36,
+            height: 36,
+            child: CustomPaint(
+              painter: CharacterPainter(character: p.config.character, mood: _moods[i], shadow: false),
+            ),
+          ),
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 88),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  p.config.isCpu ? '${p.config.name} 🤖' : p.config.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  p.position == 0 ? 'Start' : 'Square ${p.position}',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(GameTheme theme, double width) {
+    final cpuTurn = _engine.currentPlayer.config.isCpu;
+    return SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [for (var i = 0; i < _engine.players.length; i++) _playerChip(i, theme)],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DiceWidget(value: _diceValue, rolling: _rolling, style: theme.diceStyle, size: 78),
+              const SizedBox(width: 18),
+              SizedBox(
+                width: 180,
+                child: GameButton(
+                  label: cpuTurn ? 'CPU turn…' : 'ROLL',
+                  icon: Icons.casino_rounded,
+                  kind: ButtonKind.gold,
+                  height: 60,
+                  onPressed: (_busy || cpuTurn || _engine.isOver) ? null : _takeTurn,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final theme = app.theme;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _askQuit();
+      },
+      child: Scaffold(
+        body: ThemedBackground(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final h = constraints.maxHeight;
+                final side = math.max(120.0, math.min(math.min(w - 16, h * 0.58), 640.0));
+                return Column(
+                  children: [
+                    _topBar(app),
+                    _board(side, theme),
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _controls(theme, math.min(w, 520.0)),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+import '../../services/app_state.dart';
+import '../widgets/common.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    Widget tile(String title, String subtitle, IconData icon, bool value, ValueChanged<bool> onChanged) {
+      return SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        secondary: Icon(icon, size: 30),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text(subtitle),
+        value: value,
+        onChanged: onChanged,
+      );
+    }
+
+    return Scaffold(
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const ScreenHeader(title: 'Settings'),
+              Expanded(
+                child: ResponsiveBody(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Panel(
+                        padding: const EdgeInsets.all(6),
+                        child: Column(
+                          children: [
+                            tile('Extra turn on a 6', 'Roll again after throwing a six.', Icons.casino_rounded,
+                                app.extraTurnOnSix, app.setExtraTurn),
+                            tile('Exact roll to finish', 'You must land exactly on square 100 to win.',
+                                Icons.flag_rounded, app.exactFinish, app.setExactFinish),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Panel(
+                        padding: const EdgeInsets.all(6),
+                        child: Column(
+                          children: [
+                            tile('Sound effects', 'Dice, hops, snakes, ladders.', Icons.volume_up_rounded, app.sound,
+                                app.setSound),
+                            tile('Music', 'Calm background tune.', Icons.music_note_rounded, app.music, app.setMusic),
+                            tile('Haptics', 'Vibrate on rolls and hops.', Icons.vibration_rounded, app.haptics,
+                                app.setHaptics),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

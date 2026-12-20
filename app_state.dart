@@ -1,0 +1,218 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/character.dart';
+import '../models/game_rules.dart';
+import '../models/player_config.dart';
+import '../models/player_stats.dart';
+import '../theme/game_theme.dart';
+import 'audio_service.dart';
+
+/// Settings, last-used players, theme and statistics (saved with shared_preferences).
+class AppState extends ChangeNotifier {
+  AppState._(this._prefs);
+
+  final SharedPreferences? _prefs;
+
+  bool extraTurnOnSix = true;
+  bool exactFinish = false;
+  bool sound = true;
+  bool music = true;
+  bool haptics = true;
+  int themeIndex = 0;
+  int playerCount = 2;
+  GameMode mode = GameMode.vsComputer;
+  BoardDifficulty board = BoardDifficulty.classic;
+  List<PlayerConfig> players = defaultPlayers();
+  PlayerStats stats = PlayerStats();
+
+  static List<PlayerConfig> defaultPlayers() => [
+        PlayerConfig(name: 'Player 1', character: GameCharacter.emberFox),
+        PlayerConfig(name: 'Player 2', character: GameCharacter.lunaOwl, isCpu: true),
+        PlayerConfig(name: 'Player 3', character: GameCharacter.mossyTurtle),
+        PlayerConfig(name: 'Player 4', character: GameCharacter.coralAxolotl),
+      ];
+
+  GameTheme get theme => kThemes[themeIndex];
+  GameRules get rules => GameRules(extraTurnOnSix: extraTurnOnSix, exactFinish: exactFinish);
+  bool get muted => !sound && !music;
+
+  static Future<AppState> load() async {
+    SharedPreferences? prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (_) {
+      prefs = null;
+    }
+    final state = AppState._(prefs);
+    state._read();
+    AudioService.instance.configure(sound: state.sound, music: state.music);
+    return state;
+  }
+
+  void _read() {
+    final p = _prefs;
+    if (p == null) return;
+    try {
+      extraTurnOnSix = p.getBool('extraTurn') ?? true;
+      exactFinish = p.getBool('exactFinish') ?? false;
+      sound = p.getBool('sound') ?? true;
+      music = p.getBool('music') ?? true;
+      haptics = p.getBool('haptics') ?? true;
+      themeIndex = (p.getInt('theme') ?? 0).clamp(0, kThemes.length - 1).toInt();
+      playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
+      mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
+      board = BoardDifficulty.values[(p.getInt('board') ?? 1).clamp(0, BoardDifficulty.values.length - 1).toInt()];
+      final rawPlayers = p.getString('players');
+      if (rawPlayers != null) {
+        final list = jsonDecode(rawPlayers) as List<dynamic>;
+        final parsed = [
+          for (final e in list) PlayerConfig.fromJson(Map<String, dynamic>.from(e as Map)),
+        ];
+        if (parsed.length == 4) players = parsed;
+      }
+      final rawStats = p.getString('stats');
+      if (rawStats != null) {
+        stats = PlayerStats.fromJson(Map<String, dynamic>.from(jsonDecode(rawStats) as Map));
+      }
+    } catch (_) {
+      // Corrupt data: keep the defaults.
+    }
+  }
+
+  Future<void> _persist() async {
+    final p = _prefs;
+    if (p == null) return;
+    try {
+      await p.setBool('extraTurn', extraTurnOnSix);
+      await p.setBool('exactFinish', exactFinish);
+      await p.setBool('sound', sound);
+      await p.setBool('music', music);
+      await p.setBool('haptics', haptics);
+      await p.setInt('theme', themeIndex);
+      await p.setInt('count', playerCount);
+      await p.setInt('mode', mode.index);
+      await p.setInt('board', board.index);
+      await p.setString('players', jsonEncode([for (final x in players) x.toJson()]));
+      await p.setString('stats', jsonEncode(stats.toJson()));
+    } catch (_) {
+      // Saving is best-effort.
+    }
+  }
+
+  void _commit() {
+    AudioService.instance.configure(sound: sound, music: music);
+    notifyListeners();
+    _persist();
+  }
+
+  void setExtraTurn(bool v) {
+    extraTurnOnSix = v;
+    _commit();
+  }
+
+  void setExactFinish(bool v) {
+    exactFinish = v;
+    _commit();
+  }
+
+  void setSound(bool v) {
+    sound = v;
+    _commit();
+  }
+
+  void setMusic(bool v) {
+    music = v;
+    _commit();
+  }
+
+  void setHaptics(bool v) {
+    haptics = v;
+    _commit();
+  }
+
+  void setTheme(int index) {
+    themeIndex = index.clamp(0, kThemes.length - 1).toInt();
+    _commit();
+  }
+
+  /// One-tap mute used on the game screen: turns both sound and music off or on.
+  void toggleMute() {
+    final turnOn = muted;
+    sound = turnOn;
+    music = turnOn;
+    _commit();
+  }
+
+  void savePlayers({
+    required List<PlayerConfig> all,
+    required int count,
+    required GameMode newMode,
+    required BoardDifficulty newBoard,
+  }) {
+    players = [for (final p in all) p.copy()];
+    playerCount = count.clamp(2, 4).toInt();
+    mode = newMode;
+    board = newBoard;
+    _commit();
+  }
+
+  void recordGame({
+    required PlayerConfig winner,
+    required int snakes,
+    required int ladders,
+    required int sixes,
+  }) {
+    stats.games++;
+    if (winner.isCpu) {
+      stats.cpuWins++;
+    } else {
+      stats.humanWins++;
+    }
+    stats.winsByCharacter[winner.character.index]++;
+    stats.snakesHit += snakes;
+    stats.laddersClimbed += ladders;
+    stats.sixes += sixes;
+    _commit();
+  }
+
+  void resetStats() {
+    stats = PlayerStats();
+    _commit();
+  }
+
+  void lightHaptic() {
+    if (haptics) HapticFeedback.lightImpact();
+  }
+
+  void mediumHaptic() {
+    if (haptics) HapticFeedback.mediumImpact();
+  }
+
+  void heavyHaptic() {
+    if (haptics) HapticFeedback.heavyImpact();
+  }
+}
+
+/// Gives every widget access to [AppState] without extra packages.
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState state, required super.child}) : super(notifier: state);
+
+  /// Use in build(): rebuilds when the state changes.
+  static AppState of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope is missing above this widget');
+    return scope!.notifier!;
+  }
+
+  /// Use in initState() and callbacks: does not subscribe.
+  static AppState read(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope is missing above this widget');
+    return scope!.notifier!;
+  }
+}
