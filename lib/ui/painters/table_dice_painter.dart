@@ -1,88 +1,167 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/game_theme.dart';
 
-/// Static, perspective-projected six-sided die for the Phase 1 table composition.
-/// It never rolls or selects a result; the game engine remains authoritative.
-class TableDicePainter extends CustomPainter {
-  const TableDicePainter({required this.theme, required this.value, required this.reduceEffects});
+/// A perspective-projected cube. All six faces are drawn with independent
+/// lighting and pip layouts; [value] is the engine-authoritative front face.
+class DiceThrowPainter extends CustomPainter {
+  const DiceThrowPainter({
+    required this.theme,
+    required this.value,
+    required this.rotationX,
+    required this.rotationY,
+    required this.rotationZ,
+    required this.reduceEffects,
+  }) : assert(value >= 1 && value <= 6);
 
   final GameTheme theme;
   final int value;
+  final double rotationX;
+  final double rotationY;
+  final double rotationZ;
   final bool reduceEffects;
+
+  static const List<List<int>> _faces = [
+    [4, 5, 6, 7], // front
+    [1, 0, 3, 2], // back
+    [0, 1, 5, 4], // top
+    [7, 6, 2, 3], // bottom
+    [1, 2, 6, 5], // right
+    [0, 4, 7, 3], // left
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = math.min(size.width, size.height) * 0.37;
-    final center = Offset(size.width * 0.5, size.height * 0.43);
-    final top = [Offset(center.dx - s, center.dy - s), Offset(center.dx, center.dy - s * 1.42),
-      Offset(center.dx + s, center.dy - s), Offset(center.dx, center.dy - s * 0.58)];
-    final left = [Offset(center.dx - s, center.dy - s), Offset(center.dx, center.dy - s * 0.58),
-      Offset(center.dx, center.dy + s * 0.82), Offset(center.dx - s, center.dy + s * 0.22)];
-    final right = [Offset(center.dx, center.dy - s * 0.58), Offset(center.dx + s, center.dy - s),
-      Offset(center.dx + s, center.dy + s * 0.22), Offset(center.dx, center.dy + s * 0.82)];
+    final half = math.min(size.width, size.height) * 0.285;
+    final camera = half * 4.8;
+    final raw = <Offset3>[
+      const Offset3(-1, -1, -1), const Offset3(1, -1, -1),
+      const Offset3(1, 1, -1), const Offset3(-1, 1, -1),
+      const Offset3(-1, -1, 1), const Offset3(1, -1, 1),
+      const Offset3(1, 1, 1), const Offset3(-1, 1, 1),
+    ];
+    final transformed = [for (final p in raw) _rotate(p)];
+    final projected = [
+      for (final p in transformed)
+        Offset(size.width / 2 + p.x * half * camera / (camera - p.z * half),
+            size.height / 2 + p.y * half * camera / (camera - p.z * half)),
+    ];
 
-    if (!reduceEffects) {
-      canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, center.dy + s * 1.05),
-        width: s * 3.0, height: s * 0.62),
-        Paint()..color = Colors.black.withValues(alpha: 0.30)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
-    } else {
-      canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, center.dy + s * 1.05),
-        width: s * 2.5, height: s * 0.38), Paint()..color = Colors.black.withValues(alpha: 0.22));
+    final shadowCenter = Offset(size.width / 2, size.height * 0.84);
+    canvas.drawOval(
+      Rect.fromCenter(center: shadowCenter, width: half * 2.8, height: half * 0.58),
+      Paint()
+        ..color = Colors.black.withValues(alpha: reduceEffects ? 0.20 : 0.28)
+        ..maskFilter = reduceEffects ? null : const MaskFilter.blur(BlurStyle.normal, 7),
+    );
+
+    final visible = <({int index, double depth})>[];
+    for (var i = 0; i < _faces.length; i++) {
+      final face = _faces[i];
+      final a = transformed[face[0]];
+      final b = transformed[face[1]];
+      final c = transformed[face[2]];
+      final ab = b - a;
+      final ac = c - a;
+      final normalZ = ab.x * ac.y - ab.y * ac.x;
+      if (normalZ < 0) {
+        visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
+      }
     }
-    _face(canvas, top, Color.lerp(theme.tileA, Colors.white, 0.58)!, Colors.white, value);
-    final sides = _visibleSides(value);
-    _face(canvas, left, Color.lerp(theme.tileA, theme.frameB, 0.12)!, theme.numberFg, sides.$1);
-    _face(canvas, right, Color.lerp(theme.tileA, theme.frameB, 0.30)!, theme.numberFg, sides.$2);
-    final outline = Paint()..style = PaintingStyle.stroke..strokeWidth = math.max(1.0, s * 0.055)
-      ..color = theme.inlay.withValues(alpha: 0.9)..strokeJoin = StrokeJoin.round;
-    for (final face in [top, left, right]) {
-      final path = Path()..moveTo(face.first.dx, face.first.dy);
-      for (final p in face.skip(1)) { path.lineTo(p.dx, p.dy); }
+    visible.sort((a, b) => a.depth.compareTo(b.depth));
+
+    final opposite = 7 - value;
+    final sideA = value == 1 ? 2 : value == 6 ? 5 : 1;
+    final sideB = 7 - sideA;
+    final numbers = [value, opposite, sideA, sideB, 7 - sideB, 7 - sideA];
+    for (final item in visible) {
+      final face = _faces[item.index];
+      final pts = [for (final v in face) projected[v]];
+      final path = Path()..moveTo(pts[0].dx, pts[0].dy);
+      for (final p in pts.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
       path.close();
-      canvas.drawPath(path, outline);
+      final brightness = (0.70 + (item.depth + 1) * 0.13).clamp(0.55, 1.0);
+      final base = Color.lerp(theme.tileA, Colors.white, 0.78)!;
+      final lit = Color.lerp(base, Colors.white, (brightness - 0.7) * 0.8)!;
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(lit, Colors.white, 0.10)!, lit,
+              Color.lerp(lit, Colors.black, 0.22)!],
+          ).createShader(path.getBounds()),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.2, half * 0.055)
+          ..strokeJoin = StrokeJoin.round
+          ..color = theme.inlay.withValues(alpha: 0.95),
+      );
+      _paintPips(canvas, pts, numbers[item.index], theme.numberFg);
     }
-    // Brass glint on the upper edge.
-    final glint = Paint()..color = Colors.white.withValues(alpha: 0.75)..strokeWidth = math.max(1.0, s * 0.035)
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(top[0], top[1], glint);
   }
 
-  (int, int) _visibleSides(int top) => switch (top) {
-    1 => (2, 3), 2 => (1, 3), 3 => (1, 2),
-    4 => (5, 6), 5 => (4, 6), _ => (4, 5),
-  };
+  Offset3 _rotate(Offset3 p) {
+    final cx = math.cos(rotationX), sx = math.sin(rotationX);
+    final cy = math.cos(rotationY), sy = math.sin(rotationY);
+    final cz = math.cos(rotationZ), sz = math.sin(rotationZ);
+    final y1 = p.y * cx - p.z * sx;
+    final z1 = p.y * sx + p.z * cx;
+    final x2 = p.x * cy + z1 * sy;
+    final z2 = -p.x * sy + z1 * cy;
+    return Offset3(x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2);
+  }
 
-  void _face(Canvas canvas, List<Offset> points, Color color, Color pipColor, int pips) {
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final p in points.skip(1)) { path.lineTo(p.dx, p.dy); }
-    path.close();
-    canvas.drawPath(path, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-      colors: [Color.lerp(color, Colors.white, 0.12)!, color, Color.lerp(color, Colors.black, 0.16)!])
-      .createShader(path.getBounds()));
-    final bounds = path.getBounds();
-    Offset project(double u, double v) =>
-      points[0] * ((1 - u) * (1 - v)) +
-      points[1] * (u * (1 - v)) +
-      points[2] * (u * v) +
-      points[3] * ((1 - u) * v);
-    final positions = <Offset>[
-      project(0.27, 0.27), project(0.50, 0.50), project(0.73, 0.73),
-      project(0.73, 0.27), project(0.27, 0.73),
-      project(0.50, 0.27), project(0.50, 0.73),
+  void _paintPips(Canvas canvas, List<Offset> q, int count, Color color) {
+    Offset at(double u, double v) =>
+        q[0] * ((1 - u) * (1 - v)) +
+        q[1] * (u * (1 - v)) +
+        q[2] * (u * v) +
+        q[3] * ((1 - u) * v);
+    const locations = [
+      [0.25, 0.25], [0.75, 0.75], [0.25, 0.75],
+      [0.75, 0.25], [0.50, 0.50], [0.50, 0.25], [0.50, 0.75],
     ];
-    final mapping = switch (pips) {
-      1 => [1], 2 => [0, 2], 3 => [0, 1, 2], 4 => [0, 2, 3, 4],
-      5 => [0, 1, 2, 3, 4], _ => [0, 1, 2, 3, 4, 5, 6],
+    final indices = switch (count) {
+      1 => [4],
+      2 => [0, 1],
+      3 => [0, 1, 4],
+      4 => [0, 1, 2, 3],
+      5 => [0, 1, 2, 3, 4],
+      _ => [0, 1, 2, 3, 5, 6],
     };
-    final pip = Paint()..color = pipColor..style = PaintingStyle.fill;
-    for (final index in mapping) {
-      canvas.drawCircle(positions[index], math.max(1.3, bounds.width * 0.045), pip);
+    final bounds = Path()..addPolygon(q, true);
+    final radius = math.max(1.6, bounds.getBounds().width * 0.045);
+    for (final i in indices) {
+      final p = at(locations[i][0], locations[i][1]);
+      canvas.drawCircle(p, radius, Paint()..color = color);
+      canvas.drawCircle(p - Offset(radius * 0.2, radius * 0.2), radius * 0.25,
+          Paint()..color = Colors.white.withValues(alpha: 0.65));
     }
   }
 
   @override
-  bool shouldRepaint(TableDicePainter old) => old.theme.id != theme.id || old.value != value ||
-    old.reduceEffects != reduceEffects;
+  bool shouldRepaint(DiceThrowPainter old) =>
+      old.theme.id != theme.id || old.value != value ||
+      old.rotationX != rotationX || old.rotationY != rotationY ||
+      old.rotationZ != rotationZ || old.reduceEffects != reduceEffects;
+}
+
+/// Small immutable 3D vector used by the cube projection.
+class Offset3 {
+  const Offset3(this.x, this.y, this.z);
+  final double x;
+  final double y;
+  final double z;
+
+  Offset3 operator -(Offset3 other) =>
+      Offset3(x - other.x, y - other.y, z - other.z);
 }
