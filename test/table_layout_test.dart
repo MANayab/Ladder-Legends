@@ -71,6 +71,7 @@ void main() {
           expect(board.width, closeTo(board.height, 0.01));
           expect(grid.width, closeTo(grid.height, 0.01));
           expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
         });
       }
     }
@@ -111,9 +112,9 @@ void main() {
       final config = GameConfig(
         players: [
           PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-          PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+          PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
         ],
-        mode: GameMode.vsComputer,
+        mode: GameMode.passAndPlay,
         board: BoardDifficulty.classic,
       );
       await tester.pumpWidget(AppScope(state: state,
@@ -166,7 +167,7 @@ void main() {
         final config = GameConfig(
           players: [
             PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-            PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+            PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
           ],
           mode: GameMode.passAndPlay,
           board: BoardDifficulty.classic,
@@ -196,7 +197,7 @@ void main() {
     testWidgets('six-face cube paints in its settled orientation', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Center(child: SizedBox(width: 120, height: 120,
-          child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: 0, rotationY: 0, rotationZ: 0, reduceEffects: false)))),
+          child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: -0.38, rotationY: -0.42, rotationZ: 0, reduceEffects: false)))),
       ));
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 2));
