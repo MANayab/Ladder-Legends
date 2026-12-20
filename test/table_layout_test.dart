@@ -98,9 +98,10 @@ void main() {
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       await tester.tap(find.text('Human'));
       expect(dice.calls, 1);
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.pump(const Duration(milliseconds: 260));
+      await tester.pump(const Duration(milliseconds: 1200));
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
     });
 
     testWidgets('tapping the active human seat triggers one roll', (tester) async {
@@ -145,8 +146,12 @@ void main() {
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       await tester.tap(find.text('CPU 🤖'));
       expect(dice.calls, 0);
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 800));
       expect(dice.calls, 0);
+      await tester.pump(const Duration(milliseconds: 1200));
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
     });
 
 
@@ -159,7 +164,7 @@ void main() {
             PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
             PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
           ],
-          mode: GameMode.vsComputer,
+          mode: GameMode.passAndPlay,
           board: BoardDifficulty.classic,
         );
         await tester.pumpWidget(AppScope(state: state,
@@ -167,7 +172,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
         await tester.tap(find.byKey(const ValueKey('throwing-die')));
         await tester.pump(const Duration(milliseconds: 1200));
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        for (var frame = 0; frame < 8; frame++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
         final die = tester.widget<CustomPaint>(find.descendant(
           of: find.byKey(const ValueKey('throwing-die')),
           matching: find.byType(CustomPaint),
