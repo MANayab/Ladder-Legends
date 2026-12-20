@@ -18,11 +18,15 @@ void main() {
       expect(report.games, 1000);
       expect(report.turnCap, 200);
       expect(report.attemptedGames, greaterThanOrEqualTo(report.games));
+      expect(report.attemptedGames, lessThanOrEqualTo(report.games * 3));
       expect(report.completedShare, inInclusiveRange(0, 1));
+      expect(report.averageTurns, lessThanOrEqualTo(200));
+      expect(report.averageTurnsPerAttempt, lessThanOrEqualTo(200));
       expect(report.completedGames, report.games,
           reason: report.mode.name + ' ' + report.boardName + ' ' + report.playerCount.toString() + ' seats');
       expect(report.winsBySeat.reduce((a, b) => a + b), report.completedGames);
       expect(report.winRateBySeat.length, report.playerCount);
+      expect(report.winRateBySeat.reduce((a, b) => a + b), closeTo(1, 0.0001));
       for (final count in report.specialLandings.values) {
         expect(count, greaterThanOrEqualTo(0));
       }

@@ -36,7 +36,7 @@ The rules test also validates 10,000 distinct board seeds. The simulation suite 
 - Average turns per game (unfinished games, if any, count at the 200-turn cap)
 - Share completed within the cap
 - Win rate for each seat
-- Landing counts for checkpoint, treasure, trap and portal source squares
+- Landing counts for checkpoint, treasure, trap and portal endpoints
 
 Each cohort continues with deterministic seeds until it has 1,000 completed games, with a maximum of 3,000 attempts. Games that reach the 200-turn cap without a winner remain in the attempted-game denominator for the completion-share metric; they are not silently discarded. Average turns and special-square landing counts are reported over the completed 1,000-game sample, with average turns per attempt reported separately. If the cohort cannot collect 1,000 completed games within the attempt bound, the test fails. The 200-turn cap is a simulation safety bound, not an in-game rule.
 
