@@ -157,7 +157,7 @@ void main() {
       await tester.runAsync(() async {
         const side = 1000;
         const pixelRatio = 1.0;
-        const size = Size(side.toDouble(), side.toDouble());
+        const size = Size(1000, 1000);
         const cell = side / 10;
         final output = Directory('build/board-pixel-diagnostics');
         await output.create(recursive: true);
@@ -205,8 +205,8 @@ void main() {
               'board-art shadows are on snakes/ladders only; '
               'tile gloss exists only for TileMaterial.lacquer.');
           for (final entry in points.entries) {
-            final x = entry.value.dx.round().clamp(0, image.width - 1);
-            final y = entry.value.dy.round().clamp(0, image.height - 1);
+            final x = entry.value.dx.round().clamp(0, image.width - 1).toInt();
+            final y = entry.value.dy.round().clamp(0, image.height - 1).toInt();
             final offset = (y * image.width + x) * 4;
             final rgba = [
               data.getUint8(offset),
