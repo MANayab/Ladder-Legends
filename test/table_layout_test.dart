@@ -54,9 +54,14 @@ void main() {
             expect(find.text(expectedName), findsOneWidget);
           }
           final board = tester.getSize(find.byKey(const ValueKey('full-screen-board')));
+          final grid = tester.getSize(find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'BoardPainter',
+          ));
           final safeWidth = tester.view.physicalSize.width;
           expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
+          expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
           expect(board.width, closeTo(board.height, 0.01));
+          expect(grid.width, closeTo(grid.height, 0.01));
           expect(tester.takeException(), isNull);
         });
       }
