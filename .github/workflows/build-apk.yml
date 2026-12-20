@@ -44,7 +44,6 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
-
       - name: Create Android scaffold if missing
         run: |
           if [ ! -f android/app/src/main/AndroidManifest.xml ]; then
@@ -78,7 +77,6 @@ jobs:
 
       - name: Unit and widget tests
         run: flutter test
-
 
       - name: Build release APK
         run: flutter build apk --release
