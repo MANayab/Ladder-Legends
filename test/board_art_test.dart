@@ -165,7 +165,7 @@ void main() {
         const pixelRatio = 1.0;
         const size = Size(logicalSide, logicalSide);
         final imageSide = (logicalSide * pixelRatio).round();
-        const gridSide = 9;
+        const gridSide = 13;
         const sampleCount = gridSide * gridSide;
         const edgeMargin = logicalSide / 10 * 0.08;
 
