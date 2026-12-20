@@ -177,7 +177,7 @@ class AdventureSimulation {
       for (var seatIndex = 0; seatIndex < 3; seatIndex++) {
         final seats = seatIndex + 2;
         // Pair Classic and Adventure on identical dice/board seed cohorts.
-        final cohortSeed = seedStart + (boardIndex * 3 + seatIndex) * 110000003;
+        final cohortSeed = seedStart + (boardIndex * 3 + seatIndex) * 320000003;
         for (final mode in SimulationMode.values) {
           reports.add(runCohort(
             mode: mode,
