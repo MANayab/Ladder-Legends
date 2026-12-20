@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -154,105 +153,120 @@ void main() {
     }
 
 
-    testWidgets('TEMPORARY plaque pixel diagnostics for square 1', (tester) async {
+    testWidgets('number plaques render above artwork with readable numerals for all squares', (tester) async {
       await tester.runAsync(() async {
+        // Load the bundled fonts: widget tests otherwise use the Ahem block font.
         final fontLoader = FontLoader('Inter')
           ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.otf'))
           ..addFont(rootBundle.load('assets/fonts/Inter-Bold.otf'));
         await fontLoader.load();
-        const side = 1000;
+
+        const logicalSide = 1000.0;
         const pixelRatio = 1.0;
-        const size = Size(1000, 1000);
-        const cell = 100.0;
-        final output = Directory('build/board-pixel-diagnostics');
-        await output.create(recursive: true);
+        const size = Size(logicalSide, logicalSide);
+        final imageSide = (logicalSide * pixelRatio).round();
+        const gridSide = 9;
+        const sampleCount = gridSide * gridSide;
+        const edgeMargin = logicalSide / 10 * 0.08;
 
-        for (final theme in kThemes) {
-          const layout = BoardPresets.easy;
-          final recorder = ui.PictureRecorder();
-          final canvas = Canvas(recorder);
-          BoardPainter(theme).paint(canvas, size);
-          BoardArtPainter(theme: theme, layout: layout).paint(canvas, size);
-          BoardNumbersPainter(theme).paint(canvas, size);
-          final image = await recorder.endRecording().toImage(side, side);
-          final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-          final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-          final file = File('build/board-pixel-diagnostics/${theme.id}-easy-square-1.png');
-          await file.writeAsBytes(png.buffer.asUint8List());
-
-          final rect = NumberChip.rect(1, cell);
-          final points = <String, Offset>{
-            'centre': rect.center,
-            'grid-25-25': Offset(rect.left + rect.width * 0.25, rect.top + rect.height * 0.25),
-            'grid-75-25': Offset(rect.left + rect.width * 0.75, rect.top + rect.height * 0.25),
-            'grid-25-75': Offset(rect.left + rect.width * 0.25, rect.top + rect.height * 0.75),
-            'grid-75-75': Offset(rect.left + rect.width * 0.75, rect.top + rect.height * 0.75),
-            'edge-left-2': Offset(rect.left + 2, rect.center.dy),
-            'edge-left-6': Offset(rect.left + 6, rect.center.dy),
-            'edge-right-2': Offset(rect.right - 2, rect.center.dy),
-            'edge-right-6': Offset(rect.right - 6, rect.center.dy),
-            'edge-top-2': Offset(rect.center.dx, rect.top + 2),
-            'edge-top-6': Offset(rect.center.dx, rect.top + 6),
-            'edge-bottom-2': Offset(rect.center.dx, rect.bottom - 2),
-            'edge-bottom-6': Offset(rect.center.dx, rect.bottom - 6),
-            'outside-left-2': Offset(rect.left - 2, rect.center.dy),
-          };
-
-          print('TEMP DIAGNOSTIC theme=${theme.id} layout=${layout.name} '
-              'image=${image.width}x${image.height} pixelRatio=$pixelRatio '
-              'rawFormat=rawRgba bytesPerPixel=4 assumedRowBytes=${image.width * 4}');
-          print('TEMP DIAGNOSTIC NumberChip.rect='
-              'l=${rect.left} t=${rect.top} r=${rect.right} b=${rect.bottom}');
-          print('TEMP SOURCE plaque=RRect.fromRectAndRadius(rect, '
-              'Radius.circular(cell * 0.08)); fill=theme.numberBg; '
-              'border=stroke width cell*0.016 colour numberFg alpha 0.28; '
-              'gloss/shadow=none in BoardNumbersPainter; '
-              'board-art shadows are on snakes/ladders only; '
-              'tile gloss exists only for TileMaterial.lacquer.');
-          for (final entry in points.entries) {
-            final x = entry.value.dx.round().clamp(0, image.width - 1).toInt();
-            final y = entry.value.dy.round().clamp(0, image.height - 1).toInt();
-            final offset = (y * image.width + x) * 4;
-            final rgba = [
-              data.getUint8(offset),
-              data.getUint8(offset + 1),
-              data.getUint8(offset + 2),
-              data.getUint8(offset + 3),
-            ];
-            print('TEMP PIXEL ${entry.key} at ($x,$y) RGBA=$rgba');
-          }
-          image.dispose();
+        List<int> pixelAt(ByteData bytes, int x, int y) {
+          // rawRgba is row-major RGBA; this render is opaque, so premultiplication is immaterial.
+          final offset = (y * imageSide + x) * 4;
+          return [
+            bytes.getUint8(offset),
+            bytes.getUint8(offset + 1),
+            bytes.getUint8(offset + 2),
+            bytes.getUint8(offset + 3),
+          ];
         }
-      });
-    });
 
-    testWidgets('number plaques are drawn above the artwork for all 100 squares', (tester) async {
-      await tester.runAsync(() async {
-        const side = 1000;
-        const size = Size(1000, 1000);
-        final cell = side / 10;
+        bool matches(List<int> pixel, Color color, int tolerance) {
+          return (pixel[0] - (color.r * 255).round()).abs() <= tolerance &&
+              (pixel[1] - (color.g * 255).round()).abs() <= tolerance &&
+              (pixel[2] - (color.b * 255).round()).abs() <= tolerance;
+        }
+
+        int colourDistance(List<int> a, List<int> b) {
+          return (a[0] - b[0]).abs() + (a[1] - b[1]).abs() + (a[2] - b[2]).abs();
+        }
+
         for (final theme in kThemes) {
           for (final layout in [BoardPresets.easy, BoardPresets.classic, BoardPresets.hard]) {
-            final recorder = ui.PictureRecorder();
-            final canvas = Canvas(recorder);
-            BoardPainter(theme).paint(canvas, size);
-            BoardArtPainter(theme: theme, layout: layout).paint(canvas, size);
-            BoardNumbersPainter(theme).paint(canvas, size);
-            final image = await recorder.endRecording().toImage(side, side);
-            final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-            for (var sq = 1; sq <= 100; sq++) {
-              final rect = NumberChip.rect(sq, cell);
-              // Sample the plaque's left interior, away from the centred numeral.
-              // The previous bottom-centre sample could land on a light glyph.
-              final x = (rect.left + cell * 0.04).round();
-              final y = rect.center.dy.round();
-              final offset = (y * side + x) * 4;
-              final plate = theme.numberBg;
-              final reason = '${theme.id} ${layout.name} square $sq';
-              expect(data.getUint8(offset), closeTo((plate.r * 255).round(), 2), reason: reason);
-              expect(data.getUint8(offset + 1), closeTo((plate.g * 255).round(), 2), reason: reason);
-              expect(data.getUint8(offset + 2), closeTo((plate.b * 255).round(), 2), reason: reason);
+            Future<ui.Image> renderBoard({required bool includePlaques}) async {
+              final recorder = ui.PictureRecorder();
+              final canvas = Canvas(recorder)..scale(pixelRatio);
+              BoardPainter(theme).paint(canvas, size);
+              BoardArtPainter(theme: theme, layout: layout).paint(canvas, size);
+              if (includePlaques) {
+                BoardNumbersPainter(theme).paint(canvas, size);
+              }
+              return recorder.endRecording().toImage(imageSide, imageSide);
             }
+
+            // The art-only image is the control; the full image adds only number plaques.
+            final artOnlyImage = await renderBoard(includePlaques: false);
+            final fullImage = await renderBoard(includePlaques: true);
+            expect(fullImage.width, imageSide, reason: '${theme.id} ${layout.name} pixel width');
+            expect(fullImage.height, imageSide, reason: '${theme.id} ${layout.name} pixel height');
+            final artOnlyBytes = (await artOnlyImage.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+            final fullBytes = (await fullImage.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+
+            for (var square = 1; square <= 100; square++) {
+              final rect = NumberChip.rect(square, logicalSide / 10);
+              // Deflate beyond the rounded corners and stroke so samples measure the plaque body.
+              final interior = rect.deflate(edgeMargin);
+              var bodyHits = 0;
+              var numeralHits = 0;
+              var overlayHits = 0;
+              var firstPoint = '';
+              var firstFull = <int>[];
+              var firstArt = <int>[];
+
+              for (var row = 0; row < gridSide; row++) {
+                for (var column = 0; column < gridSide; column++) {
+                  final logicalX = interior.left + (column + 0.5) * interior.width / gridSide;
+                  final logicalY = interior.top + (row + 0.5) * interior.height / gridSide;
+                  final x = (logicalX * pixelRatio).floor().clamp(0, imageSide - 1).toInt();
+                  final y = (logicalY * pixelRatio).floor().clamp(0, imageSide - 1).toInt();
+                  final fullPixel = pixelAt(fullBytes, x, y);
+                  final artPixel = pixelAt(artOnlyBytes, x, y);
+                  if (firstPoint.isEmpty) {
+                    firstPoint = '($x,$y)';
+                    firstFull = fullPixel;
+                    firstArt = artPixel;
+                  }
+
+                  // Background hits prove the opaque plaque body dominates its interior.
+                  if (matches(fullPixel, theme.numberBg, 18)) bodyHits++;
+                  // Foreground hits prove the numeral itself is painted inside the plaque.
+                  if (matches(fullPixel, theme.numberFg, 40)) numeralHits++;
+                  // Difference from art-only proves the plaque overlays the underlying board/art.
+                  if (colourDistance(fullPixel, artPixel) >= 60) overlayHits++;
+                }
+              }
+
+              final reason = '${theme.id} ${layout.name} square $square '
+                  'sample=$firstPoint fullRGBA=$firstFull artOnlyRGBA=$firstArt '
+                  'body=$bodyHits/$sampleCount numeral=$numeralHits/$sampleCount overlay=$overlayHits/$sampleCount';
+              expect(
+                overlayHits,
+                greaterThanOrEqualTo(65),
+                reason: '$reason; plaque interior must differ clearly from the art-only render',
+              );
+              expect(
+                bodyHits,
+                greaterThanOrEqualTo(41),
+                reason: '$reason; dominant interior colour must match numberBg',
+              );
+              expect(
+                numeralHits,
+                greaterThanOrEqualTo(1),
+                reason: '$reason; at least one interior sample must match numberFg',
+              );
+            }
+
+            artOnlyImage.dispose();
+            fullImage.dispose();
           }
         }
       });
