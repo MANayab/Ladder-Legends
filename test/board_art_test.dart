@@ -304,7 +304,6 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'no overflow at $size');
         final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
         final frame = size.width <= 340 ? 5.0 : 6.0;
-        final expectedGridWidth = size.width - frame * 2;
         final expectedGridHeight = size.height * 0.70 - frame * 2;
         final cellWidth = board.width / 10;
         final cellHeight = board.height / 10;
