@@ -14,6 +14,7 @@ import '../../theme/game_theme.dart';
 import '../painters/board_art_painter.dart';
 import '../painters/board_painter.dart';
 import '../painters/character_painter.dart';
+import '../painters/table_dice_painter.dart';
 import '../widgets/common.dart';
 import '../widgets/dice_widget.dart';
 import 'winner_screen.dart';
@@ -52,6 +53,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   bool _busy = false;
   bool _rolling = false;
   bool _paused = false;
+  bool _flatView = false;
   int _diceValue = 1;
   String _status = '';
   int _snakesHit = 0;
@@ -63,6 +65,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _app = AppScope.read(context);
+    _flatView = _app.flatView;
     final cfg = widget.config;
     final rng = math.Random();
     _layout = (cfg.mode == GameMode.quickMatch || cfg.board == BoardDifficulty.random)
@@ -312,6 +315,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
             ),
           ),
           IconButton(
+            iconSize: 22,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            tooltip: _flatView ? 'Enable perspective' : 'Flat view',
+            icon: Icon(_flatView ? Icons.crop_square_rounded : Icons.view_in_ar_rounded),
+            onPressed: () {
+              setState(() => _flatView = !_flatView);
+              _app.setFlatView(_flatView);
+            },
+          ),
+          IconButton(
             iconSize: 28,
             constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
             tooltip: app.muted ? 'Unmute' : 'Mute',
@@ -336,7 +349,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           end: Alignment.bottomRight,
           colors: [theme.frameA, theme.frameB],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1.2),
         boxShadow: [
           BoxShadow(
             color: theme.glow ? theme.inlay.withValues(alpha: 0.28) : Colors.black.withValues(alpha: 0.35),
@@ -361,6 +374,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               child: AnimatedBuilder(
                 animation: Listenable.merge([_frame, _pulse]),
                 builder: (context, _) => _tokens(cell),
+              ),
+            ),
+            Center(
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: cell * 1.55,
+                  height: cell * 1.55,
+                  child: CustomPaint(painter: TableDicePainter(theme: theme, value: _diceValue,
+                    reduceEffects: _app.reduceEffects)),
+                ),
               ),
             ),
           ],
@@ -413,9 +436,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
       decoration: BoxDecoration(
-        color: theme.panel,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: active ? kGold : Colors.transparent, width: 2.5),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color.lerp(theme.panel, Colors.white, theme.isDark ? 0.10 : 0.32)!, theme.panel]),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: active ? kGold : theme.inlay.withValues(alpha: 0.35), width: active ? 2 : 1),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: _app.reduceEffects ? 0.12 : 0.28),
+          blurRadius: _app.reduceEffects ? 5 : 12, offset: const Offset(0, 5))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -495,6 +521,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
+  Widget _tableSeat(int index, {bool compact = false}) {
+    final p = _engine.players[index];
+    final active = index == _engine.current && !_engine.isOver;
+    return Semantics(
+      label: '${p.config.name}, ${p.config.isCpu ? 'computer' : 'human'}, square ${p.position}${active ? ', active player' : ''}',
+      child: _playerChip(index, _app.theme),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
@@ -511,19 +546,57 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                final inner = BoardMetrics.innerSide(w, h);
+                final boardSide = math.max(190.0, math.min(w - 28, h - 168));
+                final boardTop = (h - boardSide) / 2;
+                final boardLeft = (w - boardSide) / 2;
+                final top = <Widget>[];
+                final bottom = <Widget>[];
+                if (_engine.players.length == 2) {
+                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
+                  bottom.add(Positioned(right: 4, bottom: 4, child: _tableSeat(1)));
+                } else if (_engine.players.length == 3) {
+                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
+                  top.add(Positioned(right: 4, top: 4, child: _tableSeat(1)));
+                  bottom.add(Positioned(left: 0, right: 0, bottom: 4,
+                    child: Center(child: _tableSeat(2))));
+                } else {
+                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
+                  top.add(Positioned(right: 4, top: 4, child: _tableSeat(1)));
+                  bottom.add(Positioned(left: 4, bottom: 4, child: _tableSeat(3)));
+                  bottom.add(Positioned(right: 4, bottom: 4, child: _tableSeat(2)));
+                }
+                final perspective = Matrix4.identity()
+                  ..setEntry(3, 2, 0.0010)
+                  ..rotateX(_flatView ? 0 : -0.105);
                 return Column(
                   children: [
                     _topBar(app),
-                    _board(inner, theme),
                     Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _controls(theme, math.min(w, 520.0)),
-                        ),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: boardLeft,
+                            top: boardTop,
+                            width: boardSide,
+                            height: boardSide,
+                            child: Transform(
+                              alignment: Alignment.center,
+                              transform: perspective,
+                              child: _board(boardSide, theme),
+                            ),
+                          ),
+                          ...top,
+                          ...bottom,
+                          Positioned(left: 8, right: 8, bottom: 64,
+                            child: IgnorePointer(child: Text(_status, textAlign: TextAlign.center,
+                              maxLines: 2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)))),
+                        ],
                       ),
                     ),
+                    if (app.reduceEffects)
+                      const Padding(padding: EdgeInsets.only(bottom: 4),
+                        child: Text('Reduced visual effects', style: TextStyle(fontSize: 10))),
                   ],
                 );
               },

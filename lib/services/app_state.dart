@@ -22,6 +22,8 @@ class AppState extends ChangeNotifier {
   bool sound = true;
   bool music = true;
   bool haptics = true;
+  bool flatView = false;
+  bool reduceEffects = false;
   int themeIndex = 0;
   int playerCount = 2;
   GameMode mode = GameMode.vsComputer;
@@ -62,6 +64,8 @@ class AppState extends ChangeNotifier {
       sound = p.getBool('sound') ?? true;
       music = p.getBool('music') ?? true;
       haptics = p.getBool('haptics') ?? true;
+      flatView = p.getBool('flatView') ?? false;
+      reduceEffects = p.getBool('reduceEffects') ?? false;
       themeIndex = (p.getInt('theme') ?? 0).clamp(0, kThemes.length - 1).toInt();
       playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
       mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
@@ -92,6 +96,8 @@ class AppState extends ChangeNotifier {
       await p.setBool('sound', sound);
       await p.setBool('music', music);
       await p.setBool('haptics', haptics);
+      await p.setBool('flatView', flatView);
+      await p.setBool('reduceEffects', reduceEffects);
       await p.setInt('theme', themeIndex);
       await p.setInt('count', playerCount);
       await p.setInt('mode', mode.index);
@@ -131,6 +137,16 @@ class AppState extends ChangeNotifier {
 
   void setHaptics(bool v) {
     haptics = v;
+    _commit();
+  }
+
+  void setFlatView(bool v) {
+    flatView = v;
+    _commit();
+  }
+
+  void setReduceEffects(bool v) {
+    reduceEffects = v;
     _commit();
   }
 
