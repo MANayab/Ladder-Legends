@@ -66,16 +66,16 @@ class DiceThrowPainter extends CustomPainter {
       final ab = b - a;
       final ac = c - a;
       final normalZ = ab.x * ac.y - ab.y * ac.x;
-      if (normalZ < 0) {
+      if (normalZ > 0) {
         visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
       }
     }
     visible.sort((a, b) => a.depth.compareTo(b.depth));
 
     final opposite = 7 - value;
-    final sideA = value == 1 ? 2 : value == 6 ? 5 : 1;
-    final sideB = 7 - sideA;
-    final numbers = [value, opposite, sideA, sideB, 7 - sideB, 7 - sideA];
+    final remaining = [for (var face = 1; face <= 6; face++)
+      if (face != value && face != opposite) face];
+    final numbers = [value, opposite, ...remaining];
     for (final item in visible) {
       final face = _faces[item.index];
       final pts = [for (final v in face) projected[v]];
