@@ -311,7 +311,6 @@ void main() {
         expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
         expect(board.width, lessThanOrEqualTo(size.width), reason: 'playable width stays within safe width at $size');
         expect(board.height, closeTo(expectedGridHeight, 2.0), reason: 'grid uses 70% safe height minus frame at $size');
-        expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
         expect(cellHeight, greaterThan(cellWidth), reason: 'portrait cells at $size');
         expect(NumberChip.fontSize(cellWidth, cellHeight), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
       }
