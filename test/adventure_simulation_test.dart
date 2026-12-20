@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ladder_legends/logic/adventure_rules.dart';
 import 'package:ladder_legends/logic/adventure_simulation.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
 
