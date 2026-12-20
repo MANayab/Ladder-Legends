@@ -151,7 +151,8 @@ void main() {
       await tester.tap(find.text('CPU 🤖'));
       expect(dice.calls, 0);
       await tester.pump(const Duration(milliseconds: 800));
-      expect(dice.calls, 0);
+      // The scheduled CPU roll uses the injected die once; the earlier taps must not add another roll.
+      expect(dice.calls, 1);
       expect(find.textContaining('CPU rolled'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1200));
       for (var frame = 0; frame < 16; frame++) {
@@ -182,6 +183,8 @@ void main() {
         for (var frame = 0; frame < 8; frame++) {
           await tester.pump(const Duration(milliseconds: 250));
         }
+        // Let the complete token movement and end-of-turn delay finish before disposal.
+        await tester.pump(const Duration(seconds: 2));
         final die = tester.widget<CustomPaint>(find.descendant(
           of: find.byKey(const ValueKey('throwing-die')),
           matching: find.byType(CustomPaint),
