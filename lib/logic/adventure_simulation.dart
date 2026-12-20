@@ -14,9 +14,11 @@ class SimulationMetrics {
     required this.boardName,
     required this.playerCount,
     required this.games,
+    required this.attemptedGames,
     required this.completedGames,
     required this.turnCap,
     required this.totalTurns,
+    required this.completedTurns,
     required this.winsBySeat,
     required this.specialLandings,
   });
@@ -24,17 +26,28 @@ class SimulationMetrics {
   final SimulationMode mode;
   final String boardName;
   final int playerCount;
+
+  /// Requested number of completed games in this cohort.
   final int games;
+  final int attemptedGames;
   final int completedGames;
   final int turnCap;
+
+  /// Includes capped, incomplete attempts.
   final int totalTurns;
+
+  /// Includes only games that produced a winner within [turnCap].
+  final int completedTurns;
   final List<int> winsBySeat;
+
+  /// Landing counts from completed games, comparable per 1,000 wins.
   final Map<AdventureSquareType, int> specialLandings;
 
-  double get averageTurns => totalTurns / games;
-  double get completedShare => completedGames / games;
+  double get averageTurns => completedGames == 0 ? 0 : completedTurns / completedGames;
+  double get averageTurnsPerAttempt => attemptedGames == 0 ? 0 : totalTurns / attemptedGames;
+  double get completedShare => attemptedGames == 0 ? 0 : completedGames / attemptedGames;
   List<double> get winRateBySeat => [
-        for (final wins in winsBySeat) wins / games,
+        for (final wins in winsBySeat) completedGames == 0 ? 0 : wins / completedGames,
       ];
 
   String describe() {
@@ -45,11 +58,13 @@ class SimulationMetrics {
     return mode.name +
         ' | ' + boardName +
         ' | seats=' + playerCount.toString() +
-        ' | games=' + games.toString() +
+        ' | completed=' + completedGames.toString() + '/' + games.toString() +
+        ' | attempts=' + attemptedGames.toString() +
         ' | avgTurns=' + averageTurns.toStringAsFixed(2) +
+        ' | avgTurnsPerAttempt=' + averageTurnsPerAttempt.toStringAsFixed(2) +
         ' | withinCap=' + (completedShare * 100).toStringAsFixed(1) + '%' +
         ' | winRateBySeat=[' + rates + ']' +
-        ' | specialLandings=[' + special + ']';
+        ' | specialLandingsPerCompletedCohort=[' + special + ']';
   }
 }
 
@@ -59,6 +74,7 @@ class AdventureSimulation {
   AdventureSimulation._();
 
   static const int defaultTurnCap = 200;
+  static const int maxAttemptsPerCompletedGame = 3;
 
   static SimulationMetrics runCohort({
     required SimulationMode mode,
@@ -72,18 +88,26 @@ class AdventureSimulation {
     if (playerCount < 2 || playerCount > 4) throw ArgumentError.value(playerCount, 'playerCount');
     if (turnCap <= 0) throw ArgumentError.value(turnCap, 'turnCap');
 
+    var attempts = 0;
     var completed = 0;
     var totalTurns = 0;
+    var completedTurns = 0;
     final wins = List<int>.filled(playerCount, 0);
     final specialLandings = <AdventureSquareType, int>{
       for (final type in AdventureSquareType.values) type: 0,
     };
 
-    for (var gameIndex = 0; gameIndex < games; gameIndex++) {
-      final gameSeed = seedStart + gameIndex * 104729;
+    // Keep capped games in the completion-rate denominator, but continue with
+    // later deterministic seeds until the requested completed sample is full.
+    while (completed < games && attempts < games * maxAttemptsPerCompletedGame) {
+      final gameSeed = seedStart + attempts * 104729;
+      attempts++;
       final dice = AdventureRandom(gameSeed ^ 0x9e3779b9);
       var gameTurns = 0;
       int? gameWinner;
+      final gameSpecialLandings = <AdventureSquareType, int>{
+        for (final type in AdventureSquareType.values) type: 0,
+      };
 
       if (mode == SimulationMode.adventure) {
         final board = AdventureBoardGenerator.generate(seed: gameSeed, baseLayout: baseBoard);
@@ -92,7 +116,7 @@ class AdventureSimulation {
           final result = game.applyRoll(dice.nextInt(6) + 1);
           gameTurns++;
           final type = result.specialType;
-          if (type != null) specialLandings[type] = specialLandings[type]! + 1;
+          if (type != null) gameSpecialLandings[type] = gameSpecialLandings[type]! + 1;
         }
         gameWinner = game.winner;
       } else {
@@ -118,7 +142,11 @@ class AdventureSimulation {
       totalTurns += gameTurns;
       if (gameWinner != null) {
         completed++;
+        completedTurns += gameTurns;
         wins[gameWinner]++;
+        for (final type in AdventureSquareType.values) {
+          specialLandings[type] = specialLandings[type]! + gameSpecialLandings[type]!;
+        }
       }
     }
 
@@ -127,9 +155,11 @@ class AdventureSimulation {
       boardName: baseBoard.name,
       playerCount: playerCount,
       games: games,
+      attemptedGames: attempts,
       completedGames: completed,
       turnCap: turnCap,
       totalTurns: totalTurns,
+      completedTurns: completedTurns,
       winsBySeat: List<int>.unmodifiable(wins),
       specialLandings: Map<AdventureSquareType, int>.unmodifiable(specialLandings),
     );

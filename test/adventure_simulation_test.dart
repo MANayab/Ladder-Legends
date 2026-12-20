@@ -17,6 +17,8 @@ void main() {
       print(report.describe());
       expect(report.games, 1000);
       expect(report.turnCap, 200);
+      expect(report.attemptedGames, greaterThanOrEqualTo(report.games));
+      expect(report.completedShare, inInclusiveRange(0, 1));
       expect(report.completedGames, report.games,
           reason: report.mode.name + ' ' + report.boardName + ' ' + report.playerCount.toString() + ' seats');
       expect(report.winsBySeat.reduce((a, b) => a + b), report.completedGames);
