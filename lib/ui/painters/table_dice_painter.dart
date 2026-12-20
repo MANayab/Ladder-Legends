@@ -32,8 +32,9 @@ class TableDicePainter extends CustomPainter {
         width: s * 2.5, height: s * 0.38), Paint()..color = Colors.black.withValues(alpha: 0.22));
     }
     _face(canvas, top, Color.lerp(theme.tileA, Colors.white, 0.58)!, Colors.white, value);
-    _face(canvas, left, Color.lerp(theme.tileA, theme.frameB, 0.12)!, theme.numberFg, _opposite(value));
-    _face(canvas, right, Color.lerp(theme.tileA, theme.frameB, 0.30)!, theme.numberFg, _adjacent(value));
+    final sides = _visibleSides(value);
+    _face(canvas, left, Color.lerp(theme.tileA, theme.frameB, 0.12)!, theme.numberFg, sides.$1);
+    _face(canvas, right, Color.lerp(theme.tileA, theme.frameB, 0.30)!, theme.numberFg, sides.$2);
     final outline = Paint()..style = PaintingStyle.stroke..strokeWidth = math.max(1.0, s * 0.055)
       ..color = theme.inlay.withValues(alpha: 0.9)..strokeJoin = StrokeJoin.round;
     for (final face in [top, left, right]) {
@@ -48,8 +49,10 @@ class TableDicePainter extends CustomPainter {
     canvas.drawLine(top[0], top[1], glint);
   }
 
-  int _opposite(int n) => 7 - n;
-  int _adjacent(int n) => n == 6 ? 2 : (n == 1 ? 5 : 6);
+  (int, int) _visibleSides(int top) => switch (top) {
+    1 => (2, 3), 2 => (1, 3), 3 => (1, 2),
+    4 => (5, 6), 5 => (4, 6), _ => (4, 5),
+  };
 
   void _face(Canvas canvas, List<Offset> points, Color color, Color pipColor, int pips) {
     final path = Path()..moveTo(points.first.dx, points.first.dy);
@@ -58,15 +61,15 @@ class TableDicePainter extends CustomPainter {
     canvas.drawPath(path, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
       colors: [Color.lerp(color, Colors.white, 0.12)!, color, Color.lerp(color, Colors.black, 0.16)!])
       .createShader(path.getBounds()));
-    final bounds = path.getBounds();
+    Offset project(double u, double v) =>
+      points[0] * ((1 - u) * (1 - v)) +
+      points[1] * (u * (1 - v)) +
+      points[2] * (u * v) +
+      points[3] * ((1 - u) * v);
     final positions = <Offset>[
-      Offset(bounds.left + bounds.width * 0.27, bounds.top + bounds.height * 0.27),
-      Offset(bounds.center.dx, bounds.center.dy),
-      Offset(bounds.right - bounds.width * 0.27, bounds.bottom - bounds.height * 0.27),
-      Offset(bounds.right - bounds.width * 0.27, bounds.top + bounds.height * 0.27),
-      Offset(bounds.left + bounds.width * 0.27, bounds.bottom - bounds.height * 0.27),
-      Offset(bounds.center.dx, bounds.top + bounds.height * 0.27),
-      Offset(bounds.center.dx, bounds.bottom - bounds.height * 0.27),
+      project(0.27, 0.27), project(0.50, 0.50), project(0.73, 0.73),
+      project(0.73, 0.27), project(0.27, 0.73),
+      project(0.50, 0.27), project(0.50, 0.73),
     ];
     final mapping = switch (pips) {
       1 => [1], 2 => [0, 2], 3 => [0, 1, 2], 4 => [0, 2, 3, 4],

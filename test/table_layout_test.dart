@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/models/character.dart';
 import 'package:ladder_legends/models/player_config.dart';
 import 'package:ladder_legends/services/app_state.dart';
-import 'package:ladder_legends/models/player_config.dart' show GameConfig, GameMode, BoardDifficulty;
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
