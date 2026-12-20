@@ -402,7 +402,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                         const SizedBox(height: 2),
                         if (_canHumanRoll)
                           Text('TAP TO ROLL', style: TextStyle(
-                            color: theme.isDark ? Colors.white : theme.ink,
+                            color: theme.numberFg,
                             fontSize: math.max(8, cell * 0.20),
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.1,
