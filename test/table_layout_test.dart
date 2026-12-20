@@ -142,7 +142,7 @@ void main() {
         child: MaterialApp(home: GameScreen(config: config, dice: dice))));
       await tester.pump(const Duration(milliseconds: 20));
 
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
+      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       await tester.tap(find.text('CPU 🤖'));
       expect(dice.calls, 0);
       await tester.pump(const Duration(milliseconds: 100));
@@ -174,8 +174,8 @@ void main() {
         ));
         final painter = die.painter as DiceThrowPainter;
         expect(painter.value, result);
-        expect(painter.rotationX, closeTo(0, 0.0001));
-        expect(painter.rotationY, closeTo(0, 0.0001));
+        expect(painter.rotationX, closeTo(-0.38, 0.0001));
+        expect(painter.rotationY, closeTo(-0.42, 0.0001));
         expect(painter.rotationZ, closeTo(0, 0.0001));
         await tester.pumpWidget(const SizedBox.shrink());
       });
