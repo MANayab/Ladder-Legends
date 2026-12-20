@@ -155,6 +155,7 @@ void main() {
 
     testWidgets('TEMPORARY plaque pixel diagnostics for square 1', (tester) async {
       await tester.runAsync(() async {
+        await loadAppFonts();
         const side = 1000;
         const pixelRatio = 1.0;
         const size = Size(1000, 1000);
