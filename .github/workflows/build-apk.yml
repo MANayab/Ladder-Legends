@@ -78,15 +78,6 @@ jobs:
       - name: Unit and widget tests
         run: flutter test
 
-      - name: Upload temporary board pixel diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: board-pixel-diagnostics-temporary
-          path: build/board-pixel-diagnostics/
-          if-no-files-found: warn
-          retention-days: 3
-
       - name: Build release APK
         run: flutter build apk --release
 
