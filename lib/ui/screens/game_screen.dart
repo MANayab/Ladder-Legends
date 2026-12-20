@@ -16,7 +16,6 @@ import '../painters/board_painter.dart';
 import '../painters/character_painter.dart';
 import '../painters/table_dice_painter.dart';
 import '../widgets/common.dart';
-import '../widgets/dice_widget.dart';
 import 'winner_screen.dart';
 
 /// Token position and pose, in board "cell units".
@@ -475,7 +474,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _tableSeat(int index, {bool compact = false}) {
+  Widget _tableSeat(int index) {
     final p = _engine.players[index];
     final active = index == _engine.current && !_engine.isOver;
     return Semantics(
