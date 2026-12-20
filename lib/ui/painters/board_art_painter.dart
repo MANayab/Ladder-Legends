@@ -294,7 +294,7 @@ class BoardArtPainter extends CustomPainter {
         for (var i = 4; i < n - 2; i += 4) {
           final f = forward(i);
           final nn = Offset(-f.dy, f.dx);
-          final w = _snakeWidth(cell, i, n);
+          final w = _snakeWidth(unit, i, n);
           canvas.drawCircle(pts[i] + nn * w * 0.3, w * 0.06, Paint()..color = patternC);
           canvas.drawCircle(pts[i] - nn * w * 0.3, w * 0.06, Paint()..color = patternC);
         }
@@ -303,7 +303,7 @@ class BoardArtPainter extends CustomPainter {
         for (var i = 4; i < n - 2; i += 4) {
           final f = forward(i);
           final nn = Offset(-f.dy, f.dx);
-          final w = _snakeWidth(cell, i, n);
+          final w = _snakeWidth(unit, i, n);
           final chevron = Path()
             ..moveTo(pts[i].dx + nn.dx * w * 0.38 - f.dx * w * 0.2, pts[i].dy + nn.dy * w * 0.38 - f.dy * w * 0.2)
             ..lineTo(pts[i].dx + f.dx * w * 0.22, pts[i].dy + f.dy * w * 0.22)
