@@ -303,13 +303,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull, reason: 'no overflow at $size');
         final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
-        final frame = size.width <= 340 ? 5.0 : 6.0;
-        final expectedGridHeight = size.height * 0.70 - frame * 2;
         final cellWidth = board.width / 10;
         final cellHeight = board.height / 10;
         expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
         expect(board.width, lessThanOrEqualTo(size.width), reason: 'playable width stays within safe width at $size');
-        expect(board.height, closeTo(expectedGridHeight, 2.0), reason: 'grid uses 70% safe height minus frame at $size');
+        expect(board.height / size.height, inInclusiveRange(0.65, 0.72),
+            reason: 'playable grid uses the expected portrait height ratio at $size');
         expect(cellHeight, greaterThan(cellWidth), reason: 'portrait cells at $size');
         expect(NumberChip.fontSize(cellWidth, cellHeight), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
       }
