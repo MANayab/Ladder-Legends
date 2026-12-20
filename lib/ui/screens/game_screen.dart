@@ -54,6 +54,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   bool _diceThrowing = false;
   bool _diceAtRest = false;
   bool _diceReduceMotion = false;
+  bool _diceArcDown = true;
   int _bouncePlayed = 0;
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   Timer? _cpuTimer;
@@ -390,6 +391,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         },
     };
     final x = p.dx == 0.5 ? width / 2 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
+    _diceArcDown = p.dy == 0;
     final y = p.dy == 0 ? top + 20 : p.dx == 0.5 ? bottomTop + 56 : bottomTop + 20;
     return Offset(x, y);
   }
@@ -403,7 +405,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         var rx = 0.0, ry = 0.0, rz = 0.0;
         if (_diceThrowing) {
           final eased = Curves.easeInOutCubic.transform(t);
-          final arc = math.sin(math.pi * t) * 84;
+          final arcHeight = _diceReduceMotion ? 42.0 : 100.0;
+          final arc = math.sin(math.pi * t) * arcHeight * (_diceArcDown ? 1 : -1);
           var bounce = 0.0;
           if (!_diceReduceMotion && t >= 0.70) {
             final phase = ((t - 0.70) / 0.30).clamp(0.0, 1.0);
@@ -411,7 +414,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           }
           center = Offset(
             _lastDiceStart.dx + (_lastDiceEnd.dx - _lastDiceStart.dx) * eased,
-            _lastDiceStart.dy + (_lastDiceEnd.dy - _lastDiceStart.dy) * eased - arc + bounce,
+            _lastDiceStart.dy + (_lastDiceEnd.dy - _lastDiceStart.dy) * eased + arc + bounce,
           );
           final turns = _diceReduceMotion ? 0.65 : 3.5;
           rx = -0.38 + (math.pi * turns + 0.38) * (1 - t);
