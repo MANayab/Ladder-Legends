@@ -24,7 +24,7 @@ class AppState extends ChangeNotifier {
   bool haptics = true;
   bool flatView = false;
   bool reduceEffects = false;
-  /// 0 = full width/gentle tilt, 1 = 96% width/gentle tilt, 2 = full width/flat.
+  /// 0 = full width/gentle tilt, 1 = full width/stronger tilt, 2 = full width/flat.
   int boardPresentation = 0;
   int themeIndex = 0;
   int playerCount = 2;
