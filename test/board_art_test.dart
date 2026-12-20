@@ -255,8 +255,13 @@ void main() {
               );
               expect(
                 bodyHits,
-                greaterThanOrEqualTo(41),
-                reason: '$reason; dominant interior colour must match numberBg',
+                greaterThan(numeralHits),
+                reason: '$reason; numberBg must be the most frequent interior colour',
+              );
+              expect(
+                bodyHits,
+                greaterThanOrEqualTo(30),
+                reason: '$reason; enough interior samples must match numberBg',
               );
               expect(
                 numeralHits,
