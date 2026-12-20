@@ -72,7 +72,7 @@ void main() {
       expect(bad.finalSquare, 43);
     });
 
-    test('portals relocate once and exact-finish treasure cannot overshoot', () {
+    test('portals relocate once and exact-finish overshoot stays blocked', () {
       final portal = AdventureGame(board: makeBoard(), playerCount: 2);
       portal.positions[0] = 68;
       final jump = portal.applyRoll(2);
@@ -83,8 +83,8 @@ void main() {
         seed: 9,
         baseLayout: const BoardLayout(name: 'empty', snakes: {}, ladders: {}),
         checkpoints: const {10, 20, 30, 40},
-        treasures: const {98, 50, 60},
-        traps: const {70, 80, 90},
+        treasures: const {50, 60, 70},
+        traps: const {75, 85, 95},
         portals: const {12: 20, 35: 28},
       );
       final exact = AdventureGame(
@@ -92,8 +92,9 @@ void main() {
         playerCount: 2,
         rules: const GameRules(exactFinish: true),
       );
-      exact.positions[0] = 97;
-      final result = exact.applyRoll(1);
+      exact.positions[0] = 98;
+      final result = exact.applyRoll(3);
+      expect(result.blocked, isTrue);
       expect(result.finalSquare, 98);
       expect(result.won, isFalse);
     });

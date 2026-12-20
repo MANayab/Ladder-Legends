@@ -306,6 +306,7 @@ class AdventureGame {
           case AdventureSquareType.treasure:
             final bonus = landing + 2;
             finalSquare = rules.exactFinish && bonus > 100 ? landing : math.min(100, bonus).toInt();
+            break;
           case AdventureSquareType.trap:
             finalSquare = math.max(1, landing - 2).toInt();
             break;
