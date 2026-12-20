@@ -158,7 +158,7 @@ void main() {
         const side = 1000;
         const pixelRatio = 1.0;
         const size = Size(1000, 1000);
-        const cell = side / 10;
+        const cell = 100.0;
         final output = Directory('build/board-pixel-diagnostics');
         await output.create(recursive: true);
 
