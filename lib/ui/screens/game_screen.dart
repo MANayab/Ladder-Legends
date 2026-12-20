@@ -389,8 +389,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           _ => const Offset(0, 1),
         },
     };
-    final x = p.dx == 0.5 ? width / 2 : p.dx == 0 ? boardLeft + 120 : boardLeft + width - 120;
-    return Offset(x, p.dy == 0 ? top + 20 : bottomTop + 20);
+    final x = p.dx == 0.5 ? width / 2 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
+    final y = p.dy == 0 ? top + 20 : p.dx == 0.5 ? bottomTop - 22 : bottomTop + 20;
+    return Offset(x, y);
   }
 
   Widget _diceOverlay() {
