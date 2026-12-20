@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/models/character.dart';
+import 'package:ladder_legends/logic/board_geometry.dart';
 import 'package:ladder_legends/models/player_config.dart';
 import 'package:ladder_legends/logic/dice.dart';
 import 'package:ladder_legends/services/app_state.dart';
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
+import 'package:ladder_legends/ui/painters/board_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +37,7 @@ void main() {
       const Size(320, 568),
       const Size(360, 640),
       const Size(411, 891),
+      const Size(412, 915),
       const Size(800, 1280),
     ]) {
       for (final count in [2, 3, 4]) {
@@ -68,14 +71,34 @@ void main() {
           final safeWidth = tester.view.physicalSize.width;
           expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
           expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
-          expect(board.width, closeTo(board.height, 0.01));
-          expect(grid.width, closeTo(grid.height, 0.01));
+          final safeHeight = tester.view.physicalSize.height;
+          expect(board.height, greaterThanOrEqualTo(safeHeight * 0.70));
+          expect(grid.height, greaterThan(grid.width));
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });
       }
     }
 
+
+    test('portrait cell metrics preserve square character boxes and contained number plaques', () {
+      for (final dims in [(31.0, 38.76), (40.0, 62.85), (78.8, 88.4)]) {
+        final cellW = dims.$1;
+        final cellH = dims.$2;
+        for (var square = 1; square <= 100; square++) {
+          final rect = NumberChip.rect(square, cellW, cellH);
+          final c = BoardGeometry.cellOf(square);
+          expect(rect.left, greaterThanOrEqualTo(c.col * cellW));
+          expect(rect.right, lessThanOrEqualTo((c.col + 1) * cellW));
+          expect(rect.top, greaterThanOrEqualTo((9 - c.row) * cellH));
+          expect(rect.bottom, lessThanOrEqualTo((10 - c.row) * cellH));
+        }
+        final token = TokenMetrics.box(const Offset(0.5, 0.5), 0, cellW, cellH);
+        expect(token.width, closeTo(token.height, 0.001));
+        expect(token.left, greaterThan(0));
+        expect(token.right, lessThan(cellW));
+      }
+    });
 
     testWidgets('tapping the board die triggers exactly one human roll', (tester) async {
       SharedPreferences.setMockInitialValues({});
