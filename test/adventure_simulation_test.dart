@@ -19,7 +19,8 @@ void main() {
       expect(report.turnCap, 200);
       expect(report.attemptedGames, greaterThanOrEqualTo(report.games));
       expect(report.attemptedGames, lessThanOrEqualTo(report.games * 3));
-      expect(report.completedShare, inInclusiveRange(0, 1));
+      expect(report.completedShare, greaterThanOrEqualTo(0));
+      expect(report.completedShare, lessThanOrEqualTo(1));
       expect(report.averageTurns, lessThanOrEqualTo(200));
       expect(report.averageTurnsPerAttempt, lessThanOrEqualTo(200));
       expect(report.completedGames, report.games,
