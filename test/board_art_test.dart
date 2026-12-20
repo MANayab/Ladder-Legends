@@ -1,14 +1,49 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
 import 'package:ladder_legends/logic/board_geometry.dart';
+import 'package:ladder_legends/models/character.dart';
+import 'package:ladder_legends/models/player_config.dart';
+import 'package:ladder_legends/services/app_state.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:ladder_legends/ui/painters/board_art_painter.dart';
 import 'package:ladder_legends/ui/painters/board_painter.dart';
+import 'package:ladder_legends/ui/screens/game_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+double _luminance(Color c) {
+  double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+}
+
+double _contrast(Color a, Color b) {
+  final la = _luminance(a);
+  final lb = _luminance(b);
+  final hi = math.max(la, lb);
+  final lo = math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 void main() {
-  group('number chips', () {
-    test('every chip stays inside its own square at all phone and tablet sizes', () {
+  group('themes', () {
+    test('there are three distinct themes with the approved names', () {
+      expect(kThemes.map((t) => t.name), ['Verdant Atelier', 'Nocturne', 'Relic']);
+      expect(kThemes.map((t) => t.id).toSet().length, 3);
+    });
+
+    test('numerals have at least 7:1 contrast on their plaques', () {
+      for (final t in kThemes) {
+        expect(t.numberBg.a, 1.0, reason: '${t.name} plaque must be opaque');
+        expect(_contrast(t.numberFg, t.numberBg), greaterThanOrEqualTo(7.0), reason: t.name);
+      }
+    });
+  });
+
+  group('number plaques', () {
+    test('every plaque stays inside its own square at all sizes', () {
       for (final side in [260.0, 300.0, 344.0, 420.0, 640.0]) {
         final cell = side / 10;
         for (var sq = 1; sq <= 100; sq++) {
@@ -21,23 +56,54 @@ void main() {
       }
     });
 
-    test('chips are all in the same corner of their square', () {
+    test('plaques are all in the same corner of their square', () {
       const cell = 34.0;
       for (var sq = 1; sq <= 100; sq++) {
         final c = BoardGeometry.cellOf(sq);
         final chip = NumberChip.rect(sq, cell);
-        expect(chip.left - c.col * cell, closeTo(cell * 0.05, 0.001));
-        expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.05, 0.001));
+        expect(chip.left - c.col * cell, closeTo(cell * 0.04, 0.001));
+        expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.04, 0.001));
       }
     });
 
-    test('numbers are large enough to read on a narrow phone', () {
-      // 320 dp wide phone: board about 288 dp -> cell about 28.8 dp.
-      expect(NumberChip.fontSize(28.8), greaterThanOrEqualTo(10));
+    test('numerals are readable on narrow and large phones', () {
+      const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
+      for (final p in phones) {
+        final inner = BoardMetrics.innerSide(p.width, p.height);
+        expect(NumberChip.fontSize(inner / 10), greaterThanOrEqualTo(10.5), reason: '$p');
+      }
     });
   });
 
-  group('snake geometry', () {
+  group('tokens', () {
+    test('token artwork never reaches the number plaque', () {
+      for (final cell in [26.0, 30.0, 34.0, 60.0]) {
+        for (var sq = 1; sq <= 100; sq++) {
+          for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
+            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell);
+            final chip = NumberChip.rect(sq, cell);
+            expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom), reason: 'square $sq @ $cell');
+          }
+        }
+      }
+    });
+
+    test('token box stays inside its square', () {
+      const cell = 30.0;
+      for (var sq = 1; sq <= 100; sq++) {
+        final c = BoardGeometry.cellOf(sq);
+        final square = Rect.fromLTWH(c.col * cell, (9 - c.row) * cell, cell, cell);
+        for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
+          final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell);
+          expect(box.left, greaterThanOrEqualTo(square.left - 0.001));
+          expect(box.right, lessThanOrEqualTo(square.right + 0.001));
+          expect(box.bottom, lessThanOrEqualTo(square.bottom + 0.001));
+        }
+      }
+    });
+  });
+
+  group('geometry regression', () {
     test('a snake starts on its head square and ends on its tail square', () {
       for (final layout in [BoardPresets.easy, BoardPresets.classic, BoardPresets.hard]) {
         for (final spec in snakeSpecsFor(layout)) {
@@ -48,22 +114,16 @@ void main() {
       }
     });
 
-    test('token centres match the zig-zag board numbering', () {
-      final one = SnakeGeometry.centerOf(1);
-      final ten = SnakeGeometry.centerOf(10);
-      final eleven = SnakeGeometry.centerOf(11);
-      final hundred = SnakeGeometry.centerOf(100);
-      expect(one.dx, 0.5);
-      expect(one.dy, 9.5);
-      expect(ten.dx, 9.5);
-      expect(eleven.dx, 9.5);
-      expect(eleven.dy, 8.5);
-      expect(hundred.dx, 0.5);
-      expect(hundred.dy, 0.5);
+    test('square centres follow the zig-zag numbering', () {
+      expect(SnakeGeometry.centerOf(1), const Offset(0.5, 9.5));
+      expect(SnakeGeometry.centerOf(10), const Offset(9.5, 9.5));
+      expect(SnakeGeometry.centerOf(11), const Offset(9.5, 8.5));
+      expect(SnakeGeometry.centerOf(20), const Offset(0.5, 8.5));
+      expect(SnakeGeometry.centerOf(100), const Offset(0.5, 0.5));
     });
   });
 
-  group('board rendering', () {
+  group('rendering', () {
     for (final side in [280.0, 344.0, 600.0]) {
       testWidgets('all themes and boards paint without errors at $side', (tester) async {
         for (final theme in kThemes) {
@@ -90,5 +150,59 @@ void main() {
         }
       });
     }
+
+    testWidgets('number plaques are drawn above the artwork for all 100 squares', (tester) async {
+      await tester.runAsync(() async {
+        const side = 1000;
+        const size = Size(1000, 1000);
+        final cell = side / 10;
+        for (final theme in kThemes) {
+          for (final layout in [BoardPresets.classic, BoardPresets.hard]) {
+            final recorder = ui.PictureRecorder();
+            final canvas = Canvas(recorder);
+            BoardPainter(theme).paint(canvas, size);
+            BoardArtPainter(theme: theme, layout: layout).paint(canvas, size);
+            BoardNumbersPainter(theme).paint(canvas, size);
+            final image = await recorder.endRecording().toImage(side, side);
+            final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+            for (var sq = 1; sq <= 100; sq++) {
+              final rect = NumberChip.rect(sq, cell);
+              final x = rect.center.dx.round();
+              final y = (rect.bottom - cell * 0.03).round();
+              final offset = (y * side + x) * 4;
+              final plate = theme.numberBg;
+              final reason = '${theme.id} ${layout.name} square $sq';
+              expect(data.getUint8(offset), closeTo((plate.r * 255).round(), 2), reason: reason);
+              expect(data.getUint8(offset + 1), closeTo((plate.g * 255).round(), 2), reason: reason);
+              expect(data.getUint8(offset + 2), closeTo((plate.b * 255).round(), 2), reason: reason);
+            }
+          }
+        }
+      });
+    });
+
+    testWidgets('game screen keeps a square, readable board on small and large phones', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = (await tester.runAsync(AppState.load))!;
+      final config = GameConfig(
+        players: [
+          PlayerConfig(name: 'A', character: GameCharacter.emberFox),
+          PlayerConfig(name: 'B', character: GameCharacter.lunaOwl),
+        ],
+        mode: GameMode.passAndPlay,
+        board: BoardDifficulty.classic,
+      );
+      addTearDown(tester.view.reset);
+      for (final size in const [Size(320, 568), Size(360, 640), Size(412, 915), Size(600, 960), Size(800, 1280)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        await tester.pumpWidget(AppScope(state: state, child: MaterialApp(home: GameScreen(config: config))));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull, reason: 'no overflow at $size');
+        final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
+        expect(board.width, board.height, reason: 'board is square at $size');
+        expect(NumberChip.fontSize(board.width / 10), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
+      }
+    });
   });
 }

@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 
-// Brand palette: deep purple, gold and teal.
+// Brand palette used by buttons (UI redesign comes in a later phase).
 const Color kPurple = Color(0xFF4527A0);
 const Color kPurpleLight = Color(0xFF7E57C2);
 const Color kGold = Color(0xFFFFC107);
 const Color kTeal = Color(0xFF1DE9B6);
 const Color kTealDark = Color(0xFF00897B);
 
-enum LadderStyle { wood, vine, crystal }
+/// Ladder materials: oak and brass, brushed steel and brass, teak and rope.
+enum LadderStyle { oak, steel, teak }
 
 enum DiceStyle { candy, neon, stone }
 
-/// The four friendly snakes ("Slinkies").
+/// Tile finish: soft ceramic, dark lacquer, chiselled stone.
+enum TileMaterial { ceramic, lacquer, stone }
+
+/// The four snakes: Zig (banded), Zap (diamond-back), Mellow (dorsal stripe), Gloom (chevrons).
 enum SnakeSpecies {
   zig('Zig'),
   zap('Zap'),
@@ -40,10 +44,11 @@ class GameTheme {
     required this.tileB,
     required this.tileStart,
     required this.tileEnd,
-    required this.numberColor,
+    required this.grout,
+    required this.tileMaterial,
     required this.frameA,
     required this.frameB,
-    required this.grout,
+    required this.inlay,
     required this.numberBg,
     required this.numberFg,
     required this.border,
@@ -67,10 +72,15 @@ class GameTheme {
   final Color tileB;
   final Color tileStart;
   final Color tileEnd;
-  final Color numberColor;
+  final Color grout;
+  final TileMaterial tileMaterial;
   final Color frameA;
   final Color frameB;
-  final Color grout;
+
+  /// Thin inlay line around the board.
+  final Color inlay;
+
+  /// Opaque plate behind every square number, and the numeral colour on it.
   final Color numberBg;
   final Color numberFg;
   final Color border;
@@ -81,111 +91,116 @@ class GameTheme {
   final Color ladderAccent;
   final DiceStyle diceStyle;
   final List<SnakePalette> snakes;
+
+  /// A restrained cool glow on the board frame (Nocturne only).
   final bool glow;
 
   bool get isDark => brightness == Brightness.dark;
 }
 
-const GameTheme kCandyMeadow = GameTheme(
+const GameTheme kVerdantAtelier = GameTheme(
   id: 'candy',
-  name: 'Candy Meadow',
-  tagline: 'Soft pastels and sweet vibes',
+  name: 'Verdant Atelier',
+  tagline: 'Ivory ceramic, walnut and brass',
   brightness: Brightness.light,
-  seed: Color(0xFF6A3DC8),
-  background: [Color(0xFFFFE6F2), Color(0xFFEDE3FF), Color(0xFFDDF8F0)],
-  tileA: Color(0xFFFFF0F6),
-  tileB: Color(0xFFE3F4FF),
-  tileStart: Color(0xFFBFF2D6),
-  tileEnd: Color(0xFFFFE08A),
-  numberColor: Color(0xFF6B4E8C),
-  frameA: Color(0xFFFF9CC4),
-  frameB: Color(0xFFB48CF2),
-  grout: Color(0xFFE8B7D4),
-  numberBg: Color(0xF2503A78),
-  numberFg: Color(0xFFFFFFFF),
-  border: Color(0xFFA77BD6),
-  panel: Color(0xCCFFFFFF),
-  ladderStyle: LadderStyle.wood,
-  ladderRail: Color(0xFF9A5F2E),
-  ladderRung: Color(0xFFC48A4A),
-  ladderAccent: Color(0xFFFFE0B2),
+  seed: Color(0xFF4F6F4A),
+  background: [Color(0xFFF3EFE6), Color(0xFFE4E8DA)],
+  tileA: Color(0xFFF7F3EA),
+  tileB: Color(0xFFE3E7D6),
+  tileStart: Color(0xFFCFDDBF),
+  tileEnd: Color(0xFFE8D49A),
+  grout: Color(0xFFC9C3AE),
+  tileMaterial: TileMaterial.ceramic,
+  frameA: Color(0xFF6B4A32),
+  frameB: Color(0xFF4A3122),
+  inlay: Color(0xFFB8924A),
+  numberBg: Color(0xFF2F3A2E),
+  numberFg: Color(0xFFF5F0E1),
+  border: Color(0xFFB8924A),
+  panel: Color(0xCCFBF8F0),
+  ladderStyle: LadderStyle.oak,
+  ladderRail: Color(0xFF8A5A33),
+  ladderRung: Color(0xFFB5834F),
+  ladderAccent: Color(0xFFB8924A),
   diceStyle: DiceStyle.candy,
   glow: false,
   snakes: [
-    SnakePalette(Color(0xFF6FD6A0), Color(0xFF2FA86B)),
-    SnakePalette(Color(0xFFFFB067), Color(0xFFFF7A1A)),
-    SnakePalette(Color(0xFF9FA8FF), Color(0xFF5865E0)),
-    SnakePalette(Color(0xFFD1A3E8), Color(0xFF8E4FB5)),
+    SnakePalette(Color(0xFF5E7F4F), Color(0xFF3E5A33)),
+    SnakePalette(Color(0xFFB9893C), Color(0xFF8A6221)),
+    SnakePalette(Color(0xFF3F7A7A), Color(0xFF2A5656)),
+    SnakePalette(Color(0xFF6B4A6B), Color(0xFF4A3049)),
   ],
 );
 
-const GameTheme kNeonNight = GameTheme(
+const GameTheme kNocturne = GameTheme(
   id: 'neon',
-  name: 'Neon Night',
-  tagline: 'Dark board with glowing lights',
+  name: 'Nocturne',
+  tagline: 'Midnight lacquer and brushed steel',
   brightness: Brightness.dark,
-  seed: Color(0xFF7C4DFF),
-  background: [Color(0xFF120A2B), Color(0xFF1E1052), Color(0xFF062A3A)],
-  tileA: Color(0xFF1E1550),
-  tileB: Color(0xFF2B1F75),
-  tileStart: Color(0xFF0E5A55),
-  tileEnd: Color(0xFF6B5410),
-  numberColor: Color(0xFF8FEBFF),
-  frameA: Color(0xFF00E5FF),
-  frameB: Color(0xFF7C4DFF),
-  grout: Color(0xFF090626),
-  numberBg: Color(0xF2060321),
-  numberFg: Color(0xFF7DF9FF),
-  border: Color(0xFF00E5FF),
-  panel: Color(0x66000000),
-  ladderStyle: LadderStyle.crystal,
-  ladderRail: Color(0xFF4DF3FF),
-  ladderRung: Color(0xFFB2FFFF),
-  ladderAccent: Color(0xFFFFFFFF),
+  seed: Color(0xFF3B4C8A),
+  background: [Color(0xFF0B1020), Color(0xFF141B33), Color(0xFF0E2230)],
+  tileA: Color(0xFF151C36),
+  tileB: Color(0xFF1B2442),
+  tileStart: Color(0xFF1F4D4A),
+  tileEnd: Color(0xFF5A4A22),
+  grout: Color(0xFF0A0E1C),
+  tileMaterial: TileMaterial.lacquer,
+  frameA: Color(0xFF2A3350),
+  frameB: Color(0xFF12172B),
+  inlay: Color(0xFF8FB4D9),
+  numberBg: Color(0xFF070A16),
+  numberFg: Color(0xFFDCE6F5),
+  border: Color(0xFF8FB4D9),
+  panel: Color(0x66050814),
+  ladderStyle: LadderStyle.steel,
+  ladderRail: Color(0xFF9AA8BC),
+  ladderRung: Color(0xFFC7D2E0),
+  ladderAccent: Color(0xFFC9A24D),
   diceStyle: DiceStyle.neon,
   glow: true,
   snakes: [
-    SnakePalette(Color(0xFF39FF88), Color(0xFF00B85C)),
-    SnakePalette(Color(0xFFFFEA00), Color(0xFFFF9100)),
-    SnakePalette(Color(0xFF00E5FF), Color(0xFF0091EA)),
-    SnakePalette(Color(0xFFFF4DDA), Color(0xFFA100C2)),
+    SnakePalette(Color(0xFF3FA58A), Color(0xFF2A7A65)),
+    SnakePalette(Color(0xFFD39A3C), Color(0xFFA56E1A)),
+    SnakePalette(Color(0xFF6EA8D8), Color(0xFF4A7FAE)),
+    SnakePalette(Color(0xFFA9779A), Color(0xFF7B5070)),
   ],
 );
 
-const GameTheme kJungleRuins = GameTheme(
+const GameTheme kRelic = GameTheme(
   id: 'jungle',
-  name: 'Jungle Ruins',
-  tagline: 'Mossy stones and tangled vines',
+  name: 'Relic',
+  tagline: 'Weathered stone, bronze and teak',
   brightness: Brightness.dark,
-  seed: Color(0xFF2E7D32),
-  background: [Color(0xFF12331F), Color(0xFF284A2A), Color(0xFF4A3A22)],
-  tileA: Color(0xFF7E9266),
-  tileB: Color(0xFF6C7F57),
-  tileStart: Color(0xFF8FC27A),
-  tileEnd: Color(0xFFD9B75A),
-  numberColor: Color(0xFFF6EDC9),
-  frameA: Color(0xFF9A6A35),
-  frameB: Color(0xFF5A381B),
-  grout: Color(0xFF3B4630),
-  numberBg: Color(0xF22B2618),
-  numberFg: Color(0xFFF6EDC9),
-  border: Color(0xFFC9A25A),
-  panel: Color(0x55000000),
-  ladderStyle: LadderStyle.vine,
-  ladderRail: Color(0xFF3E8E41),
-  ladderRung: Color(0xFF8D6E3F),
-  ladderAccent: Color(0xFF9CCC65),
+  seed: Color(0xFF7A6232),
+  background: [Color(0xFF1A1712), Color(0xFF2A241B), Color(0xFF1E2A22)],
+  tileA: Color(0xFF8C8570),
+  tileB: Color(0xFF7B7461),
+  tileStart: Color(0xFF5E8C7B),
+  tileEnd: Color(0xFFC9A24D),
+  grout: Color(0xFF3A3529),
+  tileMaterial: TileMaterial.stone,
+  frameA: Color(0xFF8A6A3A),
+  frameB: Color(0xFF4D3A1F),
+  inlay: Color(0xFF5E8C7B),
+  numberBg: Color(0xFF211D14),
+  numberFg: Color(0xFFEFE4C6),
+  border: Color(0xFF8A6A3A),
+  panel: Color(0x66100E08),
+  ladderStyle: LadderStyle.teak,
+  ladderRail: Color(0xFF6B4A2A),
+  ladderRung: Color(0xFF8C6A40),
+  ladderAccent: Color(0xFFC2A878),
   diceStyle: DiceStyle.stone,
   glow: false,
   snakes: [
-    SnakePalette(Color(0xFF8BC34A), Color(0xFF558B2F)),
-    SnakePalette(Color(0xFFFF9800), Color(0xFFE65100)),
-    SnakePalette(Color(0xFF26A69A), Color(0xFF00796B)),
-    SnakePalette(Color(0xFF8D6E63), Color(0xFF4E342E)),
+    SnakePalette(Color(0xFF4F8A6B), Color(0xFF356650)),
+    SnakePalette(Color(0xFFB5612F), Color(0xFF853F15)),
+    SnakePalette(Color(0xFFC8B27A), Color(0xFF9A8450)),
+    SnakePalette(Color(0xFF5C6670), Color(0xFF3E464E)),
   ],
 );
 
-const List<GameTheme> kThemes = [kCandyMeadow, kNeonNight, kJungleRuins];
+const List<GameTheme> kThemes = [kVerdantAtelier, kNocturne, kRelic];
 
 ThemeData buildAppTheme(GameTheme t) {
   final scheme = ColorScheme.fromSeed(seedColor: t.seed, brightness: t.brightness);

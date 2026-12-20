@@ -18,9 +18,6 @@ import '../widgets/common.dart';
 import '../widgets/dice_widget.dart';
 import 'winner_screen.dart';
 
-/// Width of the decorative frame around the board (outside the 10 x 10 grid).
-const double kBoardFrame = 7.0;
-
 /// Token position and pose, in board "cell units".
 class _TokenVis {
   _TokenVis(this.x, this.y);
@@ -331,19 +328,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   Widget _board(double inner, GameTheme theme) {
     final cell = inner / 10;
     return Container(
-      padding: const EdgeInsets.all(kBoardFrame),
+      padding: const EdgeInsets.all(BoardMetrics.frame),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(cell * 0.45),
+        borderRadius: BorderRadius.circular(cell * 0.3),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [theme.frameA, theme.frameB],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.28), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
         boxShadow: [
           BoxShadow(
-            color: theme.glow ? theme.border.withValues(alpha: 0.55) : Colors.black.withValues(alpha: 0.35),
-            blurRadius: theme.glow ? 18 : 12,
+            color: theme.glow ? theme.inlay.withValues(alpha: 0.28) : Colors.black.withValues(alpha: 0.35),
+            blurRadius: theme.glow ? 14 : 12,
             offset: theme.glow ? Offset.zero : const Offset(0, 6),
           ),
         ],
@@ -372,6 +369,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
+  /// Tokens are drawn in the lower half of their square, below the number plaque.
   Widget _tokens(double cell) {
     final order = [for (var i = 0; i < _vis.length; i++) i];
     order.sort((a, b) {
@@ -379,22 +377,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       if (b == _engine.current) return -1;
       return a.compareTo(b);
     });
-    const offsets = [Offset(-0.16, -0.1), Offset(0.16, -0.1), Offset(-0.16, 0.14), Offset(0.16, 0.14)];
-    final size = cell * 0.78;
+    const offsets = [-0.2, 0.2, -0.07, 0.07];
     final ringT = 0.5 + 0.5 * math.sin(_pulse.value * 2 * math.pi);
     final children = <Widget>[];
     for (final i in order) {
       final v = _vis[i];
-      final o = offsets[i % offsets.length];
-      final cx = (v.x + o.dx) * cell;
-      final cy = (v.y + o.dy) * cell;
+      final box = TokenMetrics.box(Offset(v.x, v.y), offsets[i % offsets.length], cell);
       final isCurrent = i == _engine.current && !_engine.isOver;
       children.add(
         Positioned(
-          left: cx - size / 2,
-          top: cy - size * 0.8,
-          width: size,
-          height: size,
+          left: box.left,
+          top: box.top,
+          width: box.width,
+          height: box.height,
           child: CustomPaint(
             painter: CharacterPainter(
               character: _engine.players[i].config.character,
@@ -516,7 +511,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                final inner = math.max(120.0, math.min(math.min(w - 16 - 2 * kBoardFrame, h * 0.58 - 2 * kBoardFrame), 640.0));
+                final inner = BoardMetrics.innerSide(w, h);
                 return Column(
                   children: [
                     _topBar(app),
