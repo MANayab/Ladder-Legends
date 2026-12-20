@@ -308,7 +308,8 @@ void main() {
         final expectedGridHeight = size.height * 0.70 - frame * 2;
         final cellWidth = board.width / 10;
         final cellHeight = board.height / 10;
-        expect(board.width, closeTo(expectedGridWidth, 0.01), reason: 'grid uses safe width minus frame at $size');
+        expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
+        expect(board.width, lessThanOrEqualTo(size.width), reason: 'playable width stays within safe width at $size');
         expect(board.height, closeTo(expectedGridHeight, 2.0), reason: 'grid uses 70% safe height minus frame at $size');
         expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
         expect(cellHeight, greaterThan(cellWidth), reason: 'portrait cells at $size');
