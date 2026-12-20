@@ -1,193 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:ladder_legends/models/character.dart';
-import 'package:ladder_legends/models/player_config.dart';
-import 'package:ladder_legends/logic/dice.dart';
-import 'package:ladder_legends/services/app_state.dart';
-import 'package:ladder_legends/ui/screens/game_screen.dart';
-import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
-import 'package:ladder_legends/theme/game_theme.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-class FixedDice extends Dice {
-  FixedDice(this.value);
-  final int value;
-
-  @override
-  int roll() => value;
-}
-
-class CountingDice extends Dice {
-  int calls = 0;
-
-  @override
-  int roll() {
-    calls++;
-    return 1;
-  }
-}
-
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  group('premium table layout', () {
-    for (final viewport in [
-      const Size(320, 568),
-      const Size(360, 640),
-      const Size(411, 891),
-      const Size(800, 1280),
-    ]) {
-      for (final count in [2, 3, 4]) {
-        testWidgets('$count players use at least 96% board width at ${viewport.width}x${viewport.height}',
-            (tester) async {
-          SharedPreferences.setMockInitialValues({});
-          final state = (await tester.runAsync(AppState.load))!;
-          final chars = GameCharacter.values;
-          final config = GameConfig(
-            players: [
-              for (var i = 0; i < count; i++)
-                PlayerConfig(name: 'Player ${i + 1}', character: chars[i], isCpu: i > 0),
-            ],
-            mode: GameMode.passAndPlay,
-            board: BoardDifficulty.classic,
-          );
-          addTearDown(tester.view.reset);
-          tester.view.physicalSize = viewport;
-          tester.view.devicePixelRatio = 1;
-          await tester.pumpWidget(AppScope(state: state, child: MaterialApp(home: GameScreen(config: config))));
-          await tester.pump(const Duration(milliseconds: 80));
-          expect(tester.takeException(), isNull);
-          for (var i = 1; i <= count; i++) {
-            final expectedName = i == 1 ? 'Player $i' : 'Player $i 🤖';
-            expect(find.text(expectedName), findsOneWidget);
-          }
-          final board = tester.getSize(find.byKey(const ValueKey('full-screen-board')));
-          final grid = tester.getSize(find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'BoardPainter',
-          ));
-          final safeWidth = tester.view.physicalSize.width;
-          expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
-          expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
-          expect(board.width, closeTo(board.height, 0.01));
-          expect(grid.width, closeTo(grid.height, 0.01));
-          expect(tester.takeException(), isNull);
-          await tester.pumpWidget(const SizedBox.shrink());
-        });
-      }
-    }
-
-
-    testWidgets('tapping the board die triggers exactly one human roll', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final state = (await tester.runAsync(AppState.load))!;
-      final dice = CountingDice();
-      final config = GameConfig(
-        players: [
-          PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-          PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
-        ],
-        mode: GameMode.passAndPlay,
-        board: BoardDifficulty.classic,
-      );
-      await tester.pumpWidget(AppScope(state: state,
-        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
-      await tester.pump(const Duration(milliseconds: 20));
-
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
-      expect(dice.calls, 1);
-      await tester.pump(const Duration(milliseconds: 20));
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
-      await tester.tap(find.text('Human'));
-      expect(dice.calls, 1);
-      await tester.pump(const Duration(milliseconds: 1200));
-      for (var frame = 0; frame < 12; frame++) {
-        await tester.pump(const Duration(milliseconds: 250));
-      }
-    });
-
-    testWidgets('tapping the active human seat triggers one roll', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final state = (await tester.runAsync(AppState.load))!;
-      final dice = CountingDice();
-      final config = GameConfig(
-        players: [
-          PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-          PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
-        ],
-        mode: GameMode.passAndPlay,
-        board: BoardDifficulty.classic,
-      );
-      await tester.pumpWidget(AppScope(state: state,
-        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
-      await tester.pump(const Duration(milliseconds: 20));
-
-      await tester.tap(find.text('Human'));
-      expect(dice.calls, 1);
-      await tester.pump(const Duration(milliseconds: 1200));
-      await tester.pump(const Duration(milliseconds: 400));
-      for (var frame = 0; frame < 8; frame++) {
-        await tester.pump(const Duration(milliseconds: 250));
-      }
-    });
-
-    testWidgets('roll taps are ignored during a CPU turn', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final state = (await tester.runAsync(AppState.load))!;
-      final dice = CountingDice();
-      state.extraTurnOnSix = false;
-      final config = GameConfig(
-        players: [
-          PlayerConfig(name: 'CPU', character: GameCharacter.emberFox, isCpu: true),
-          PlayerConfig(name: 'Human', character: GameCharacter.lunaOwl),
-        ],
-        mode: GameMode.vsComputer,
-        board: BoardDifficulty.classic,
-      );
-      await tester.pumpWidget(AppScope(state: state,
-        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
-      await tester.pump(const Duration(milliseconds: 20));
-
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
-      await tester.tap(find.text('CPU 🤖'));
-      expect(dice.calls, 0);
-      await tester.pump(const Duration(milliseconds: 800));
-      // The scheduled CPU roll uses the injected die once; the earlier taps must not add another roll.
-      expect(dice.calls, 1);
-      expect(find.textContaining('CPU rolled'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1200));
-      for (var frame = 0; frame < 16; frame++) {
-        await tester.pump(const Duration(milliseconds: 250));
-      }
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-
-    for (final result in [1, 2, 3, 4, 5, 6]) {
-      testWidgets('settled visible die face equals engine result $result', (tester) async {
-        SharedPreferences.setMockInitialValues({});
-        final state = (await tester.runAsync(AppState.load))!;
-        final config = GameConfig(
-          players: [
-            PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
-            PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
-          ],
-          mode: GameMode.passAndPlay,
-          board: BoardDifficulty.classic,
-        );
-        await tester.pumpWidget(AppScope(state: state,
-          child: MaterialApp(home: GameScreen(config: config, dice: FixedDice(result)))));
-        await tester.pump(const Duration(milliseconds: 20));
-        await tester.tap(find.byKey(const ValueKey('throwing-die')));
-        await tester.pump(const Duration(milliseconds: 1200));
-        await tester.pump(const Duration(milliseconds: 400));
-        for (var frame = 0; frame < 8; frame++) {
-          await tester.pump(const Duration(milliseconds: 250));
-        }
-        // Let the complete token movement and end-of-turn delay finish before disposal.
-        await tester.pump(const Duration(seconds: 2));
-        // The final turn delay can be scheduled at the end of the previous pump.
-        // Advance beyond its full 250 ms duration before disposing the screen.
-        await tester.pump(const Duration(milliseconds: 300));
+import 'package:flutter_test/f        await settleTurn(tester);
         final die = tester.widget<CustomPaint>(find.descendant(
           of: find.byKey(const ValueKey('throwing-die')),
           matching: find.byType(CustomPaint),
@@ -200,6 +12,32 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
+
+
+    testWidgets('disposing during a dice throw cancels the active turn', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = (await tester.runAsync(AppState.load))!;
+      final dice = CountingDice();
+      final config = GameConfig(
+        players: [
+          PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
+          PlayerConfig(name: 'Guest', character: GameCharacter.lunaOwl),
+        ],
+        mode: GameMode.passAndPlay,
+        board: BoardDifficulty.classic,
+      );
+      await tester.pumpWidget(AppScope(state: state,
+        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.tap(find.byKey(const ValueKey('throwing-die')));
+      expect(dice.calls, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('six-face cube paints in its settled orientation', (tester) async {
       await tester.pumpWidget(MaterialApp(

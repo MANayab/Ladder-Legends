@@ -95,7 +95,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Stop the active turn before disposing its controllers. Their orCancel
+    // futures unwind immediately; delayed stages also check mounted before
+    // any later state, navigation, haptic or audio work.
     _cpuTimer?.cancel();
+    _anim.stop(canceled: true);
+    _diceAnim.stop(canceled: true);
     _anim.dispose();
     _diceAnim.removeListener(_onDiceFrame);
     _diceAnim.dispose();
@@ -671,6 +676,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                     Positioned(left: 0, right: 0, top: 0, child: _topBar(app)),
                     ...top,
                     ...bottom,
+                    if (_busy) const SizedBox.shrink(key: ValueKey('turn-busy')),
                     _diceOverlay(),
                     Positioned(
                       left: 8,
