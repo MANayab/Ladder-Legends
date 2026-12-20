@@ -56,6 +56,28 @@ class SettingsScreen extends StatelessWidget {
                                 Icons.motion_photos_off_rounded, app.reduceEffects, app.setReduceEffects),
                             tile('Flat view', 'Turn off the board perspective tilt.', Icons.crop_square_rounded,
                                 app.flatView, app.setFlatView),
+                            ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              leading: const Icon(Icons.aspect_ratio_rounded, size: 30),
+                              title: const Text('Board zoom / tilt', style: TextStyle(fontWeight: FontWeight.w800)),
+                              subtitle: Text(switch (app.boardPresentation) {
+                                1 => '96% width · gentle tilt',
+                                2 => 'Full width · flat',
+                                _ => 'Full width · gentle tilt',
+                              }),
+                              trailing: DropdownButton<int>(
+                                value: app.boardPresentation,
+                                underline: const SizedBox.shrink(),
+                                items: const [
+                                  DropdownMenuItem(value: 0, child: Text('Full')),
+                                  DropdownMenuItem(value: 1, child: Text('96%')),
+                                  DropdownMenuItem(value: 2, child: Text('Flat')),
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) app.setBoardPresentation(value);
+                                },
+                              ),
+                            ),
                           ],
                         ),
                       ),
