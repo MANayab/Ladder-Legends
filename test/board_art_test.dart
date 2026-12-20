@@ -156,7 +156,7 @@ void main() {
 
     testWidgets('TEMPORARY plaque pixel diagnostics for square 1', (tester) async {
       await tester.runAsync(() async {
-        final fontLoader = ui.FontLoader('Inter')
+        final fontLoader = FontLoader('Inter')
           ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.otf'))
           ..addFont(rootBundle.load('assets/fonts/Inter-Bold.otf'));
         await fontLoader.load();
