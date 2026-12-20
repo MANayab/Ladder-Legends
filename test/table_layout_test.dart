@@ -185,6 +185,9 @@ void main() {
         }
         // Let the complete token movement and end-of-turn delay finish before disposal.
         await tester.pump(const Duration(seconds: 2));
+        // The final turn delay can be scheduled at the end of the previous pump.
+        // Advance beyond its full 250 ms duration before disposing the screen.
+        await tester.pump(const Duration(milliseconds: 300));
         final die = tester.widget<CustomPaint>(find.descendant(
           of: find.byKey(const ValueKey('throwing-die')),
           matching: find.byType(CustomPaint),
