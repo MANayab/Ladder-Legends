@@ -55,6 +55,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   bool _diceAtRest = false;
   bool _diceReduceMotion = false;
   bool _diceArcDown = true;
+  double _boardCellW = 1;
+  double _boardCellH = 1;
   int _bouncePlayed = 0;
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   Timer? _cpuTimer;
@@ -243,7 +245,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     }
     if (r.hitSnake) {
       final spec = _snakes.firstWhere((s) => s.head == r.landing);
-      final pts = SnakeGeometry.build(spec.head, spec.tail, spec.index);
+      final pts = SnakeGeometry.build(spec.head, spec.tail, spec.index, cellW: _boardCellW, cellH: _boardCellH);
       if (!cfg.isCpu) _snakesHit++;
       setState(() {
         _moods[idx] = Mood.sad;
@@ -349,7 +351,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
             onPressed: _askQuit,
           ),
           Expanded(
-            child: Text(
+            child: _diceAtRest ? const SizedBox.shrink() : Text(
               _layout.name,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -390,9 +392,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           _ => const Offset(0, 1),
         },
     };
-    final x = p.dx == 0.5 ? width / 2 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
+    final x = p.dx == 0.5 ? width / 2 - 96 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
     _diceArcDown = p.dy == 0;
-    final y = p.dy == 0 ? top + 20 : p.dx == 0.5 ? bottomTop + 56 : bottomTop + 20;
+    final y = p.dy == 0 ? top + 20 : bottomTop + 20;
     return Offset(x, y);
   }
 
@@ -454,13 +456,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
 
   /// [inner] is the side of the playable 10 x 10 grid. Token maths use inner / 10,
   /// the frame only adds padding around it.
-  Widget _board(double inner, GameTheme theme, double frame) {
-    final cell = inner / 10;
+  Widget _board(double innerW, double innerH, GameTheme theme, double frame) {
+    final unit = math.min(innerW / 10, innerH / 10);
     return Container(
       key: const ValueKey('full-screen-board'),
       padding: EdgeInsets.all(frame),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(cell * 0.3),
+        borderRadius: BorderRadius.circular(unit * 0.3),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -476,8 +478,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         ],
       ),
       child: SizedBox(
-        width: inner,
-        height: inner,
+        width: innerW,
+        height: innerH,
         child: Stack(
           children: [
             Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
@@ -490,7 +492,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: Listenable.merge([_frame, _pulse]),
-                builder: (context, _) => _tokens(cell),
+                builder: (context, _) => _tokens(innerW / 10, innerH / 10),
               ),
             ),
           ],
@@ -500,7 +502,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   }
 
   /// Tokens are drawn in the lower half of their square, below the number plaque.
-  Widget _tokens(double cell) {
+  Widget _tokens(double cellW, double cellH) {
     final order = [for (var i = 0; i < _vis.length; i++) i];
     order.sort((a, b) {
       if (a == _engine.current) return 1;
@@ -512,7 +514,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     final children = <Widget>[];
     for (final i in order) {
       final v = _vis[i];
-      final box = TokenMetrics.box(Offset(v.x, v.y), offsets[i % offsets.length], cell);
+      final box = TokenMetrics.box(Offset(v.x, v.y), offsets[i % offsets.length], cellW, cellH);
       final isCurrent = i == _engine.current && !_engine.isOver;
       children.add(
         Positioned(
@@ -619,15 +621,21 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 // Size the board from safe width first. Controls and player plaques
                 // float in the remaining vertical space and never reserve a header
                 // or footer band that would shrink the playable grid.
-                final boardOuterSide = math.min(w, h);
-                // Keep the playable grid at least 96% of narrow phone width.
-                // The frame may tighten slightly; board size and test threshold stay unchanged.
+                // Use safe width for the grid width and 70% of safe height for
+                // the portrait board height. The two cell dimensions stay independent.
+                final boardOuterWidth = w;
+                final boardOuterHeight = h * 0.70;
                 final frame = w <= 340 ? 5.0 : BoardMetrics.frame;
-                final boardInnerSide = boardOuterSide - frame * 2;
-                final boardTop = (h - boardOuterSide) / 2;
-                final boardLeft = (w - boardOuterSide) / 2;
-                final seatTop = math.max(0.0, boardTop - 48);
-                final seatBottomTop = math.min(h - 42, boardTop + boardOuterSide + 4);
+                final boardInnerWidth = boardOuterWidth - frame * 2;
+                final boardInnerHeight = boardOuterHeight - frame * 2;
+                final cellW = boardInnerWidth / 10;
+                final cellH = boardInnerHeight / 10;
+                _boardCellW = cellW;
+                _boardCellH = cellH;
+                final boardTop = (h - boardOuterHeight) / 2;
+                final boardLeft = (w - boardOuterWidth) / 2;
+                final seatTop = math.max(52.0, boardTop - 38);
+                final seatBottomTop = math.min(h - 42, boardTop + boardOuterHeight + 4);
                 _lastDiceStart = _seatDiceAnchor(_engine.current, w, boardLeft, seatTop, seatBottomTop);
                 _lastDiceEnd = Offset(w / 2, math.max(58.0, boardTop - 30));
                 final top = <Widget>[];
@@ -660,12 +668,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                     Positioned(
                       left: boardLeft,
                       top: boardTop,
-                      width: boardOuterSide,
-                      height: boardOuterSide,
+                      width: boardOuterWidth,
+                      height: boardOuterHeight,
                       child: Transform(
                         alignment: Alignment.center,
                         transform: perspective,
-                        child: _board(boardInnerSide, theme, frame),
+                        child: _board(boardInnerWidth, boardInnerHeight, theme, frame),
                       ),
                     ),
                     Positioned(left: 0, right: 0, top: 0, child: _topBar(app)),
