@@ -250,7 +250,7 @@ void main() {
                   'body=$bodyHits/$sampleCount numeral=$numeralHits/$sampleCount overlay=$overlayHits/$sampleCount';
               expect(
                 overlayHits,
-                greaterThanOrEqualTo(65),
+                greaterThanOrEqualTo((sampleCount / 2).ceil()),
                 reason: '$reason; plaque interior must differ clearly from the art-only render',
               );
               expect(
