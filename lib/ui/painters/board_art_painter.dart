@@ -263,7 +263,7 @@ class BoardArtPainter extends CustomPainter {
         // Fine engraved rings.
         for (var i = 4; i < n - 2; i += 4) {
           final nn = Offset(-forward(i).dy, forward(i).dx);
-          final w = _snakeWidth(cell, i, n);
+          final w = _snakeWidth(unit, i, n);
           _seg(canvas, pts[i] + nn * w * 0.42, pts[i] - nn * w * 0.42, patternC, unit * 0.026);
         }
       case SnakeSpecies.zap:
@@ -312,7 +312,7 @@ class BoardArtPainter extends CustomPainter {
             chevron,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = cell * 0.026
+              ..strokeWidth = unit * 0.026
               ..strokeCap = StrokeCap.round
               ..strokeJoin = StrokeJoin.round
               ..color = patternC,
@@ -369,7 +369,7 @@ class BoardArtPainter extends CustomPainter {
         almond,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = cell * 0.012
+          ..strokeWidth = unit * 0.012
           ..color = outlineC,
       );
       canvas.drawOval(
