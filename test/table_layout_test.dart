@@ -2,11 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/models/character.dart';
 import 'package:ladder_legends/models/player_config.dart';
+import 'package:ladder_legends/logic/dice.dart';
 import 'package:ladder_legends/services/app_state.dart';
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class CountingDice extends Dice {
+  int calls = 0;
+
+  @override
+  int roll() {
+    calls++;
+    return 1;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +51,74 @@ void main() {
         expect(board.width, closeTo(board.height, 0.01));
       });
     }
+
+
+    testWidgets('tapping the board die triggers exactly one human roll', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = (await tester.runAsync(AppState.load))!;
+      final dice = CountingDice();
+      final config = GameConfig(
+        players: [
+          PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
+          PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+        ],
+        mode: GameMode.vsComputer,
+        board: BoardDifficulty.classic,
+      );
+      await tester.pumpWidget(AppScope(state: state,
+        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
+      await tester.pump(const Duration(milliseconds: 20));
+
+      await tester.tap(find.byType(TableDicePainter));
+      expect(dice.calls, 1);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.tap(find.byType(TableDicePainter));
+      await tester.tap(find.text('Human'));
+      expect(dice.calls, 1);
+    });
+
+    testWidgets('tapping the active human seat triggers one roll', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = (await tester.runAsync(AppState.load))!;
+      final dice = CountingDice();
+      final config = GameConfig(
+        players: [
+          PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
+          PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+        ],
+        mode: GameMode.vsComputer,
+        board: BoardDifficulty.classic,
+      );
+      await tester.pumpWidget(AppScope(state: state,
+        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
+      await tester.pump(const Duration(milliseconds: 20));
+
+      await tester.tap(find.text('Human'));
+      expect(dice.calls, 1);
+    });
+
+    testWidgets('roll taps are ignored during a CPU turn', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = (await tester.runAsync(AppState.load))!;
+      final dice = CountingDice();
+      final config = GameConfig(
+        players: [
+          PlayerConfig(name: 'CPU', character: GameCharacter.emberFox, isCpu: true),
+          PlayerConfig(name: 'Human', character: GameCharacter.lunaOwl),
+        ],
+        mode: GameMode.vsComputer,
+        board: BoardDifficulty.classic,
+      );
+      await tester.pumpWidget(AppScope(state: state,
+        child: MaterialApp(home: GameScreen(config: config, dice: dice))));
+      await tester.pump(const Duration(milliseconds: 20));
+
+      await tester.tap(find.byType(TableDicePainter));
+      await tester.tap(find.text('CPU'));
+      expect(dice.calls, 0);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(dice.calls, 0);
+    });
 
     testWidgets('static projected die paints without animation', (tester) async {
       await tester.pumpWidget(MaterialApp(
