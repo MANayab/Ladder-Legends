@@ -114,7 +114,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
 
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
-      await tester.tap(find.textContaining('CPU'));
+      await tester.tap(find.text('CPU 🤖'));
       expect(dice.calls, 0);
       await tester.pump(const Duration(milliseconds: 100));
       expect(dice.calls, 0);
