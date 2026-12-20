@@ -232,6 +232,15 @@ void main() {
     });
 
     testWidgets('six-face cube paints in its settled orientation', (tester) async {
+      expect(DiceThrowPainter.pipColor, const Color(0xFF0F172A));
+      for (var result = 1; result <= 6; result++) {
+        final faces = DiceThrowPainter.faceValuesFor(result);
+        expect(faces.first, result);
+        expect(faces.toSet(), {1, 2, 3, 4, 5, 6});
+        expect(faces[0] + faces[1], 7);
+        expect(faces[2] + faces[3], 7);
+        expect(faces[4] + faces[5], 7);
+      }
       await tester.pumpWidget(MaterialApp(
         home: Center(child: SizedBox(width: 120, height: 120,
           child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: -0.38, rotationY: -0.42, rotationZ: 0, reduceEffects: false)))),
