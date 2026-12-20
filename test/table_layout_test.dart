@@ -134,6 +134,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final state = (await tester.runAsync(AppState.load))!;
       final dice = CountingDice();
+      state.extraTurnOnSix = false;
       final config = GameConfig(
         players: [
           PlayerConfig(name: 'CPU', character: GameCharacter.emberFox, isCpu: true),
