@@ -1,10 +1,5 @@
 # 🪜 Ladder Legends
 
-[![Build APK](https://github.com/MANayab/Ladder-Legends/actions/workflows/build-apk.yml/badge.svg)](https://github.com/MANayab/Ladder-Legends/actions/workflows/build-apk.yml)
-[![Latest release](https://img.shields.io/github/v/release/MANayab/Ladder-Legends)](https://github.com/MANayab/Ladder-Legends/releases/latest)
-
-### 👉 [Download the latest APK](https://github.com/MANayab/Ladder-Legends/releases/latest)
-
 **Snake & Ladder Board Game — Roll. Climb. Become a Legend.**
 
 Free offline Snake & Ladder board game for Android (Flutter) with 4-player mode, original characters and auto-built APKs.
