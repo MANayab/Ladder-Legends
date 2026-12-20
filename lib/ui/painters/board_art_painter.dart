@@ -72,10 +72,10 @@ class _LadderGeo {
     final l0 = d0.distance;
     u = l0 == 0 ? const Offset(0, -1) : d0 / l0;
     n = Offset(-u.dy, u.dx);
-    a = a0 - u * (cell * 0.12);
-    b = b0 + u * (cell * 0.12);
+    a = a0 - u * (cell * 0.1);
+    b = b0 + u * (cell * 0.1);
     len = (b - a).distance;
-    half = cell * 0.14;
+    half = cell * 0.12;
   }
 
   late final Offset u;
@@ -85,7 +85,7 @@ class _LadderGeo {
   late final double len;
   late final double half;
 
-  int rungCount(double cell) => math.max(2, (len / (cell * 0.38)).floor());
+  int rungCount(double cell) => math.max(2, (len / (cell * 0.42)).floor());
 }
 
 void _seg(Canvas canvas, Offset p, Offset q, Color color, double width) {
@@ -99,7 +99,8 @@ void _seg(Canvas canvas, Offset p, Offset q, Color color, double width) {
   );
 }
 
-double _snakeWidth(double cell, int i, int n) => cell * 0.30 * (1 - 0.72 * (i / (n - 1)));
+/// Slim, tapering body: widest at the head, fine at the tail.
+double _snakeWidth(double cell, int i, int n) => cell * 0.24 * (1 - 0.7 * (i / (n - 1)));
 
 /// Layer 2: ladders and snakes with soft cast shadows. Numbers are drawn above this layer.
 class BoardArtPainter extends CustomPainter {
@@ -120,29 +121,29 @@ class BoardArtPainter extends CustomPainter {
   }
 
   void _castShadows(Canvas canvas, List<SnakeSpec> snakes, double cell) {
-    final shift = Offset(cell * 0.05, cell * 0.08);
+    final shift = Offset(cell * 0.04, cell * 0.07);
     canvas.saveLayer(
       Rect.fromLTWH(0, 0, cell * 10, cell * 10).inflate(cell),
       Paint()
-        ..color = const Color(0x59000000)
-        ..imageFilter = ImageFilter.blur(sigmaX: cell * 0.05, sigmaY: cell * 0.05),
+        ..color = Color(theme.isDark ? 0x80000000 : 0x4D000000)
+        ..imageFilter = ImageFilter.blur(sigmaX: cell * 0.045, sigmaY: cell * 0.045),
     );
     const ink = Color(0xFF000000);
     layout.ladders.forEach((base, top) {
       final g = _LadderGeo(base, top, cell);
       for (final side in const [1.0, -1.0]) {
-        _seg(canvas, g.a + g.n * g.half * side + shift, g.b + g.n * g.half * side + shift, ink, cell * 0.1);
+        _seg(canvas, g.a + g.n * g.half * side + shift, g.b + g.n * g.half * side + shift, ink, cell * 0.08);
       }
       final count = g.rungCount(cell);
       for (var i = 1; i <= count; i++) {
         final p = g.a + (g.b - g.a) * (i / (count + 1)) + shift;
-        _seg(canvas, p + g.n * g.half, p - g.n * g.half, ink, cell * 0.065);
+        _seg(canvas, p + g.n * g.half, p - g.n * g.half, ink, cell * 0.055);
       }
     });
     for (final s in snakes) {
       final pts = [for (final p in SnakeGeometry.build(s.head, s.tail, s.index, samples: 40)) p * cell + shift];
       for (var i = pts.length - 1; i > 0; i--) {
-        _seg(canvas, pts[i], pts[i - 1], ink, _snakeWidth(cell, i, pts.length) + cell * 0.05);
+        _seg(canvas, pts[i], pts[i - 1], ink, _snakeWidth(cell, i, pts.length) + cell * 0.04);
       }
     }
     canvas.restore();
@@ -150,92 +151,63 @@ class BoardArtPainter extends CustomPainter {
 
   void _ladder(Canvas canvas, int base, int top, double cell) {
     final g = _LadderGeo(base, top, cell);
-    final style = theme.ladderStyle;
     final rail = theme.ladderRail;
     final rung = theme.ladderRung;
+    final accent = theme.ladderAccent;
     final railDark = Color.lerp(rail, Colors.black, 0.5)!;
-    final railLight = Color.lerp(rail, Colors.white, 0.4)!;
+    final railMid = Color.lerp(rail, Colors.black, 0.22)!;
+    final railLight = Color.lerp(rail, Colors.white, 0.42)!;
     final rungDark = Color.lerp(rung, Colors.black, 0.5)!;
     final rungLight = Color.lerp(rung, Colors.white, 0.45)!;
-    final railW = cell * 0.075;
-    final rungW = cell * 0.052;
-    final lift = Offset(-cell * 0.012, -cell * 0.016);
+    final railW = cell * 0.062;
+    final rungW = cell * 0.042;
+    final lift = Offset(-cell * 0.01, -cell * 0.014);
     final count = g.rungCount(cell);
 
-    if (style == LadderStyle.crystal) {
-      final glow = Paint()
-        ..color = rail.withValues(alpha: 0.5)
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = railW * 2.6
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.09);
-      for (final side in const [1.0, -1.0]) {
-        canvas.drawLine(g.a + g.n * g.half * side, g.b + g.n * g.half * side, glow);
-      }
-    }
-
-    // Rungs first, so the rails overlap their ends and give some depth.
+    // Rungs first so the rails overlap their ends.
     for (var i = 1; i <= count; i++) {
       final p = g.a + (g.b - g.a) * (i / (count + 1));
       final p1 = p + g.n * g.half;
       final p2 = p - g.n * g.half;
       _seg(canvas, p1, p2, rungDark, rungW * 1.5);
       _seg(canvas, p1, p2, rung, rungW);
-      _seg(canvas, p1 + lift, p2 + lift, rungLight, rungW * 0.32);
+      _seg(canvas, p1 + lift, p2 + lift, rungLight, rungW * 0.3);
     }
     for (final side in const [1.0, -1.0]) {
       final s = g.a + g.n * g.half * side;
       final e = g.b + g.n * g.half * side;
       _seg(canvas, s, e, railDark, railW * 1.35);
       _seg(canvas, s, e, rail, railW);
-      _seg(canvas, s + lift, e + lift, railLight, railW * 0.32);
+      _seg(canvas, s + lift, e + lift, railLight, railW * 0.3);
+      if (theme.ladderStyle == LadderStyle.steel) {
+        // Brushed-metal banding.
+        _seg(canvas, s - lift * 0.8, e - lift * 0.8, railMid, railW * 0.2);
+      } else {
+        // Wood grain.
+        _seg(canvas, s + g.n * railW * 0.18, e + g.n * railW * 0.18, railMid, railW * 0.08);
+        _seg(canvas, s - g.n * railW * 0.2, e - g.n * railW * 0.2, railMid, railW * 0.06);
+      }
     }
 
-    switch (style) {
-      case LadderStyle.wood:
-        final peg = Paint()..color = const Color(0xFFB4BCC6);
-        final pegEdge = Paint()..color = const Color(0xFF4A4F57);
-        for (var i = 1; i <= count; i++) {
-          final p = g.a + (g.b - g.a) * (i / (count + 1));
-          for (final side in const [1.0, -1.0]) {
-            final c = p + g.n * g.half * side;
-            canvas.drawCircle(c, railW * 0.26, pegEdge);
-            canvas.drawCircle(c, railW * 0.18, peg);
-          }
+    // Fittings: brass pegs (oak), rivets (steel) or rope lashing with bronze caps (teak).
+    for (var i = 1; i <= count; i++) {
+      final p = g.a + (g.b - g.a) * (i / (count + 1));
+      for (final side in const [1.0, -1.0]) {
+        final c = p + g.n * g.half * side;
+        switch (theme.ladderStyle) {
+          case LadderStyle.oak:
+          case LadderStyle.steel:
+            canvas.drawCircle(c, railW * 0.3, Paint()..color = Color.lerp(accent, Colors.black, 0.45)!);
+            canvas.drawCircle(c, railW * 0.22, Paint()..color = accent);
+            canvas.drawCircle(c + lift * 0.5, railW * 0.07, Paint()..color = Color.lerp(accent, Colors.white, 0.7)!);
+          case LadderStyle.teak:
+            for (var k = -1; k <= 1; k++) {
+              final o = g.u * (railW * 0.28 * k);
+              _seg(canvas, c + o - g.n * railW * 0.55, c + o + g.n * railW * 0.55, accent, railW * 0.2);
+            }
+            canvas.drawCircle(c, railW * 0.12, Paint()..color = theme.inlay);
         }
-        for (final side in const [1.0, -1.0]) {
-          for (final t in const [0.22, 0.58, 0.83]) {
-            final c = g.a + (g.b - g.a) * t + g.n * g.half * side;
-            canvas.drawCircle(c, railW * 0.13, Paint()..color = railDark);
-          }
-        }
-      case LadderStyle.vine:
-        final leaf = Paint()..color = theme.ladderAccent;
-        final leafEdge = Paint()..color = Color.lerp(theme.ladderAccent, Colors.black, 0.45)!;
-        final angle = math.atan2(g.u.dy, g.u.dx);
-        for (var i = 0; i <= count * 2; i++) {
-          final p = g.a + (g.b - g.a) * (i / (count * 2));
-          final side = i.isEven ? 1.0 : -1.0;
-          final c = p + g.n * side * (g.half + railW * 0.5);
-          canvas.save();
-          canvas.translate(c.dx, c.dy);
-          canvas.rotate(angle + side * 0.9);
-          final r = Rect.fromCenter(center: Offset.zero, width: cell * 0.2, height: cell * 0.09);
-          canvas.drawOval(r.inflate(cell * 0.01), leafEdge);
-          canvas.drawOval(r, leaf);
-          canvas.restore();
-        }
-        for (var i = 1; i <= count; i++) {
-          final p = g.a + (g.b - g.a) * (i / (count + 1));
-          for (final side in const [1.0, -1.0]) {
-            final c = p + g.n * g.half * side;
-            _seg(canvas, c - g.u * railW * 0.45, c + g.u * railW * 0.45, theme.ladderAccent, railW * 0.55);
-          }
-        }
-      case LadderStyle.crystal:
-        for (var i = 1; i <= 3; i++) {
-          final p = g.a + (g.b - g.a) * (i / 4) + g.n * (g.half * (i.isEven ? 1.0 : -1.0));
-          canvas.drawPath(starPath(p, cell * 0.09, cell * 0.028, points: 4), Paint()..color = theme.ladderAccent);
-        }
+      }
     }
   }
 
@@ -244,107 +216,158 @@ class BoardArtPainter extends CustomPainter {
     final n = pts.length;
     final pal = theme.snakes[s.index % theme.snakes.length];
     final base = pal.body;
-    final outlineC = Color.lerp(base, Colors.black, 0.55)!;
-    final shadeC = Color.lerp(base, Colors.black, 0.18)!;
-    final lightC = Color.lerp(base, Colors.white, 0.22)!;
-    final glintC = Color.lerp(base, Colors.white, 0.75)!;
-    final patternC = Color.lerp(pal.pattern, Colors.black, 0.05)!;
-    final lift = Offset(-cell * 0.018, -cell * 0.024);
+    final outlineC = Color.lerp(base, Colors.black, 0.6)!;
+    final shadeC = Color.lerp(base, Colors.black, 0.22)!;
+    final lightC = Color.lerp(base, Colors.white, 0.2)!;
+    final glintC = Color.lerp(base, Colors.white, 0.6)!;
+    final patternC = pal.pattern;
+    final lift = Offset(-cell * 0.014, -cell * 0.018);
 
-    void pass(Color color, {double scale = 1, double extra = 0, Offset shift = Offset.zero, MaskFilter? blur}) {
+    void pass(Color color, {double scale = 1, double extra = 0, Offset shift = Offset.zero}) {
       final paint = Paint()
         ..color = color
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = blur;
+        ..strokeCap = StrokeCap.round;
       for (var i = n - 1; i > 0; i--) {
         paint.strokeWidth = _snakeWidth(cell, i, n) * scale + extra;
         canvas.drawLine(pts[i] + shift, pts[i - 1] + shift, paint);
       }
     }
 
-    if (theme.glow) {
-      pass(base.withValues(alpha: 0.45), extra: cell * 0.12, blur: MaskFilter.blur(BlurStyle.normal, cell * 0.1));
-    }
-    pass(outlineC, extra: cell * 0.045);
+    pass(outlineC, extra: cell * 0.035);
     pass(shadeC);
-    pass(lightC, scale: 0.74, shift: lift * 0.6);
+    pass(lightC, scale: 0.66, shift: lift * 0.5);
+
+    // Direction towards the head at sample i.
+    Offset forward(int i) {
+      final d = pts[i - 1] - pts[i + 1];
+      return d.distance == 0 ? const Offset(0, -1) : d / d.distance;
+    }
 
     switch (s.species) {
       case SnakeSpecies.zig:
-        for (var i = n - 1; i > 2; i--) {
-          if ((i ~/ 3).isOdd) {
-            _seg(canvas, pts[i], pts[i - 1], patternC, _snakeWidth(cell, i, n) * 0.8);
-          }
+        // Fine engraved rings.
+        for (var i = 4; i < n - 2; i += 4) {
+          final nn = Offset(-forward(i).dy, forward(i).dx);
+          final w = _snakeWidth(cell, i, n);
+          _seg(canvas, pts[i] + nn * w * 0.42, pts[i] - nn * w * 0.42, patternC, cell * 0.026);
         }
       case SnakeSpecies.zap:
-        for (var i = 3; i < n - 2; i += 4) {
-          final w = _snakeWidth(cell, i, n);
-          canvas.drawCircle(pts[i], w * 0.27, Paint()..color = patternC);
-          canvas.drawCircle(pts[i] + lift * 0.3, w * 0.12, Paint()..color = Color.lerp(patternC, Colors.white, 0.5)!);
-        }
-      case SnakeSpecies.mellow:
-        for (var i = 3; i < n - 2; i += 4) {
+        // Diamond-back.
+        for (var i = 4; i < n - 2; i += 5) {
           final r = _snakeWidth(cell, i, n) * 0.36;
           final c = pts[i];
+          final f = forward(i);
+          final nn = Offset(-f.dy, f.dx);
           final diamond = Path()
-            ..moveTo(c.dx, c.dy - r)
-            ..lineTo(c.dx + r, c.dy)
-            ..lineTo(c.dx, c.dy + r)
-            ..lineTo(c.dx - r, c.dy)
+            ..moveTo(c.dx + f.dx * r * 1.3, c.dy + f.dy * r * 1.3)
+            ..lineTo(c.dx + nn.dx * r, c.dy + nn.dy * r)
+            ..lineTo(c.dx - f.dx * r * 1.3, c.dy - f.dy * r * 1.3)
+            ..lineTo(c.dx - nn.dx * r, c.dy - nn.dy * r)
             ..close();
           canvas.drawPath(diamond, Paint()..color = patternC);
+          canvas.drawPath(
+            diamond,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = cell * 0.012
+              ..color = lightC,
+          );
+        }
+      case SnakeSpecies.mellow:
+        // Dorsal stripe with flanking dots.
+        pass(patternC, scale: 0.14);
+        for (var i = 4; i < n - 2; i += 4) {
+          final f = forward(i);
+          final nn = Offset(-f.dy, f.dx);
+          final w = _snakeWidth(cell, i, n);
+          canvas.drawCircle(pts[i] + nn * w * 0.3, w * 0.06, Paint()..color = patternC);
+          canvas.drawCircle(pts[i] - nn * w * 0.3, w * 0.06, Paint()..color = patternC);
         }
       case SnakeSpecies.gloom:
-        for (var i = 3; i < n - 2; i += 3) {
-          final dir = pts[i - 1] - pts[i + 1];
-          if (dir.distance == 0) continue;
-          final u = dir / dir.distance;
-          final nn = Offset(-u.dy, u.dx);
+        // Chevrons pointing towards the head.
+        for (var i = 4; i < n - 2; i += 4) {
+          final f = forward(i);
+          final nn = Offset(-f.dy, f.dx);
           final w = _snakeWidth(cell, i, n);
-          _seg(canvas, pts[i] + nn * w * 0.4, pts[i] - nn * w * 0.4, patternC, cell * 0.04);
+          final chevron = Path()
+            ..moveTo(pts[i].dx + nn.dx * w * 0.38 - f.dx * w * 0.2, pts[i].dy + nn.dy * w * 0.38 - f.dy * w * 0.2)
+            ..lineTo(pts[i].dx + f.dx * w * 0.22, pts[i].dy + f.dy * w * 0.22)
+            ..lineTo(pts[i].dx - nn.dx * w * 0.38 - f.dx * w * 0.2, pts[i].dy - nn.dy * w * 0.38 - f.dy * w * 0.2);
+          canvas.drawPath(
+            chevron,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = cell * 0.026
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..color = patternC,
+          );
         }
     }
 
-    pass(glintC, scale: 0.12, shift: lift * 1.3);
+    pass(glintC, scale: 0.09, shift: lift * 1.2);
 
-    // Friendly head, drawn facing the direction of travel.
+    // Head: a refined tapered wedge with small almond eyes.
     final dir = pts[0] - pts[1];
     final angle = math.atan2(dir.dy, dir.dx);
-    final hr = cell * 0.19;
+    final hr = cell * 0.15;
+    final hl = hr * 2.2;
+    final hw = hr * 0.95;
+    final head = Path()
+      ..moveTo(hl * 0.95, 0)
+      ..cubicTo(hl * 0.75, -hw * 0.75, hl * 0.25, -hw, -hr * 0.4, -hw * 0.8)
+      ..lineTo(-hr * 0.4, hw * 0.8)
+      ..cubicTo(hl * 0.25, hw, hl * 0.75, hw * 0.75, hl * 0.95, 0)
+      ..close();
     canvas.save();
     canvas.translate(pts[0].dx, pts[0].dy);
     canvas.rotate(angle);
-
-    const tongueColor = Color(0xFFE53935);
-    final tipX = hr * 1.95;
-    _seg(canvas, Offset(hr * 0.9, 0), Offset(tipX, 0), tongueColor, hr * 0.15);
-    _seg(canvas, Offset(tipX, 0), Offset(tipX + hr * 0.3, hr * 0.28), tongueColor, hr * 0.12);
-    _seg(canvas, Offset(tipX, 0), Offset(tipX + hr * 0.3, -hr * 0.28), tongueColor, hr * 0.12);
-
-    final headRect = Rect.fromCenter(center: Offset(hr * 0.15, 0), width: hr * 2.5, height: hr * 2.0);
-    canvas.drawOval(headRect.inflate(cell * 0.022), Paint()..color = outlineC);
-    canvas.drawOval(headRect, Paint()..color = shadeC);
-    canvas.drawOval(headRect.deflate(hr * 0.12).shift(Offset(-hr * 0.06, -hr * 0.1)), Paint()..color = lightC);
+    canvas.drawPath(head, Paint()..color = shadeC);
+    canvas.drawPath(
+      head,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = cell * 0.05
+        ..strokeJoin = StrokeJoin.round
+        ..color = outlineC,
+    );
+    canvas.save();
+    canvas.translate(hl * 0.02, -hw * 0.12);
+    canvas.scale(0.88, 0.7);
+    canvas.drawPath(head, Paint()..color = lightC);
+    canvas.restore();
 
     for (final side in const [-1.0, 1.0]) {
-      final e = Offset(hr * 0.38, side * hr * 0.52);
-      canvas.drawCircle(e, hr * 0.46, Paint()..color = outlineC);
-      canvas.drawCircle(e, hr * 0.39, Paint()..color = Colors.white);
-      canvas.drawCircle(e + Offset(hr * 0.09, 0), hr * 0.21, Paint()..color = const Color(0xFF2B1B3D));
-      canvas.drawCircle(e + Offset(hr * 0.02, -hr * 0.09), hr * 0.07, Paint()..color = Colors.white);
-      canvas.drawCircle(
-        Offset(-hr * 0.15, side * hr * 0.82),
-        hr * 0.15,
-        Paint()..color = const Color(0xFFFF8FA3),
+      final e = Offset(hl * 0.34, side * hw * 0.5);
+      final ex = hr * 0.34;
+      final ey = hr * 0.17;
+      canvas.save();
+      canvas.translate(e.dx, e.dy);
+      canvas.rotate(side * 0.35);
+      final almond = Path()
+        ..moveTo(-ex, 0)
+        ..quadraticBezierTo(0, -ey * 2, ex, 0)
+        ..quadraticBezierTo(0, ey * 2, -ex, 0)
+        ..close();
+      canvas.drawPath(almond, Paint()..color = const Color(0xFFD9B45A));
+      canvas.drawPath(
+        almond,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = cell * 0.012
+          ..color = outlineC,
       );
-    }
-    for (final side in const [-1.0, 1.0]) {
-      canvas.drawCircle(Offset(hr * 1.05, side * hr * 0.2), hr * 0.06, Paint()..color = outlineC);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: ex * 0.28, height: ey * 1.7),
+        Paint()..color = const Color(0xFF1A1410),
+      );
+      canvas.drawCircle(Offset(-ex * 0.3, -ey * 0.5), ex * 0.12, Paint()..color = Colors.white);
+      canvas.restore();
+      canvas.drawCircle(Offset(hl * 0.82, side * hw * 0.16), hr * 0.05, Paint()..color = outlineC);
     }
     canvas.restore();
 
-    // Tiny tail tip.
-    canvas.drawCircle(pts[n - 1], _snakeWidth(cell, n - 1, n) * 0.6, Paint()..color = patternC);
+    canvas.drawCircle(pts[n - 1], _snakeWidth(cell, n - 1, n) * 0.55, Paint()..color = patternC);
   }
 
   @override
