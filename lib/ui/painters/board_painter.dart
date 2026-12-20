@@ -36,7 +36,13 @@ class BoardMetrics {
   /// Space left free beside the framed board.
   static const double margin = 6;
 
-  /// Side of the playable 10 x 10 grid for the space the game screen has.
+  /// Portrait grid dimensions for the safe-area space available to the game screen.
+  static Size innerSize(double width, double height) => Size(
+        math.max(120.0, width - 2 * margin - 2 * frame),
+        math.max(120.0, height * 0.70 - 2 * frame),
+      );
+
+  /// Legacy square helper retained for callers that explicitly need a square board.
   static double innerSide(double width, double height) {
     final byWidth = width - 2 * margin - 2 * frame;
     final byHeight = height * 0.60 - 2 * frame;
