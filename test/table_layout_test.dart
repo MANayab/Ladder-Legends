@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/models/character.dart';
@@ -8,6 +10,7 @@ import 'package:ladder_legends/services/app_state.dart';
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
 import 'package:ladder_legends/ui/painters/board_painter.dart';
+import 'package:ladder_legends/ui/painters/board_art_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -98,6 +101,26 @@ void main() {
         expect(token.left, greaterThan(0));
         expect(token.right, lessThan(cellW));
       }
+    });
+
+    test('snake wave offsets are measured in pixels, not stretched by portrait cells', () {
+      const cellW = 40.0;
+      const cellH = 64.0;
+      final start = SnakeGeometry.centerOf(98);
+      final end = SnakeGeometry.centerOf(70);
+      final points = SnakeGeometry.build(98, 70, 0, samples: 40, cellW: cellW, cellH: cellH);
+      expect(points, hasLength(41));
+      var maxOffset = 0.0;
+      for (var i = 0; i < points.length; i++) {
+        final t = i / (points.length - 1);
+        final expected = Offset(
+          (start.dx + (end.dx - start.dx) * t) * cellW,
+          (start.dy + (end.dy - start.dy) * t) * cellH,
+        );
+        final actual = Offset(points[i].dx * cellW, points[i].dy * cellH);
+        maxOffset = math.max(maxOffset, (actual - expected).distance);
+      }
+      expect(maxOffset, lessThanOrEqualTo(math.min(cellW, cellH) * 0.32 + 0.001));
     });
 
     testWidgets('tapping the board die triggers exactly one human roll', (tester) async {
