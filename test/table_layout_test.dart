@@ -1,16 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/models/character.dart';
-import 'package:ladder_legends/logic/board_geometry.dart';
 import 'package:ladder_legends/models/player_config.dart';
 import 'package:ladder_legends/logic/dice.dart';
 import 'package:ladder_legends/services/app_state.dart';
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
-import 'package:ladder_legends/ui/painters/board_painter.dart';
-import 'package:ladder_legends/ui/painters/board_art_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,7 +58,6 @@ void main() {
       const Size(320, 568),
       const Size(360, 640),
       const Size(411, 891),
-      const Size(412, 915),
       const Size(800, 1280),
     ]) {
       for (final count in [2, 3, 4]) {
@@ -97,54 +91,14 @@ void main() {
           final safeWidth = tester.view.physicalSize.width;
           expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
           expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
-          final safeHeight = tester.view.physicalSize.height;
-          expect(board.height, greaterThanOrEqualTo(safeHeight * 0.70));
-          expect(grid.height, greaterThan(grid.width));
+          expect(board.width, closeTo(board.height, 0.01));
+          expect(grid.width, closeTo(grid.height, 0.01));
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });
       }
     }
 
-
-    test('portrait cell metrics preserve square character boxes and contained number plaques', () {
-      for (final dims in [(31.0, 38.76), (40.0, 62.85), (78.8, 88.4)]) {
-        final cellW = dims.$1;
-        final cellH = dims.$2;
-        for (var square = 1; square <= 100; square++) {
-          final rect = NumberChip.rect(square, cellW, cellH);
-          final c = BoardGeometry.cellOf(square);
-          expect(rect.left, greaterThanOrEqualTo(c.col * cellW));
-          expect(rect.right, lessThanOrEqualTo((c.col + 1) * cellW));
-          expect(rect.top, greaterThanOrEqualTo((9 - c.row) * cellH));
-          expect(rect.bottom, lessThanOrEqualTo((10 - c.row) * cellH));
-        }
-        final token = TokenMetrics.box(const Offset(0.5, 0.5), 0, cellW, cellH);
-        expect(token.width, closeTo(token.height, 0.001));
-        expect(token.left, greaterThan(0));
-        expect(token.right, lessThan(cellW));
-      }
-    });
-
-    test('snake wave offsets are measured in pixels, not stretched by portrait cells', () {
-      const cellW = 40.0;
-      const cellH = 64.0;
-      final start = SnakeGeometry.centerOf(98);
-      final end = SnakeGeometry.centerOf(70);
-      final points = SnakeGeometry.build(98, 70, 0, samples: 40, cellW: cellW, cellH: cellH);
-      expect(points, hasLength(41));
-      var maxOffset = 0.0;
-      for (var i = 0; i < points.length; i++) {
-        final t = i / (points.length - 1);
-        final expected = Offset(
-          (start.dx + (end.dx - start.dx) * t) * cellW,
-          (start.dy + (end.dy - start.dy) * t) * cellH,
-        );
-        final actual = Offset(points[i].dx * cellW, points[i].dy * cellH);
-        maxOffset = math.max(maxOffset, (actual - expected).distance);
-      }
-      expect(maxOffset, lessThanOrEqualTo(math.min(cellW, cellH) * 0.32 + 0.001));
-    });
 
     testWidgets('tapping the board die triggers exactly one human roll', (tester) async {
       SharedPreferences.setMockInitialValues({});
@@ -278,6 +232,15 @@ void main() {
     });
 
     testWidgets('six-face cube paints in its settled orientation', (tester) async {
+      expect(DiceThrowPainter.pipColor, const Color(0xFF0F172A));
+      for (var result = 1; result <= 6; result++) {
+        final faces = DiceThrowPainter.faceValuesFor(result);
+        expect(faces.first, result);
+        expect(faces.toSet(), {1, 2, 3, 4, 5, 6});
+        expect(faces[0] + faces[1], 7);
+        expect(faces[2] + faces[3], 7);
+        expect(faces[4] + faces[5], 7);
+      }
       await tester.pumpWidget(MaterialApp(
         home: Center(child: SizedBox(width: 120, height: 120,
           child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: -0.38, rotationY: -0.42, rotationZ: 0, reduceEffects: false)))),

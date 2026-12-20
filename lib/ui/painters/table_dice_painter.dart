@@ -16,6 +16,22 @@ class DiceThrowPainter extends CustomPainter {
     required this.reduceEffects,
   }) : assert(value >= 1 && value <= 6);
 
+  /// Fixed ink colour: die pips must remain legible on every theme and light face.
+  static const Color pipColor = Color(0xFF0F172A);
+
+  /// Face order matches [_faces]: front, back, top, bottom, right, left.
+  /// Opposite faces always total seven, with the engine result on the front.
+  static List<int> faceValuesFor(int value) {
+    assert(value >= 1 && value <= 6);
+    final pairs = <List<int>>[
+      [1, 6], [2, 5], [3, 4],
+    ].where((pair) => !pair.contains(value)).toList();
+    return List<int>.unmodifiable([
+      value, 7 - value,
+      ...pairs[0], ...pairs[1],
+    ]);
+  }
+
   final GameTheme theme;
   final int value;
   final double rotationX;
@@ -72,10 +88,7 @@ class DiceThrowPainter extends CustomPainter {
     }
     visible.sort((a, b) => a.depth.compareTo(b.depth));
 
-    final opposite = 7 - value;
-    final remaining = [for (var face = 1; face <= 6; face++)
-      if (face != value && face != opposite) face];
-    final numbers = [value, opposite, ...remaining];
+    final numbers = faceValuesFor(value);
     for (final item in visible) {
       final face = _faces[item.index];
       final pts = [for (final v in face) projected[v]];
@@ -105,7 +118,7 @@ class DiceThrowPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..color = theme.inlay.withValues(alpha: 0.95),
       );
-      _paintPips(canvas, pts, numbers[item.index], theme.numberFg);
+      _paintPips(canvas, pts, numbers[item.index]);
     }
   }
 
@@ -120,7 +133,7 @@ class DiceThrowPainter extends CustomPainter {
     return Offset3(x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2);
   }
 
-  void _paintPips(Canvas canvas, List<Offset> q, int count, Color color) {
+  void _paintPips(Canvas canvas, List<Offset> q, int count) {
     Offset at(double u, double v) =>
         q[0] * ((1 - u) * (1 - v)) +
         q[1] * (u * (1 - v)) +
@@ -139,12 +152,15 @@ class DiceThrowPainter extends CustomPainter {
       _ => [0, 1, 2, 3, 5, 6],
     };
     final bounds = Path()..addPolygon(q, true);
-    final radius = math.max(1.6, bounds.getBounds().width * 0.045);
+    final faceBounds = bounds.getBounds();
+    final radius = math.max(2.2, math.min(faceBounds.width, faceBounds.height) * 0.095);
     for (final i in indices) {
       final p = at(locations[i][0], locations[i][1]);
-      canvas.drawCircle(p, radius, Paint()..color = color);
-      canvas.drawCircle(p - Offset(radius * 0.2, radius * 0.2), radius * 0.25,
-          Paint()..color = Colors.white.withValues(alpha: 0.65));
+      // A narrow light rim separates the dark pip from the face without
+      // washing out its centre at small on-screen die sizes.
+      canvas.drawCircle(p, radius + 0.55,
+          Paint()..color = Colors.white.withValues(alpha: 0.95));
+      canvas.drawCircle(p, radius, Paint()..color = pipColor);
     }
   }
 
