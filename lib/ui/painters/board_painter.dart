@@ -53,7 +53,7 @@ class NumberChip {
   static Rect rect(int square, double cell) {
     final c = BoardGeometry.cellOf(square);
     final digits = '$square'.length;
-    final w = cell * (digits >= 3 ? 0.76 : (digits == 2 ? 0.58 : 0.42));
+    final w = cell * (digits >= 3 ? 0.76 : (digits == 2 ? 0.66 : 0.42));
     return Rect.fromLTWH(c.col * cell + cell * 0.04, (9 - c.row) * cell + cell * 0.04, w, cell * 0.42);
   }
 }
