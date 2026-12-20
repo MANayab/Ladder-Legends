@@ -349,8 +349,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         boxShadow: [
           BoxShadow(
             color: theme.glow ? theme.inlay.withValues(alpha: 0.28) : Colors.black.withValues(alpha: 0.35),
-            blurRadius: theme.glow ? 14 : 12,
-            offset: theme.glow ? Offset.zero : const Offset(0, 6),
+            blurRadius: _app.reduceEffects ? 5 : (theme.glow ? 14 : 12),
+            offset: _app.reduceEffects ? const Offset(0, 2) : (theme.glow ? Offset.zero : const Offset(0, 6)),
           ),
         ],
       ),
@@ -520,7 +520,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 }
                 final perspective = Matrix4.identity()
                   ..setEntry(3, 2, 0.0010)
-                  ..rotateX(_flatView ? 0 : -0.105);
+                  ..rotateX(_flatView ? 0 : (app.reduceEffects ? -0.035 : -0.105));
                 return Column(
                   children: [
                     _topBar(app),

@@ -61,6 +61,7 @@ class TableDicePainter extends CustomPainter {
     canvas.drawPath(path, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
       colors: [Color.lerp(color, Colors.white, 0.12)!, color, Color.lerp(color, Colors.black, 0.16)!])
       .createShader(path.getBounds()));
+    final bounds = path.getBounds();
     Offset project(double u, double v) =>
       points[0] * ((1 - u) * (1 - v)) +
       points[1] * (u * (1 - v)) +
