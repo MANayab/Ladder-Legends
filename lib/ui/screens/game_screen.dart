@@ -537,7 +537,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                final boardSide = math.max(190.0, math.min(w - 28, h - 168));
+                final boardSide = math.max(190.0, math.min(w - 20, h - 168));
                 final boardTop = (h - boardSide) / 2;
                 final boardLeft = (w - boardSide) / 2;
                 final top = <Widget>[];
