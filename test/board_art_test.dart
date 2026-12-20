@@ -157,7 +157,7 @@ void main() {
         const size = Size(1000, 1000);
         final cell = side / 10;
         for (final theme in kThemes) {
-          for (final layout in [BoardPresets.classic, BoardPresets.hard]) {
+          for (final layout in [BoardPresets.easy, BoardPresets.classic, BoardPresets.hard]) {
             final recorder = ui.PictureRecorder();
             final canvas = Canvas(recorder);
             BoardPainter(theme).paint(canvas, size);
@@ -167,8 +167,10 @@ void main() {
             final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
             for (var sq = 1; sq <= 100; sq++) {
               final rect = NumberChip.rect(sq, cell);
-              final x = rect.center.dx.round();
-              final y = (rect.bottom - cell * 0.03).round();
+              // Sample the plaque's left interior, away from the centred numeral.
+              // The previous bottom-centre sample could land on a light glyph.
+              final x = (rect.left + cell * 0.04).round();
+              final y = rect.center.dy.round();
               final offset = (y * side + x) * 4;
               final plate = theme.numberBg;
               final reason = '${theme.id} ${layout.name} square $sq';
