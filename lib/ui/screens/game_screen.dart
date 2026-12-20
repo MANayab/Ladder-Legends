@@ -18,6 +18,9 @@ import '../widgets/common.dart';
 import '../widgets/dice_widget.dart';
 import 'winner_screen.dart';
 
+/// Width of the decorative frame around the board (outside the 10 x 10 grid).
+const double kBoardFrame = 7.0;
+
 /// Token position and pose, in board "cell units".
 class _TokenVis {
   _TokenVis(this.x, this.y);
@@ -323,24 +326,48 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _board(double side, GameTheme theme) {
-    final cell = side / 10;
-    return SizedBox(
-      width: side,
-      height: side,
-      child: Stack(
-        children: [
-          Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
-          Positioned.fill(
-            child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout))),
-          ),
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_frame, _pulse]),
-              builder: (context, _) => _tokens(cell),
-            ),
+  /// [inner] is the side of the playable 10 x 10 grid. Token maths use inner / 10,
+  /// the frame only adds padding around it.
+  Widget _board(double inner, GameTheme theme) {
+    final cell = inner / 10;
+    return Container(
+      padding: const EdgeInsets.all(kBoardFrame),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(cell * 0.45),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [theme.frameA, theme.frameB],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: theme.glow ? theme.border.withValues(alpha: 0.55) : Colors.black.withValues(alpha: 0.35),
+            blurRadius: theme.glow ? 18 : 12,
+            offset: theme.glow ? Offset.zero : const Offset(0, 6),
           ),
         ],
+      ),
+      child: SizedBox(
+        width: inner,
+        height: inner,
+        child: Stack(
+          children: [
+            Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
+            Positioned.fill(
+              child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout))),
+            ),
+            Positioned.fill(
+              child: RepaintBoundary(child: CustomPaint(painter: BoardNumbersPainter(theme))),
+            ),
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_frame, _pulse]),
+                builder: (context, _) => _tokens(cell),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -489,11 +516,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                final side = math.max(120.0, math.min(math.min(w - 16, h * 0.58), 640.0));
+                final inner = math.max(120.0, math.min(math.min(w - 16 - 2 * kBoardFrame, h * 0.58 - 2 * kBoardFrame), 640.0));
                 return Column(
                   children: [
                     _topBar(app),
-                    _board(side, theme),
+                    _board(inner, theme),
                     Expanded(
                       child: Center(
                         child: FittedBox(
