@@ -269,7 +269,7 @@ class BoardArtPainter extends CustomPainter {
       case SnakeSpecies.zap:
         // Diamond-back.
         for (var i = 4; i < n - 2; i += 5) {
-          final r = _snakeWidth(cell, i, n) * 0.36;
+          final r = _snakeWidth(unit, i, n) * 0.36;
           final c = pts[i];
           final f = forward(i);
           final nn = Offset(-f.dy, f.dx);
