@@ -394,7 +394,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     };
     final x = p.dx == 0.5 ? width / 2 - 96 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
     _diceArcDown = p.dy == 0;
-    final y = p.dy == 0 ? top + 20 : bottomTop + 20;
+    final y = p.dy == 0 ? top + 10 : bottomTop + 20;
     return Offset(x, y);
   }
 
