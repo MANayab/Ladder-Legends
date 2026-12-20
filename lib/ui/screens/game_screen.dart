@@ -51,7 +51,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   Timer? _cpuTimer;
 
   bool _busy = false;
-  bool _rolling = false;
   bool _paused = false;
   bool _flatView = false;
   int _diceValue = 1;
@@ -151,7 +150,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     final roll = cfg.isCpu ? AiPlayer.chooseRoll(_engine, cfg.ai) : _engine.dice.roll();
 
     setState(() {
-      _rolling = true;
       _status = '${cfg.name} rolls…';
     });
     AudioService.instance.play(Sfx.dice);
@@ -159,7 +157,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
     setState(() {
-      _rolling = false;
       _diceValue = roll;
     });
     await Future<void>.delayed(const Duration(milliseconds: 380));
@@ -472,49 +469,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _controls(GameTheme theme, double width) {
-    final cpuTurn = _engine.currentPlayer.config.isCpu;
-    return SizedBox(
-      width: width,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [for (var i = 0; i < _engine.players.length; i++) _playerChip(i, theme)],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DiceWidget(value: _diceValue, rolling: _rolling, style: theme.diceStyle, size: 78),
-              const SizedBox(width: 18),
-              SizedBox(
-                width: 180,
-                child: GameButton(
-                  label: cpuTurn ? 'CPU turn…' : 'ROLL',
-                  icon: Icons.casino_rounded,
-                  kind: ButtonKind.gold,
-                  height: 60,
-                  onPressed: (_busy || cpuTurn || _engine.isOver) ? null : _takeTurn,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _status,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ],
       ),

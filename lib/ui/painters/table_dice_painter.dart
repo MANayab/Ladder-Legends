@@ -12,16 +12,10 @@ class TableDicePainter extends CustomPainter {
   final int value;
   final bool reduceEffects;
 
-  static const _vertices = <Offset>[
-    Offset(-1, -1), Offset(1, -1), Offset(1, 1), Offset(-1, 1),
-    Offset(-1, -1), Offset(1, -1), Offset(1, 1), Offset(-1, 1),
-  ];
-
   @override
   void paint(Canvas canvas, Size size) {
     final s = math.min(size.width, size.height) * 0.37;
     final center = Offset(size.width * 0.5, size.height * 0.43);
-    final depth = s * 0.62;
     final top = [Offset(center.dx - s, center.dy - s), Offset(center.dx, center.dy - s * 1.42),
       Offset(center.dx + s, center.dy - s), Offset(center.dx, center.dy - s * 0.58)];
     final left = [Offset(center.dx - s, center.dy - s), Offset(center.dx, center.dy - s * 0.58),
