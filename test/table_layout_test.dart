@@ -9,6 +9,14 @@ import 'package:ladder_legends/ui/painters/table_dice_painter.dart';
 import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class FixedDice extends Dice {
+  FixedDice(this.value);
+  final int value;
+
+  @override
+  int roll() => value;
+}
+
 class CountingDice extends Dice {
   int calls = 0;
 
@@ -84,7 +92,7 @@ void main() {
         child: MaterialApp(home: GameScreen(config: config, dice: dice))));
       await tester.pump(const Duration(milliseconds: 20));
 
-      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
+      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is DiceThrowPainter));
       expect(dice.calls, 1);
       await tester.pump(const Duration(milliseconds: 20));
       await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
@@ -141,10 +149,42 @@ void main() {
       expect(dice.calls, 0);
     });
 
-    testWidgets('static projected die paints without animation', (tester) async {
+
+    for (final result in [1, 2, 3, 4, 5, 6]) {
+      testWidgets('settled visible die face equals engine result $result', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final state = (await tester.runAsync(AppState.load))!;
+        final config = GameConfig(
+          players: [
+            PlayerConfig(name: 'Human', character: GameCharacter.emberFox),
+            PlayerConfig(name: 'CPU', character: GameCharacter.lunaOwl, isCpu: true),
+          ],
+          mode: GameMode.vsComputer,
+          board: BoardDifficulty.classic,
+        );
+        await tester.pumpWidget(AppScope(state: state,
+          child: MaterialApp(home: GameScreen(config: config, dice: FixedDice(result)))));
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.tap(find.byKey(const ValueKey('throwing-die')));
+        await tester.pump(const Duration(milliseconds: 1200));
+        await tester.pump();
+        final die = tester.widget<CustomPaint>(find.descendant(
+          of: find.byKey(const ValueKey('throwing-die')),
+          matching: find.byType(CustomPaint),
+        ));
+        final painter = die.painter as DiceThrowPainter;
+        expect(painter.value, result);
+        expect(painter.rotationX, closeTo(0, 0.0001));
+        expect(painter.rotationY, closeTo(0, 0.0001));
+        expect(painter.rotationZ, closeTo(0, 0.0001));
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
+
+    testWidgets('six-face cube paints in its settled orientation', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Center(child: SizedBox(width: 120, height: 120,
-          child: CustomPaint(painter: TableDicePainter(theme: kVerdantAtelier, value: 5, reduceEffects: false)))),
+          child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: 0, rotationY: 0, rotationZ: 0, reduceEffects: false)))),
       ));
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 2));
