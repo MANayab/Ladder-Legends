@@ -340,6 +340,75 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
+  Offset _seatDiceAnchor(int index, double left, double top, double side) {
+    final p = switch (_engine.players.length) {
+      2 => index == 0 ? const Offset(0, 0) : const Offset(1, 1),
+      3 => index == 0 ? const Offset(0, 0) : index == 1 ? const Offset(1, 0) : const Offset(0.5, 1),
+      _ => switch (index) {
+          0 => const Offset(0, 0),
+          1 => const Offset(1, 0),
+          2 => const Offset(1, 1),
+          _ => const Offset(0, 1),
+        },
+    };
+    return Offset(left + 30 + p.dx * (side - 60), top + 30 + p.dy * (side - 60));
+  }
+
+  Widget _diceOverlay() {
+    return AnimatedBuilder(
+      animation: _diceAnim,
+      builder: (context, _) {
+        final t = _diceThrowing ? _diceAnim.value : 0.0;
+        var center = _diceAtRest ? _lastDiceEnd : _lastDiceStart;
+        var rx = 0.0, ry = 0.0, rz = 0.0;
+        if (_diceThrowing) {
+          final eased = Curves.easeInOutCubic.transform(t);
+          final arc = math.sin(math.pi * t) * 84;
+          var bounce = 0.0;
+          if (!_diceReduceMotion && t >= 0.70) {
+            final phase = ((t - 0.70) / 0.30).clamp(0.0, 1.0);
+            bounce = math.sin(phase * math.pi * 6) * (1 - phase) * 15;
+          }
+          center = Offset(
+            _lastDiceStart.dx + (_lastDiceEnd.dx - _lastDiceStart.dx) * eased,
+            _lastDiceStart.dy + (_lastDiceEnd.dy - _lastDiceStart.dy) * eased - arc + bounce,
+          );
+          final turns = _diceReduceMotion ? 0.65 : 3.5;
+          rx = math.pi * turns * (1 - t);
+          ry = math.pi * (turns + 0.5) * (1 - t);
+          rz = math.pi * (turns * 0.55) * (1 - t);
+        }
+        return Positioned(
+          left: center.dx - 30,
+          top: center.dy - 30,
+          width: 60,
+          height: 60,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _onRollTap,
+            child: Semantics(
+              button: true,
+              label: _canHumanRoll ? 'Tap to roll dice' : 'Dice showing $_diceValue',
+              child: RepaintBoundary(
+                key: const ValueKey('throwing-die'),
+                child: CustomPaint(
+                  painter: DiceThrowPainter(
+                    theme: _app.theme,
+                    value: _diceValue,
+                    rotationX: rx,
+                    rotationY: ry,
+                    rotationZ: rz,
+                    reduceEffects: _diceReduceMotion || _app.reduceEffects,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// [inner] is the side of the playable 10 x 10 grid. Token maths use inner / 10,
   /// the frame only adds padding around it.
   Widget _board(double inner, GameTheme theme, double frame) {
@@ -379,40 +448,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               child: AnimatedBuilder(
                 animation: Listenable.merge([_frame, _pulse]),
                 builder: (context, _) => _tokens(cell),
-              ),
-            ),
-            Center(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _onRollTap,
-                child: Semantics(
-                  button: true,
-                  label: _canHumanRoll ? 'Tap to roll dice' : 'Dice showing $_diceValue',
-                  child: SizedBox(
-                    width: cell * 2.15,
-                    height: cell * 2.45,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: cell * 1.55,
-                          height: cell * 1.55,
-                          child: CustomPaint(painter: TableDicePainter(
-                            theme: theme, value: _diceValue, reduceEffects: _app.reduceEffects)),
-                        ),
-                        const SizedBox(height: 2),
-                        if (_canHumanRoll)
-                          Text('TAP TO ROLL', style: TextStyle(
-                            color: theme.numberFg,
-                            fontSize: math.max(8, cell * 0.20),
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.1,
-                            shadows: [Shadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 4)],
-                          )),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
           ],
@@ -548,6 +583,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 final boardInnerSide = boardOuterSide - frame * 2;
                 final boardTop = (h - boardOuterSide) / 2;
                 final boardLeft = (w - boardOuterSide) / 2;
+                _lastDiceStart = _seatDiceAnchor(_engine.current, boardLeft, boardTop, boardOuterSide);
+                _lastDiceEnd = Offset(w / 2, math.max(58.0, boardTop - 30));
                 final seatTop = math.max(0.0, boardTop - 48);
                 final seatBottomTop = math.min(h - 42, boardTop + boardOuterSide + 4);
                 final top = <Widget>[];
@@ -591,6 +628,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                     Positioned(left: 0, right: 0, top: 0, child: _topBar(app)),
                     ...top,
                     ...bottom,
+                    _diceOverlay(),
                     Positioned(
                       left: 8,
                       right: 8,
