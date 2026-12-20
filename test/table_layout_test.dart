@@ -69,7 +69,7 @@ void main() {
         child: MaterialApp(home: GameScreen(config: config, dice: dice))));
       await tester.pump(const Duration(milliseconds: 20));
 
-      await tester.tap(find.byType(TableDicePainter));
+      await tester.tap(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is TableDicePainter));
       expect(dice.calls, 1);
       await tester.pump(const Duration(milliseconds: 20));
       await tester.tap(find.byType(TableDicePainter));
@@ -114,7 +114,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
 
       await tester.tap(find.byType(TableDicePainter));
-      await tester.tap(find.text('CPU'));
+      await tester.tap(find.textContaining('CPU'));
       expect(dice.calls, 0);
       await tester.pump(const Duration(milliseconds: 100));
       expect(dice.calls, 0);
