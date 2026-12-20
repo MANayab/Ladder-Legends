@@ -277,7 +277,7 @@ void main() {
       });
     });
 
-    testWidgets('game screen keeps a square, readable board on small and large phones', (tester) async {
+    testWidgets('game screen keeps the portrait board dimensions and readable numerals across phones', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final state = (await tester.runAsync(AppState.load))!;
       final config = GameConfig(
@@ -289,15 +289,30 @@ void main() {
         board: BoardDifficulty.classic,
       );
       addTearDown(tester.view.reset);
-      for (final size in const [Size(320, 568), Size(360, 640), Size(412, 915), Size(600, 960), Size(800, 1280)]) {
+      for (final size in const [
+        Size(320, 568),
+        Size(360, 640),
+        Size(411, 891),
+        Size(412, 915),
+        Size(600, 960),
+        Size(800, 1280),
+      ]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1.0;
         await tester.pumpWidget(AppScope(state: state, child: MaterialApp(home: GameScreen(config: config))));
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull, reason: 'no overflow at $size');
         final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
-        expect(board.width, board.height, reason: 'board is square at $size');
-        expect(NumberChip.fontSize(board.width / 10, board.height / 10), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
+        final frame = size.width <= 340 ? 5.0 : 6.0;
+        final expectedGridWidth = size.width - frame * 2;
+        final expectedGridHeight = size.height * 0.70 - frame * 2;
+        final cellWidth = board.width / 10;
+        final cellHeight = board.height / 10;
+        expect(board.width, closeTo(expectedGridWidth, 0.01), reason: 'grid uses safe width minus frame at $size');
+        expect(board.height, closeTo(expectedGridHeight, 2.0), reason: 'grid uses 70% safe height minus frame at $size');
+        expect(board.width, greaterThanOrEqualTo(size.width * 0.96), reason: 'playable width at $size');
+        expect(cellHeight, greaterThan(cellWidth), reason: 'portrait cells at $size');
+        expect(NumberChip.fontSize(cellWidth, cellHeight), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
       }
     });
   });

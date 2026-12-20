@@ -59,6 +59,7 @@ void main() {
       const Size(360, 640),
       const Size(411, 891),
       const Size(800, 1280),
+      const Size(412, 915),
     ]) {
       for (final count in [2, 3, 4]) {
         testWidgets('$count players use at least 96% board width at ${viewport.width}x${viewport.height}',
@@ -88,11 +89,20 @@ void main() {
           final grid = tester.getSize(find.byWidgetPredicate(
             (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'BoardPainter',
           ));
+          // Widget tests use a zero-inset safe area, so the viewport is the
+          // available safe-area size. The framed board uses full safe width
+          // and 70% safe height; its playable grid is inset by the frame.
           final safeWidth = tester.view.physicalSize.width;
-          expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
+          final safeHeight = tester.view.physicalSize.height;
+          final frame = safeWidth <= 340 ? 5.0 : 6.0;
+          final cellWidth = grid.width / 10;
+          final cellHeight = grid.height / 10;
+          expect(board.width, closeTo(safeWidth, 0.01));
+          expect(board.height, closeTo(safeHeight * 0.70, 2.0));
+          expect(grid.width, closeTo(safeWidth - frame * 2, 0.01));
+          expect(grid.height, closeTo(safeHeight * 0.70 - frame * 2, 2.0));
           expect(grid.width, greaterThanOrEqualTo(safeWidth * 0.96));
-          expect(board.width, closeTo(board.height, 0.01));
-          expect(grid.width, closeTo(grid.height, 0.01));
+          expect(cellHeight, greaterThan(cellWidth));
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });
