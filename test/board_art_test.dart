@@ -50,7 +50,7 @@ void main() {
         for (var sq = 1; sq <= 100; sq++) {
           final c = BoardGeometry.cellOf(sq);
           final square = Rect.fromLTWH(c.col * cell, (9 - c.row) * cell, cell, cell);
-          final chip = NumberChip.rect(sq, cell);
+          final chip = NumberChip.rect(sq, cell, cell);
           expect(square.contains(chip.topLeft), isTrue, reason: 'square $sq topLeft @ $side');
           expect(square.contains(chip.bottomRight), isTrue, reason: 'square $sq bottomRight @ $side');
         }
@@ -61,7 +61,7 @@ void main() {
       const cell = 34.0;
       for (var sq = 1; sq <= 100; sq++) {
         final c = BoardGeometry.cellOf(sq);
-        final chip = NumberChip.rect(sq, cell);
+        final chip = NumberChip.rect(sq, cell, cell);
         expect(chip.left - c.col * cell, closeTo(cell * 0.04, 0.001));
         expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.04, 0.001));
       }
@@ -71,7 +71,7 @@ void main() {
       const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
       for (final p in phones) {
         final inner = BoardMetrics.innerSide(p.width, p.height);
-        expect(NumberChip.fontSize(inner / 10), greaterThanOrEqualTo(10.5), reason: '$p');
+        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThanOrEqualTo(10.5), reason: '$p');
       }
     });
   });
@@ -81,8 +81,8 @@ void main() {
       for (final cell in [26.0, 30.0, 34.0, 60.0]) {
         for (var sq = 1; sq <= 100; sq++) {
           for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
-            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell);
-            final chip = NumberChip.rect(sq, cell);
+            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell, cell);
+            final chip = NumberChip.rect(sq, cell, cell);
             expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom), reason: 'square $sq @ $cell');
           }
         }
@@ -95,7 +95,7 @@ void main() {
         final c = BoardGeometry.cellOf(sq);
         final square = Rect.fromLTWH(c.col * cell, (9 - c.row) * cell, cell, cell);
         for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
-          final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell);
+          final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell, cell);
           expect(box.left, greaterThanOrEqualTo(square.left - 0.001));
           expect(box.right, lessThanOrEqualTo(square.right + 0.001));
           expect(box.bottom, lessThanOrEqualTo(square.bottom + 0.001));
@@ -212,7 +212,7 @@ void main() {
             final fullBytes = (await fullImage.toByteData(format: ui.ImageByteFormat.rawRgba))!;
 
             for (var square = 1; square <= 100; square++) {
-              final rect = NumberChip.rect(square, logicalSide / 10);
+              final rect = NumberChip.rect(square, logicalSide / 10, logicalSide / 10);
               // Deflate beyond the rounded corners and stroke so samples measure the plaque body.
               final interior = rect.deflate(edgeMargin);
               var bodyHits = 0;
@@ -297,7 +297,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'no overflow at $size');
         final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
         expect(board.width, board.height, reason: 'board is square at $size');
-        expect(NumberChip.fontSize(board.width / 10), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
+        expect(NumberChip.fontSize(board.width / 10, board.height / 10), greaterThanOrEqualTo(10.5), reason: 'numerals at $size');
       }
     });
   });
