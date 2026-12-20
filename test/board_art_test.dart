@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -150,6 +151,75 @@ void main() {
         }
       });
     }
+
+
+    testWidgets('TEMPORARY plaque pixel diagnostics for square 1', (tester) async {
+      await tester.runAsync(() async {
+        const side = 1000;
+        const pixelRatio = 1.0;
+        const size = Size(side.toDouble(), side.toDouble());
+        const cell = side / 10;
+        final output = Directory('build/board-pixel-diagnostics');
+        await output.create(recursive: true);
+
+        for (final theme in kThemes) {
+          const layout = BoardPresets.easy;
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          BoardPainter(theme).paint(canvas, size);
+          BoardArtPainter(theme: theme, layout: layout).paint(canvas, size);
+          BoardNumbersPainter(theme).paint(canvas, size);
+          final image = await recorder.endRecording().toImage(side, side);
+          final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+          final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+          final file = File('build/board-pixel-diagnostics/${theme.id}-easy-square-1.png');
+          await file.writeAsBytes(png.buffer.asUint8List());
+
+          final rect = NumberChip.rect(1, cell);
+          final points = <String, Offset>{
+            'centre': rect.center,
+            'grid-25-25': Offset(rect.left + rect.width * 0.25, rect.top + rect.height * 0.25),
+            'grid-75-25': Offset(rect.left + rect.width * 0.75, rect.top + rect.height * 0.25),
+            'grid-25-75': Offset(rect.left + rect.width * 0.25, rect.top + rect.height * 0.75),
+            'grid-75-75': Offset(rect.left + rect.width * 0.75, rect.top + rect.height * 0.75),
+            'edge-left-2': Offset(rect.left + 2, rect.center.dy),
+            'edge-left-6': Offset(rect.left + 6, rect.center.dy),
+            'edge-right-2': Offset(rect.right - 2, rect.center.dy),
+            'edge-right-6': Offset(rect.right - 6, rect.center.dy),
+            'edge-top-2': Offset(rect.center.dx, rect.top + 2),
+            'edge-top-6': Offset(rect.center.dx, rect.top + 6),
+            'edge-bottom-2': Offset(rect.center.dx, rect.bottom - 2),
+            'edge-bottom-6': Offset(rect.center.dx, rect.bottom - 6),
+            'outside-left-2': Offset(rect.left - 2, rect.center.dy),
+          };
+
+          print('TEMP DIAGNOSTIC theme=${theme.id} layout=${layout.name} '
+              'image=${image.width}x${image.height} pixelRatio=$pixelRatio '
+              'rawFormat=rawRgba bytesPerPixel=4 assumedRowBytes=${image.width * 4}');
+          print('TEMP DIAGNOSTIC NumberChip.rect='
+              'l=${rect.left} t=${rect.top} r=${rect.right} b=${rect.bottom}');
+          print('TEMP SOURCE plaque=RRect.fromRectAndRadius(rect, '
+              'Radius.circular(cell * 0.08)); fill=theme.numberBg; '
+              'border=stroke width cell*0.016 colour numberFg alpha 0.28; '
+              'gloss/shadow=none in BoardNumbersPainter; '
+              'board-art shadows are on snakes/ladders only; '
+              'tile gloss exists only for TileMaterial.lacquer.');
+          for (final entry in points.entries) {
+            final x = entry.value.dx.round().clamp(0, image.width - 1);
+            final y = entry.value.dy.round().clamp(0, image.height - 1);
+            final offset = (y * image.width + x) * 4;
+            final rgba = [
+              data.getUint8(offset),
+              data.getUint8(offset + 1),
+              data.getUint8(offset + 2),
+              data.getUint8(offset + 3),
+            ];
+            print('TEMP PIXEL ${entry.key} at ($x,$y) RGBA=$rgba');
+          }
+          image.dispose();
+        }
+      });
+    });
 
     testWidgets('number plaques are drawn above the artwork for all 100 squares', (tester) async {
       await tester.runAsync(() async {
