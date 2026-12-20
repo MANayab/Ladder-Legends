@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
 import 'package:ladder_legends/logic/board_geometry.dart';
@@ -155,7 +156,10 @@ void main() {
 
     testWidgets('TEMPORARY plaque pixel diagnostics for square 1', (tester) async {
       await tester.runAsync(() async {
-        await loadAppFonts();
+        final fontLoader = ui.FontLoader('Inter')
+          ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.otf'))
+          ..addFont(rootBundle.load('assets/fonts/Inter-Bold.otf'));
+        await fontLoader.load();
         const side = 1000;
         const pixelRatio = 1.0;
         const size = Size(1000, 1000);
