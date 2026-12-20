@@ -345,6 +345,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   Widget _board(double inner, GameTheme theme) {
     final cell = inner / 10;
     return Container(
+      key: const ValueKey('full-screen-board'),
       padding: const EdgeInsets.all(BoardMetrics.frame),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cell * 0.3),
@@ -462,28 +463,28 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     final p = _engine.players[i];
     final active = i == _engine.current && !_engine.isOver;
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(5, 3, 7, 3),
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: [Color.lerp(theme.panel, Colors.white, theme.isDark ? 0.10 : 0.32)!, theme.panel]),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: active ? kGold : theme.inlay.withValues(alpha: 0.35), width: active ? 2 : 1),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: _app.reduceEffects ? 0.12 : 0.28),
-          blurRadius: _app.reduceEffects ? 5 : 12, offset: const Offset(0, 5))],
+          blurRadius: _app.reduceEffects ? 5 : 10, offset: const Offset(0, 3))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             child: CustomPaint(
               painter: CharacterPainter(character: p.config.character, mood: _moods[i], shadow: false),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 88),
+            constraints: const BoxConstraints(maxWidth: 76),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -492,11 +493,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                   p.config.isCpu ? '${p.config.name} 🤖' : p.config.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
                 ),
                 Text(
                   p.position == 0 ? 'Start' : 'Square ${p.position}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -537,57 +538,81 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                final boardSide = math.max(190.0, math.min(w - 20, h - 168));
-                final boardTop = (h - boardSide) / 2;
-                final boardLeft = (w - boardSide) / 2;
+                // Size the board from safe width first. Controls and player plaques
+                // float in the remaining vertical space and never reserve a header
+                // or footer band that would shrink the playable grid.
+                final scale = app.boardPresentation == 1 ? 0.96 : 1.0;
+                final boardOuterSide = math.min(w * scale, h);
+                final boardInnerSide = boardOuterSide - BoardMetrics.frame * 2;
+                final boardTop = (h - boardOuterSide) / 2;
+                final boardLeft = (w - boardOuterSide) / 2;
+                final seatTop = math.max(0.0, boardTop - 48);
+                final seatBottomTop = math.min(h - 42, boardTop + boardOuterSide + 4);
                 final top = <Widget>[];
                 final bottom = <Widget>[];
                 if (_engine.players.length == 2) {
-                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
-                  bottom.add(Positioned(right: 4, bottom: 4, child: _tableSeat(1)));
+                  top.add(Positioned(left: 4, top: seatTop, child: _tableSeat(0)));
+                  bottom.add(Positioned(right: 4, top: seatBottomTop, child: _tableSeat(1)));
                 } else if (_engine.players.length == 3) {
-                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
-                  top.add(Positioned(right: 4, top: 4, child: _tableSeat(1)));
-                  bottom.add(Positioned(left: 0, right: 0, bottom: 4,
+                  top.add(Positioned(left: 4, top: seatTop, child: _tableSeat(0)));
+                  top.add(Positioned(right: 4, top: seatTop, child: _tableSeat(1)));
+                  bottom.add(Positioned(left: 0, right: 0, top: seatBottomTop,
                     child: Center(child: _tableSeat(2))));
                 } else {
-                  top.add(Positioned(left: 4, top: 4, child: _tableSeat(0)));
-                  top.add(Positioned(right: 4, top: 4, child: _tableSeat(1)));
-                  bottom.add(Positioned(left: 4, bottom: 4, child: _tableSeat(3)));
-                  bottom.add(Positioned(right: 4, bottom: 4, child: _tableSeat(2)));
+                  top.add(Positioned(left: 4, top: seatTop, child: _tableSeat(0)));
+                  top.add(Positioned(right: 4, top: seatTop, child: _tableSeat(1)));
+                  bottom.add(Positioned(left: 4, top: seatBottomTop, child: _tableSeat(3)));
+                  bottom.add(Positioned(right: 4, top: seatBottomTop, child: _tableSeat(2)));
                 }
+                final tilt = _flatView || app.boardPresentation == 2
+                    ? 0.0
+                    : (app.reduceEffects ? -0.018 : -0.035);
                 final perspective = Matrix4.identity()
                   ..setEntry(3, 2, 0.0010)
-                  ..rotateX(_flatView ? 0 : (app.reduceEffects ? -0.035 : -0.105));
-                return Column(
+                  ..rotateX(tilt);
+                return Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    _topBar(app),
-                    Expanded(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned(
-                            left: boardLeft,
-                            top: boardTop,
-                            width: boardSide,
-                            height: boardSide,
-                            child: Transform(
-                              alignment: Alignment.center,
-                              transform: perspective,
-                              child: _board(boardSide, theme),
-                            ),
-                          ),
-                          ...top,
-                          ...bottom,
-                          Positioned(left: 8, right: 8, bottom: 64,
-                            child: IgnorePointer(child: Text(_status, textAlign: TextAlign.center,
-                              maxLines: 2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)))),
-                        ],
+                    Positioned(
+                      left: boardLeft,
+                      top: boardTop,
+                      width: boardOuterSide,
+                      height: boardOuterSide,
+                      child: Transform(
+                        alignment: Alignment.center,
+                        transform: perspective,
+                        child: _board(boardInnerSide, theme),
                       ),
                     ),
-                    if (app.reduceEffects)
-                      const Padding(padding: EdgeInsets.only(bottom: 4),
-                        child: Text('Reduced visual effects', style: TextStyle(fontSize: 10))),
+                    Positioned(left: 0, right: 0, top: 0, child: _topBar(app)),
+                    ...top,
+                    ...bottom,
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 4,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: theme.panel.withValues(alpha: theme.isDark ? 0.88 : 0.94),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: theme.inlay.withValues(alpha: 0.55)),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              child: Text(
+                                _status,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },
