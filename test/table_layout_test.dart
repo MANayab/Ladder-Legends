@@ -23,34 +23,43 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('premium table layout', () {
-    for (final count in [2, 3, 4]) {
-      testWidgets('$count player seats fit without overflow', (tester) async {
-        SharedPreferences.setMockInitialValues({});
-        final state = (await tester.runAsync(AppState.load))!;
-        final chars = GameCharacter.values;
-        final config = GameConfig(
-          players: [
-            for (var i = 0; i < count; i++)
-              PlayerConfig(name: 'Player ${i + 1}', character: chars[i], isCpu: i > 0),
-          ],
-          mode: GameMode.passAndPlay,
-          board: BoardDifficulty.classic,
-        );
-        addTearDown(tester.view.reset);
-        tester.view.physicalSize = const Size(360, 640);
-        tester.view.devicePixelRatio = 1;
-        await tester.pumpWidget(AppScope(state: state, child: MaterialApp(home: GameScreen(config: config))));
-        await tester.pump(const Duration(milliseconds: 80));
-        expect(tester.takeException(), isNull);
-        for (var i = 1; i <= count; i++) {
-          final expectedName = i == 1 ? 'Player $i' : 'Player $i 🤖';
-          expect(find.text(expectedName), findsOneWidget);
-        }
-        final board = tester.getSize(find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'BoardPainter',
-        ));
-        expect(board.width, closeTo(board.height, 0.01));
-      });
+    for (final viewport in [
+      const Size(320, 568),
+      const Size(360, 640),
+      const Size(411, 891),
+      const Size(800, 1280),
+    ]) {
+      for (final count in [2, 3, 4]) {
+        testWidgets('$count players use at least 96% board width at ${viewport.width}x${viewport.height}',
+            (tester) async {
+          SharedPreferences.setMockInitialValues({});
+          final state = (await tester.runAsync(AppState.load))!;
+          final chars = GameCharacter.values;
+          final config = GameConfig(
+            players: [
+              for (var i = 0; i < count; i++)
+                PlayerConfig(name: 'Player ${i + 1}', character: chars[i], isCpu: i > 0),
+            ],
+            mode: GameMode.passAndPlay,
+            board: BoardDifficulty.classic,
+          );
+          addTearDown(tester.view.reset);
+          tester.view.physicalSize = viewport;
+          tester.view.devicePixelRatio = 1;
+          await tester.pumpWidget(AppScope(state: state, child: MaterialApp(home: GameScreen(config: config))));
+          await tester.pump(const Duration(milliseconds: 80));
+          expect(tester.takeException(), isNull);
+          for (var i = 1; i <= count; i++) {
+            final expectedName = i == 1 ? 'Player $i' : 'Player $i 🤖';
+            expect(find.text(expectedName), findsOneWidget);
+          }
+          final board = tester.getSize(find.byKey(const ValueKey('full-screen-board')));
+          final safeWidth = tester.view.physicalSize.width;
+          expect(board.width, greaterThanOrEqualTo(safeWidth * 0.96));
+          expect(board.width, closeTo(board.height, 0.01));
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
 
 
