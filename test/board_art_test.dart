@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -61,7 +60,7 @@ void main() {
       const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
       for (final p in phones) {
         final inner = BoardMetrics.innerSide(p.width, p.height);
-        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThanOrEqualTo(12), reason: '$p');
+        expect(NumberChip.fontSize, greaterThanOrEqualTo(12), reason: '$p');
       }
     });
   });
@@ -188,7 +187,7 @@ void main() {
     }
 
 
-    test('watermark numerals stay small and tucked into the top-left corner', () {
+    test('number plaques remain in the top-left corner and meet minimum dimensions', () {
       const cellW = 34.0;
       const cellH = 42.0;
       for (var square = 1; square <= 100; square++) {
