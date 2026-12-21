@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../../logic/board_geometry.dart';
+import '../../logic/adventure_rules.dart';
 import '../../models/board_layout.dart';
 import '../../theme/game_theme.dart';
 
@@ -117,10 +118,11 @@ double _snakeWidth(double unit, int i, int n) => unit * 0.24 * (1 - 0.7 * (i / (
 
 /// Layer 2: ladders and snakes with soft cast shadows. Numbers are drawn above this layer.
 class BoardArtPainter extends CustomPainter {
-  BoardArtPainter({required this.theme, required this.layout});
+  BoardArtPainter({required this.theme, required this.layout, this.adventure});
 
   final GameTheme theme;
   final BoardLayout layout;
+  final AdventureBoard? adventure;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -132,6 +134,42 @@ class BoardArtPainter extends CustomPainter {
     layout.ladders.forEach((base, top) => _ladder(canvas, base, top, cellW, cellH, unit));
     for (final s in snakes) {
       _snake(canvas, s, cellW, cellH, unit);
+    }
+    if (adventure != null) _adventureMarkers(canvas, adventure!, cellW, cellH, unit);
+  }
+
+  void _adventureMarkers(Canvas canvas, AdventureBoard board, double cellW, double cellH, double unit) {
+    final portalEntries = board.portals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+    final portalColors = <int, Color>{};
+    for (var i = 0; i < portalEntries.length; i++) {
+      final color = i.isEven ? const Color(0xFF8B5CF6) : const Color(0xFF38BDF8);
+      portalColors[portalEntries[i].key] = color;
+      portalColors[portalEntries[i].value] = color;
+    }
+    for (var square = 1; square <= 100; square++) {
+      final type = board.typeAt(square);
+      if (type == null) continue;
+      final cell = BoardGeometry.cellOf(square);
+      final center = Offset((cell.col + 0.78) * cellW, ((9 - cell.row) + 0.25) * cellH);
+      final color = switch (type) {
+        AdventureSquareType.checkpoint => const Color(0xFFF2B84B),
+        AdventureSquareType.treasure => const Color(0xFF22A06B),
+        AdventureSquareType.trap => const Color(0xFFDC5260),
+        AdventureSquareType.portal => portalColors[square] ?? const Color(0xFF8B5CF6),
+      };
+      final glyph = switch (type) {
+        AdventureSquareType.checkpoint => '⚑',
+        AdventureSquareType.treasure => '✦',
+        AdventureSquareType.trap => '!',
+        AdventureSquareType.portal => '◎',
+      };
+      canvas.drawCircle(center, unit * 0.17, Paint()..color = color.withValues(alpha: 0.18));
+      canvas.drawCircle(center, unit * 0.125, Paint()..color = color.withValues(alpha: 0.95));
+      final tp = TextPainter(
+        text: TextSpan(text: glyph, style: TextStyle(color: Colors.white, fontSize: unit * 0.19, fontWeight: FontWeight.w900, height: 1)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
     }
   }
 
@@ -408,5 +446,5 @@ class BoardArtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BoardArtPainter old) => old.theme.id != theme.id || !identical(old.layout, layout);
+  bool shouldRepaint(BoardArtPainter old) => old.theme.id != theme.id || !identical(old.layout, layout) || !identical(old.adventure, adventure);
 }
