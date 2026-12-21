@@ -6,7 +6,7 @@ Free offline Snake & Ladder board game for Android (Flutter) with 4-player mode,
 
 ## Features
 
-- 10×10 board, zig-zag numbering, 2–4 players (Human or Computer – Easy/Hard)
+- 10×10 board, zig-zag numbering with opaque 22×20 px minimum number plaques and 12 px minimum numerals, 2–4 players (Human or Computer – Easy/Hard)
 - Modes: **Pass & Play**, **vs Computer**, **Quick Match** (random board)
 - 3D-style dice roll with sound and haptics; tokens hop square by square, slide down snakes and climb ladders
 - Boards: **Easy**, **Classic**, **Hard** and a **Random** generator (always winnable, never overlapping)
