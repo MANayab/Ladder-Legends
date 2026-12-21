@@ -399,7 +399,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     };
     final x = p.dx == 0.5 ? width / 2 - 96 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
     _diceArcDown = p.dy == 0;
-    final y = p.dy == 0 ? top + 10 : bottomTop + 20;
+    final y = p.dy == 0 ? math.max(88.0, top + 28) : bottomTop + 20;
     return Offset(x, y);
   }
 
@@ -644,7 +644,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 final seatTop = math.max(52.0, boardTop - 38);
                 final seatBottomTop = math.min(h - 42, boardTop + boardOuterHeight + 4);
                 _lastDiceStart = _seatDiceAnchor(_engine.current, w, boardLeft, seatTop, seatBottomTop);
-                _lastDiceEnd = Offset(w / 2, math.max(58.0, boardTop - 30));
+                _lastDiceEnd = Offset(w / 2, math.max(88.0, boardTop - 30));
                 final top = <Widget>[];
                 final bottom = <Widget>[];
                 if (_engine.players.length == 2) {
