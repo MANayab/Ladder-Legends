@@ -90,7 +90,7 @@ void main() {
 
   group('finish rules', () {
     test('exact finish ON: overshoot keeps the token in place', () {
-      final e = makeEngine(rules: const GameRules(exactFinish: true));
+      final e = makeEngine(rules: const GameRules());
       e.players[0].position = 98;
       final r = e.applyRoll(3);
       expect(r.blocked, isTrue);
@@ -104,13 +104,38 @@ void main() {
       expect(e.winner, 0);
     });
 
-    test('exact finish OFF: overshoot still wins', () {
+    test('exact finish is mandatory by default', () {
       final e = makeEngine();
       e.players[0].position = 98;
       final r = e.applyRoll(5);
-      expect(r.won, isTrue);
-      expect(e.players[0].position, 100);
-      expect(e.isOver, isTrue);
+      expect(r.blocked, isTrue);
+      expect(r.won, isFalse);
+      expect(e.players[0].position, 98);
+      expect(e.isOver, isFalse);
+    });
+
+    test('squares 95 through 99 require the exact remaining roll', () {
+      for (var square = 95; square <= 99; square++) {
+        final needed = 100 - square;
+        for (var roll = needed + 1; roll <= 6; roll++) {
+          final overshoot = makeEngine();
+          overshoot.players[0].position = square;
+          final result = overshoot.applyRoll(roll);
+          expect(result.blocked, isTrue, reason: 'square $square, roll $roll');
+          expect(result.won, isFalse, reason: 'square $square, roll $roll');
+          expect(result.steps, isEmpty, reason: 'square $square, roll $roll');
+          expect(overshoot.players[0].position, square, reason: 'square $square, roll $roll');
+          expect(overshoot.isOver, isFalse, reason: 'square $square, roll $roll');
+        }
+
+        final exact = makeEngine();
+        exact.players[0].position = square;
+        final winning = exact.applyRoll(needed);
+        expect(winning.won, isTrue, reason: 'square $square, exact roll $needed');
+        expect(winning.finalSquare, 100, reason: 'square $square, exact roll $needed');
+        expect(exact.players[0].position, 100, reason: 'square $square, exact roll $needed');
+        expect(exact.winner, 0, reason: 'square $square, exact roll $needed');
+      }
     });
   });
 

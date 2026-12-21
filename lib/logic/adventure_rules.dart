@@ -267,12 +267,8 @@ class AdventureGame {
     var landing = from + roll;
     var blocked = false;
     if (landing > 100) {
-      if (rules.exactFinish) {
-        landing = from;
-        blocked = true;
-      } else {
-        landing = 100;
-      }
+      landing = from;
+      blocked = true;
     }
 
     if (!blocked) {
@@ -305,7 +301,7 @@ class AdventureGame {
         switch (specialType) {
           case AdventureSquareType.treasure:
             final bonus = landing + 2;
-            finalSquare = rules.exactFinish && bonus > 100 ? landing : math.min(100, bonus).toInt();
+            finalSquare = bonus > 100 ? landing : math.min(100, bonus).toInt();
             break;
           case AdventureSquareType.trap:
             finalSquare = math.max(1, landing - 2).toInt();
