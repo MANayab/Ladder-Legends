@@ -79,6 +79,10 @@ void main() {
       expect(jump.specialType, AdventureSquareType.portal);
       expect(jump.finalSquare, 78);
 
+      final reversePortal = AdventureGame(board: makeBoard(), playerCount: 2);
+      reversePortal.positions[0] = 76;
+      expect(reversePortal.applyRoll(2).finalSquare, 70);
+
       final exactBoard = AdventureBoard(
         seed: 9,
         baseLayout: const BoardLayout(name: 'empty', snakes: {}, ladders: {}),
