@@ -54,7 +54,7 @@ class BoardMetrics {
 class NumberChip {
   NumberChip._();
 
-  static const double opacity = 0.26;
+  static const double opacity = 0.72;
   static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.22;
 
   static Rect rect(int square, double cellW, double cellH) {
@@ -293,7 +293,7 @@ class BoardNumbersPainter extends CustomPainter {
   TextPainter _layout(String text, double fontSize) {
     return TextPainter(
       text: TextSpan(text: text, style: boardTextStyle(
-        fontSize, theme.numberFg.withValues(alpha: NumberChip.opacity), weight: FontWeight.w400)),
+        fontSize, const Color(0xFF334155).withValues(alpha: NumberChip.opacity), weight: FontWeight.w600)),
       textDirection: TextDirection.ltr,
     )..layout();
   }
