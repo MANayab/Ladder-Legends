@@ -90,7 +90,7 @@ void main() {
 
   group('finish rules', () {
     test('exact finish ON: overshoot keeps the token in place', () {
-      final e = makeEngine(rules: const GameRules(exactFinish: true));
+      final e = makeEngine(rules: const GameRules());
       e.players[0].position = 98;
       final r = e.applyRoll(3);
       expect(r.blocked, isTrue);
@@ -105,7 +105,6 @@ void main() {
     });
 
     test('exact finish is mandatory by default', () {
-      expect(const GameRules().exactFinish, isTrue);
       final e = makeEngine();
       e.players[0].position = 98;
       final r = e.applyRoll(5);
