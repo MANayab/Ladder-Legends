@@ -90,7 +90,7 @@ void main() {
       final exact = AdventureGame(
         board: exactBoard,
         playerCount: 2,
-        rules: const GameRules(exactFinish: true),
+        rules: const GameRules(),
       );
       exact.positions[0] = 98;
       final result = exact.applyRoll(3);
