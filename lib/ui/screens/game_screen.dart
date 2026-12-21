@@ -600,7 +600,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
               child: RepaintBoundary(child: CustomPaint(painter: BoardNumbersPainter(theme))),
             ),
             if (_adventureBoard != null)
-              Positioned.fill(child: _AdventureLegend(board: _adventureBoard!)),
+              Positioned.fill(child: _AdventureLegend(board: _adventureBoard)),
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: Listenable.merge([_frame, _pulse]),
