@@ -17,7 +17,7 @@ Inter SemiBold and Bold (SIL Open Font License, see `assets/fonts/Inter-LICENSE.
 ## Rendering order (bottom to top)
 1. Tiles, grout, START and FINISH
 2. Cast shadows, ladders, snakes
-3. Number plaques (opaque, top-left of every square, numerals about 37% of a square)
+3. Opaque screen-space number plaques (minimum 22×20 logical px) on all 100 squares, with numerals at least 12 logical px
 4. Tokens, drawn in the lower half of their square so they never touch a plaque
 
 ## Performance
