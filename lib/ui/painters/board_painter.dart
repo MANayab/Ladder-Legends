@@ -50,18 +50,24 @@ class BoardMetrics {
   }
 }
 
-/// Small watermark numeral bounds in the top-left corner of each square.
+/// Opaque, screen-space number plaque bounds in the top-left of each square.
 class NumberChip {
   NumberChip._();
 
-  static const double opacity = 0.72;
-  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.25;
+  static const double fontSize = 12.0;
+  static const double minWidth = 22.0;
+  static const double minHeight = 20.0;
 
   static Rect rect(int square, double cellW, double cellH) {
     final c = BoardGeometry.cellOf(square);
-    final digits = '$square'.length;
-    final w = cellW * (digits >= 3 ? 0.50 : (digits == 2 ? 0.43 : 0.30));
-    return Rect.fromLTWH(c.col * cellW + cellW * 0.06, (9 - c.row) * cellH + cellH * 0.05, w, cellH * 0.28);
+    final width = math.min(cellW - 2, math.max(minWidth, cellW * 0.84));
+    final height = math.min(cellH - 2, math.max(minHeight, cellH * 0.46));
+    return Rect.fromLTWH(
+      c.col * cellW + cellW * 0.05,
+      (9 - c.row) * cellH + cellH * 0.05,
+      width,
+      height,
+    );
   }
 }
 
@@ -278,22 +284,30 @@ class BoardNumbersPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cellW = size.width / 10;
     final cellH = size.height / 10;
+    final unit = math.min(cellW, cellH);
     for (var sq = 1; sq <= 100; sq++) {
       final rect = NumberChip.rect(sq, cellW, cellH);
-      var fontSize = NumberChip.fontSize(cellW, cellH);
-      var tp = _layout('$sq', fontSize);
-      if (tp.width > rect.width * 0.94) {
-        fontSize *= rect.width * 0.94 / tp.width;
-        tp = _layout('$sq', fontSize);
-      }
-      tp.paint(canvas, Offset(rect.left, rect.top + (rect.height - tp.height) / 2));
+      final plaque = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(math.min(3.0, unit * 0.08)),
+      );
+      canvas.drawRRect(plaque, Paint()..color = theme.numberBg);
+      canvas.drawRRect(
+        plaque,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.7
+          ..color = theme.inlay.withValues(alpha: 0.65),
+      );
+      final tp = _layout('$sq', NumberChip.fontSize);
+      tp.paint(canvas, rect.center - Offset(tp.width / 2, tp.height / 2));
     }
   }
 
   TextPainter _layout(String text, double fontSize) {
     return TextPainter(
       text: TextSpan(text: text, style: boardTextStyle(
-        fontSize, const Color(0xFF334155).withValues(alpha: NumberChip.opacity), weight: FontWeight.w600)),
+        fontSize, theme.numberFg, weight: FontWeight.w700)),
       textDirection: TextDirection.ltr,
     )..layout();
   }
