@@ -112,6 +112,46 @@ void main() {
       expect(classic.current, 1);
     });
 
+    test('GameEngine applies Adventure treasure, trap, portal and checkpoint effects', () {
+      final board = AdventureBoard(
+        seed: 11,
+        baseLayout: const BoardLayout(name: 'snake', snakes: {30: 10}, ladders: {}),
+        checkpoints: const {25, 40, 60, 80},
+        treasures: const {15, 35, 50},
+        traps: const {45, 55, 65},
+        portals: const {70: 78, 90: 82},
+      );
+      final players = [
+        PlayerConfig(name: 'A', character: GameCharacter.emberFox),
+        PlayerConfig(name: 'B', character: GameCharacter.lunaOwl),
+      ];
+      final treasure = GameEngine(layout: board.baseLayout, players: players, adventureBoard: board);
+      treasure.players[0].position = 10;
+      expect(treasure.applyRoll(5).finalSquare, 17);
+
+      final trap = GameEngine(layout: board.baseLayout, players: players, adventureBoard: board);
+      trap.players[0].position = 40;
+      expect(trap.applyRoll(5).finalSquare, 43);
+
+      final portal = GameEngine(layout: board.baseLayout, players: players, adventureBoard: board);
+      portal.players[0].position = 76;
+      expect(portal.applyRoll(2).finalSquare, 70);
+
+      final checkpointBoard = AdventureBoard(
+        seed: 12,
+        baseLayout: const BoardLayout(name: 'snake', snakes: {30: 10}, ladders: {}),
+        checkpoints: const {25, 40, 60, 80},
+        treasures: const {15, 35, 50},
+        traps: const {45, 55, 65},
+        portals: const {70: 78, 90: 82},
+      );
+      final protected = GameEngine(layout: checkpointBoard.baseLayout, players: players, adventureBoard: checkpointBoard);
+      protected.players[0].position = 24;
+      final result = protected.applyRoll(6);
+      expect(result.checkpointProtected, isTrue);
+      expect(result.finalSquare, 25);
+    });
+
     test('rejects invalid dice and player counts', () {
       final game = AdventureGame(board: makeBoard(), playerCount: 2);
       expect(() => game.applyRoll(0), throwsArgumentError);
