@@ -37,6 +37,12 @@ class SettingsScreen extends StatelessWidget {
                           children: [
                             tile('Extra turn on a 6', 'Roll again after throwing a six.', Icons.casino_rounded,
                                 app.extraTurnOnSix, app.setExtraTurn),
+                            const ListTile(
+                              contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              leading: Icon(Icons.flag_rounded, size: 30),
+                              title: Text('Exact roll to finish', style: TextStyle(fontWeight: FontWeight.w800)),
+                              subtitle: Text('A player must land exactly on square 100 to win.'),
+                            ),
                           ],
                         ),
                       ),
