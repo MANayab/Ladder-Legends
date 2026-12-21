@@ -117,7 +117,7 @@ class GameEngine {
         if (adventure != null && checkpoint != null && checkpoint < target) {
           finalSquare = checkpoint;
           checkpointProtected = true;
-          specialMessage = 'Checkpoint shield! Snake blocked at $checkpoint.';
+          specialMessage = 'Checkpoint shield! The snake was blocked; you land safely on square $checkpoint.';
         } else {
           finalSquare = down;
         }
@@ -127,15 +127,15 @@ class GameEngine {
       } else if (adventure != null) {
         switch (specialType) {
           case AdventureSquareType.checkpoint:
-            specialMessage = 'Checkpoint reached! Your progress is protected.';
+            specialMessage = 'Checkpoint reached on square $target! Your progress is protected from a future snake.';
             break;
           case AdventureSquareType.treasure:
             finalSquare = (target + 2).clamp(1, 100).toInt();
-            specialMessage = 'Treasure found! +2 squares.';
+            specialMessage = 'Treasure found on square $target! Move forward 2 squares to $finalSquare.';
             break;
           case AdventureSquareType.trap:
             finalSquare = (target - 2).clamp(1, 100).toInt();
-            specialMessage = 'Trap triggered! -2 squares.';
+            specialMessage = 'Trap on square $target! Move back 2 squares to $finalSquare.';
             break;
           case AdventureSquareType.portal:
             finalSquare = adventure.portals.containsKey(target)
@@ -144,7 +144,7 @@ class GameEngine {
                     (entry) => entry.value == target,
                     orElse: () => MapEntry(target, target),
                   ).key;
-            specialMessage = 'Portal! Teleported to $finalSquare.';
+            specialMessage = 'Portal on square $target! Travel to its paired square $finalSquare.';
             break;
           case null:
             break;

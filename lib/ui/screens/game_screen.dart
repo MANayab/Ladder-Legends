@@ -20,6 +20,8 @@ import '../painters/table_dice_painter.dart';
 import '../widgets/common.dart';
 import 'winner_screen.dart';
 
+const Duration _adventureEventMessageHold = Duration(milliseconds: 1500);
+
 /// Token position and pose, in board "cell units".
 class _AdventureLegend extends StatelessWidget {
   const _AdventureLegend({required this.board});
@@ -333,6 +335,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         v.lift = 0.08 * math.sin(t * math.pi * 4).abs();
       }, curve: Curves.easeInOut);
       v.lift = 0;
+      await Future<void>.delayed(_adventureEventMessageHold);
     } else if (r.hitSnake) {
       final spec = _snakes.firstWhere((s) => s.head == r.landing);
       final pts = SnakeGeometry.build(spec.head, spec.tail, spec.index, cellW: _boardCellW, cellH: _boardCellH);
@@ -384,7 +387,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         }, curve: Curves.easeInOut);
         v.lift = 0;
       } else {
-        await Future<void>.delayed(const Duration(milliseconds: 900));
+        await Future<void>.delayed(_adventureEventMessageHold);
+      }
+      if (r.finalSquare != r.landing) {
+        await Future<void>.delayed(_adventureEventMessageHold);
       }
     }
   }
@@ -810,9 +816,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                               child: Text(
                                 _status,
                                 textAlign: TextAlign.center,
-                                maxLines: 2,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),

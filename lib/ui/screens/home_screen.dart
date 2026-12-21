@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../constants/branding.dart';
+
 import '../../models/player_config.dart';
 import '../../services/app_state.dart';
 import '../../theme/game_theme.dart';
 import '../painters/logo_painter.dart';
 import '../widgets/common.dart';
+import '../widgets/brand_footer.dart';
 import 'how_to_play_screen.dart';
 import 'player_setup_screen.dart';
 import 'settings_screen.dart';
@@ -47,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Ladder Legends',
+                    kAppName,
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.w900,
@@ -57,10 +60,10 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text('Snake & Ladder Board Game', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                const Text(kGameDescriptor, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text(
-                  'Roll. Climb. Become a Legend.',
+                  kGameTagline,
                   style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: t.isDark ? kTeal : kTealDark),
                 ),
                 const SizedBox(height: 26),
@@ -121,15 +124,7 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () => _open(context, const StatsScreen()),
                 ),
                 const SizedBox(height: 18),
-                Text(
-                  'NAYAB GAMES',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 3.0,
-                    color: titleColor.withValues(alpha: 0.72),
-                  ),
-                ),
+                const BrandFooter(),
               ],
             ),
           ),
