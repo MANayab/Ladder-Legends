@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../logic/ai.dart';
+import '../../logic/adventure_rules.dart';
 import '../../logic/board_generator.dart';
 import '../../logic/dice.dart';
 import '../../logic/game_engine.dart';
@@ -43,6 +44,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   late final AppState _app;
   late final GameEngine _engine;
   late final BoardLayout _layout;
+  late final AdventureBoard? _adventureBoard;
   late final List<SnakeSpec> _snakes;
   late final List<_TokenVis> _vis;
   late final List<Mood> _moods;
@@ -81,7 +83,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     _layout = (cfg.mode == GameMode.quickMatch || cfg.board == BoardDifficulty.random)
         ? BoardGenerator.generateRandom(rng)
         : BoardGenerator.forDifficulty(cfg.board);
-    _engine = GameEngine(layout: _layout, players: cfg.players, rules: _app.rules, dice: widget.dice);
+    _adventureBoard = cfg.variant == GameVariant.adventure
+        ? AdventureBoardGenerator.generate(seed: rng.nextInt(0x7fffffff), baseLayout: _layout)
+        : null;
+    _engine = GameEngine(
+      layout: _layout,
+      players: cfg.players,
+      rules: _app.rules,
+      adventureBoard: _adventureBoard,
+      dice: widget.dice,
+    );
     _snakes = snakeSpecsFor(_layout);
     final start = SnakeGeometry.centerOf(1);
     _vis = [for (var i = 0; i < cfg.players.length; i++) _TokenVis(start.dx, start.dy)];
@@ -248,7 +259,20 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       if (!mounted) return;
       prev = sq;
     }
-    if (r.hitSnake) {
+    if (r.checkpointProtected) {
+      final a = SnakeGeometry.centerOf(r.landing);
+      final b = SnakeGeometry.centerOf(r.finalSquare);
+      setState(() {
+        _moods[idx] = Mood.happy;
+        _status = r.specialMessage ?? 'Checkpoint shield protected you!';
+      });
+      await _run(const Duration(milliseconds: 650), (t) {
+        v.x = a.dx + (b.dx - a.dx) * t;
+        v.y = a.dy + (b.dy - a.dy) * t;
+        v.lift = 0.08 * math.sin(t * math.pi * 4).abs();
+      }, curve: Curves.easeInOut);
+      v.lift = 0;
+    } else if (r.hitSnake) {
       final spec = _snakes.firstWhere((s) => s.head == r.landing);
       final pts = SnakeGeometry.build(spec.head, spec.tail, spec.index, cellW: _boardCellW, cellH: _boardCellH);
       if (!cfg.isCpu) _snakesHit++;
@@ -283,6 +307,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         v.squash = 0;
       }, curve: Curves.easeInOut);
       v.lift = 0;
+    } else if (r.specialMessage != null) {
+      final a = SnakeGeometry.centerOf(r.landing);
+      final b = SnakeGeometry.centerOf(r.finalSquare);
+      setState(() {
+        _moods[idx] = r.finalSquare >= r.landing ? Mood.happy : Mood.sad;
+        _status = r.specialMessage!;
+      });
+      if (r.finalSquare != r.landing) {
+        AudioService.instance.play(Sfx.hop);
+        await _run(const Duration(milliseconds: 720), (t) {
+          v.x = a.dx + (b.dx - a.dx) * Curves.easeInOutCubic.transform(t);
+          v.y = a.dy + (b.dy - a.dy) * Curves.easeInOutCubic.transform(t);
+          v.lift = math.sin(math.pi * t) * 0.18;
+        }, curve: Curves.easeInOut);
+        v.lift = 0;
+      }
     }
   }
 
@@ -491,11 +531,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           children: [
             Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
             Positioned.fill(
-              child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout))),
+              child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout, adventure: _adventureBoard))),
             ),
             Positioned.fill(
               child: RepaintBoundary(child: CustomPaint(painter: BoardNumbersPainter(theme))),
             ),
+            if (_adventureBoard != null)
+              Positioned.fill(child: _AdventureLegend(board: _adventureBoard!)),
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: Listenable.merge([_frame, _pulse]),
