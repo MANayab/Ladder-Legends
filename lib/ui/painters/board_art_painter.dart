@@ -325,9 +325,11 @@ class BoardArtPainter extends CustomPainter {
     // Head: a refined tapered wedge with small almond eyes.
     final dir = pts[0] - pts[1];
     final angle = math.atan2(dir.dy, dir.dx);
-    final hr = unit * 0.15;
-    final hl = hr * 2.2;
-    final hw = hr * 0.95;
+    // The head stays centred on the danger square and is deliberately larger
+    // than the body so the trigger cell reads clearly at phone size.
+    final hr = unit * 0.20;
+    final hl = hr * 2.1;
+    final hw = hr * 1.05;
     final head = Path()
       ..moveTo(hl * 0.95, 0)
       ..cubicTo(hl * 0.75, -hw * 0.75, hl * 0.25, -hw, -hr * 0.4, -hw * 0.8)
@@ -379,6 +381,26 @@ class BoardArtPainter extends CustomPainter {
       canvas.drawCircle(Offset(-ex * 0.3, -ey * 0.5), ex * 0.12, Paint()..color = Colors.white);
       canvas.restore();
       canvas.drawCircle(Offset(hl * 0.82, side * hw * 0.16), hr * 0.05, Paint()..color = outlineC);
+    }
+    // A visible curved mouth and nostril dots make the head distinct from
+    // the body even when the snake crosses busy artwork.
+    final mouth = Path()
+      ..moveTo(hl * 0.48, -hw * 0.24)
+      ..quadraticBezierTo(hl * 0.86, 0, hl * 0.48, hw * 0.24);
+    canvas.drawPath(
+      mouth,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = unit * 0.022
+        ..strokeCap = StrokeCap.round
+        ..color = outlineC,
+    );
+    for (final side in const [-1.0, 1.0]) {
+      canvas.drawCircle(
+        Offset(hl * 0.62, side * hw * 0.18),
+        unit * 0.014,
+        Paint()..color = outlineC,
+      );
     }
     canvas.restore();
 

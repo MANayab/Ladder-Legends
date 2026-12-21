@@ -19,6 +19,12 @@ class DiceThrowPainter extends CustomPainter {
   /// Fixed ink colour: die pips must remain legible on every theme and light face.
   static const Color pipColor = Color(0xFF0F172A);
 
+  /// A settled Ludo-style die faces the player square-on; only its front face
+  /// has visible area. Rotation is reserved for the throw animation.
+  static const double settledRotationX = 0;
+  static const double settledRotationY = 0;
+  static const double settledRotationZ = 0;
+
   /// Face order matches [_faces]: front, back, top, bottom, right, left.
   /// Opposite faces always total seven, with the engine result on the front.
   static List<int> faceValuesFor(int value) {
@@ -38,6 +44,35 @@ class DiceThrowPainter extends CustomPainter {
   final double rotationY;
   final double rotationZ;
   final bool reduceEffects;
+
+  /// Visible face indexes for a given orientation; useful for painter tests.
+  static List<int> visibleFaceIndicesFor({
+    required double rotationX,
+    required double rotationY,
+    required double rotationZ,
+  }) {
+    final raw = <Offset3>[
+      const Offset3(-1, -1, -1), const Offset3(1, -1, -1),
+      const Offset3(1, 1, -1), const Offset3(-1, 1, -1),
+      const Offset3(-1, -1, 1), const Offset3(1, -1, 1),
+      const Offset3(1, 1, 1), const Offset3(-1, 1, 1),
+    ];
+    final transformed = [
+      for (final p in raw) _rotatePoint(p, rotationX, rotationY, rotationZ),
+    ];
+    final visible = <int>[];
+    for (var i = 0; i < _faces.length; i++) {
+      final face = _faces[i];
+      final a = transformed[face[0]];
+      final b = transformed[face[1]];
+      final c = transformed[face[2]];
+      final ab = b - a;
+      final ac = c - a;
+      final normalZ = ab.x * ac.y - ab.y * ac.x;
+      if (normalZ > 1e-8) visible.add(i);
+    }
+    return List<int>.unmodifiable(visible);
+  }
 
   static const List<List<int>> _faces = [
     [4, 5, 6, 7], // front
@@ -74,17 +109,13 @@ class DiceThrowPainter extends CustomPainter {
     );
 
     final visible = <({int index, double depth})>[];
-    for (var i = 0; i < _faces.length; i++) {
+    for (final i in visibleFaceIndicesFor(
+      rotationX: rotationX,
+      rotationY: rotationY,
+      rotationZ: rotationZ,
+    )) {
       final face = _faces[i];
-      final a = transformed[face[0]];
-      final b = transformed[face[1]];
-      final c = transformed[face[2]];
-      final ab = b - a;
-      final ac = c - a;
-      final normalZ = ab.x * ac.y - ab.y * ac.x;
-      if (normalZ > 0) {
-        visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
-      }
+      visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
     }
     visible.sort((a, b) => a.depth.compareTo(b.depth));
 
@@ -122,7 +153,9 @@ class DiceThrowPainter extends CustomPainter {
     }
   }
 
-  Offset3 _rotate(Offset3 p) {
+  Offset3 _rotate(Offset3 p) => _rotatePoint(p, rotationX, rotationY, rotationZ);
+
+  static Offset3 _rotatePoint(Offset3 p, double rotationX, double rotationY, double rotationZ) {
     final cx = math.cos(rotationX), sx = math.sin(rotationX);
     final cy = math.cos(rotationY), sy = math.sin(rotationY);
     final cz = math.cos(rotationZ), sz = math.sin(rotationZ);

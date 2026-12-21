@@ -72,6 +72,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           ),
                         ),
                         const SizedBox(height: 4),
+                        Text('NAYAB GAMES Presents', style: TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2.0,
+                          color: t.isDark ? kGold : kPurpleLight,
+                        )),
+                        const SizedBox(height: 5),
                         const Text('Snake & Ladder Board Game', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 10),
                         Text(

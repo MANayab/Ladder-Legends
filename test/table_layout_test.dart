@@ -207,9 +207,17 @@ void main() {
         ));
         final painter = die.painter as DiceThrowPainter;
         expect(painter.value, result);
-        expect(painter.rotationX, closeTo(-0.38, 0.0001));
-        expect(painter.rotationY, closeTo(-0.42, 0.0001));
-        expect(painter.rotationZ, closeTo(0, 0.0001));
+        expect(painter.rotationX, DiceThrowPainter.settledRotationX);
+        expect(painter.rotationY, DiceThrowPainter.settledRotationY);
+        expect(painter.rotationZ, DiceThrowPainter.settledRotationZ);
+        expect(
+          DiceThrowPainter.visibleFaceIndicesFor(
+            rotationX: painter.rotationX,
+            rotationY: painter.rotationY,
+            rotationZ: painter.rotationZ,
+          ),
+          [0],
+        );
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
@@ -240,7 +248,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('six-face cube paints in its settled orientation', (tester) async {
+    testWidgets('settled Ludo die shows one flat front face', (tester) async {
       expect(DiceThrowPainter.pipColor, const Color(0xFF0F172A));
       for (var result = 1; result <= 6; result++) {
         final faces = DiceThrowPainter.faceValuesFor(result);
@@ -250,9 +258,28 @@ void main() {
         expect(faces[2] + faces[3], 7);
         expect(faces[4] + faces[5], 7);
       }
+      expect(DiceThrowPainter.settledRotationX, 0);
+      expect(DiceThrowPainter.settledRotationY, 0);
+      expect(DiceThrowPainter.settledRotationZ, 0);
+      expect(
+        DiceThrowPainter.visibleFaceIndicesFor(
+          rotationX: DiceThrowPainter.settledRotationX,
+          rotationY: DiceThrowPainter.settledRotationY,
+          rotationZ: DiceThrowPainter.settledRotationZ,
+        ),
+        [0],
+        reason: 'a settled die must show only its front face',
+      );
       await tester.pumpWidget(MaterialApp(
         home: Center(child: SizedBox(width: 120, height: 120,
-          child: CustomPaint(painter: DiceThrowPainter(theme: kVerdantAtelier, value: 5, rotationX: -0.38, rotationY: -0.42, rotationZ: 0, reduceEffects: false)))),
+          child: CustomPaint(painter: DiceThrowPainter(
+            theme: kVerdantAtelier,
+            value: 5,
+            rotationX: DiceThrowPainter.settledRotationX,
+            rotationY: DiceThrowPainter.settledRotationY,
+            rotationZ: DiceThrowPainter.settledRotationZ,
+            reduceEffects: false,
+          )))),
       ));
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 2));

@@ -120,6 +120,16 @@ class HomeScreen extends StatelessWidget {
                   kind: ButtonKind.ghost,
                   onPressed: () => _open(context, const StatsScreen()),
                 ),
+                const SizedBox(height: 18),
+                Text(
+                  'NAYAB GAMES',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 3.0,
+                    color: titleColor.withValues(alpha: 0.72),
+                  ),
+                ),
               ],
             ),
           ),

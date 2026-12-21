@@ -409,7 +409,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       builder: (context, _) {
         final t = _diceThrowing ? _diceAnim.value : 0.0;
         var center = _diceAtRest ? _lastDiceEnd : _lastDiceStart;
-        var rx = -0.38, ry = -0.42, rz = 0.0;
+        var rx = DiceThrowPainter.settledRotationX;
+        var ry = DiceThrowPainter.settledRotationY;
+        var rz = DiceThrowPainter.settledRotationZ;
         if (_diceThrowing) {
           final eased = Curves.easeInOutCubic.transform(t);
           final arcHeight = _diceReduceMotion ? 42.0 : 100.0;
@@ -424,8 +426,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
             _lastDiceStart.dy + (_lastDiceEnd.dy - _lastDiceStart.dy) * eased + arc + bounce,
           );
           final turns = _diceReduceMotion ? 0.65 : 3.5;
-          rx = -0.38 + (math.pi * turns + 0.38) * (1 - t);
-          ry = -0.42 + (math.pi * (turns + 0.5) + 0.42) * (1 - t);
+          rx = math.pi * turns * (1 - t);
+          ry = math.pi * (turns + 0.5) * (1 - t);
           rz = math.pi * (turns * 0.55) * (1 - t);
         }
         return Positioned(
