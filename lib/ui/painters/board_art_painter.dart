@@ -159,12 +159,17 @@ class BoardArtPainter extends CustomPainter {
       };
       final glyph = switch (type) {
         AdventureSquareType.checkpoint => '⚑',
-        AdventureSquareType.treasure => '✦',
+        AdventureSquareType.treasure => '◉',
         AdventureSquareType.trap => '!',
         AdventureSquareType.portal => board.portals.containsKey(square) ? 'A' : 'B',
       };
       canvas.drawCircle(center, unit * 0.17, Paint()..color = color.withValues(alpha: 0.18));
-      canvas.drawCircle(center, unit * 0.125, Paint()..color = color.withValues(alpha: 0.95));
+      if (type == AdventureSquareType.portal) {
+        canvas.drawCircle(center, unit * 0.125, Paint()..style = PaintingStyle.stroke..strokeWidth = unit * 0.045..color = color);
+        canvas.drawCircle(center, unit * 0.075, Paint()..style = PaintingStyle.stroke..strokeWidth = unit * 0.025..color = color.withValues(alpha: 0.85));
+      } else {
+        canvas.drawCircle(center, unit * 0.125, Paint()..color = color.withValues(alpha: 0.95));
+      }
       final tp = TextPainter(
         text: TextSpan(text: glyph, style: TextStyle(color: Colors.white, fontSize: unit * 0.19, fontWeight: FontWeight.w900, height: 1)),
         textDirection: TextDirection.ltr,
