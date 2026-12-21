@@ -1,8 +1,4 @@
-import 'dart:math' as math;
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
 import 'package:ladder_legends/logic/board_geometry.dart';
@@ -14,19 +10,6 @@ import 'package:ladder_legends/ui/painters/board_art_painter.dart';
 import 'package:ladder_legends/ui/painters/board_painter.dart';
 import 'package:ladder_legends/ui/screens/game_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-double _luminance(Color c) {
-  double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-}
-
-double _contrast(Color a, Color b) {
-  final la = _luminance(a);
-  final lb = _luminance(b);
-  final hi = math.max(la, lb);
-  final lo = math.min(la, lb);
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 void main() {
   group('themes', () {
