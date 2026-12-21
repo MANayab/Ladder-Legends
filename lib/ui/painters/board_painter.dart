@@ -76,7 +76,7 @@ class TokenMetrics {
   static Rect box(Offset center, double offsetUnits, double cellW, double cellH) {
     final s = size(cellW, cellH);
     final cx = (center.dx + offsetUnits) * cellW;
-    final bottom = (center.dy + 0.49) * cellH;
+    final bottom = (center.dy + 0.35) * cellH;
     return Rect.fromLTWH(cx - s / 2, bottom - s, s, s);
   }
 
