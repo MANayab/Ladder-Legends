@@ -383,6 +383,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           v.lift = math.sin(math.pi * t) * 0.18;
         }, curve: Curves.easeInOut);
         v.lift = 0;
+      } else {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
       }
     }
   }
