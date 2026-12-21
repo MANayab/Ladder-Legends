@@ -82,7 +82,7 @@ class TokenMetrics {
   static Rect box(Offset center, double offsetUnits, double cellW, double cellH) {
     final s = size(cellW, cellH);
     final cx = (center.dx + offsetUnits) * cellW;
-    final bottom = (center.dy + 0.35) * cellH;
+    final bottom = (center.dy + 0.5) * cellH;
     return Rect.fromLTWH(cx - s / 2, bottom - s, s, s);
   }
 
@@ -274,7 +274,7 @@ class BoardPainter extends CustomPainter {
   bool shouldRepaint(BoardPainter old) => old.theme.id != theme.id;
 }
 
-/// Layer 3, above snakes and ladders: all 100 soft corner watermark numerals.
+/// Layer 3, above board art: opaque, high-contrast plaques for all 100 numerals.
 class BoardNumbersPainter extends CustomPainter {
   BoardNumbersPainter(this.theme);
 
