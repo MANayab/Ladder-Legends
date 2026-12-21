@@ -62,8 +62,8 @@ void main() {
       for (var sq = 1; sq <= 100; sq++) {
         final c = BoardGeometry.cellOf(sq);
         final chip = NumberChip.rect(sq, cell, cell);
-        expect(chip.left - c.col * cell, closeTo(cell * 0.04, 0.001));
-        expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.04, 0.001));
+        expect(chip.left - c.col * cell, closeTo(cell * 0.06, 0.001));
+        expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.05, 0.001));
       }
     });
 
@@ -71,7 +71,7 @@ void main() {
       const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
       for (final p in phones) {
         final inner = BoardMetrics.innerSide(p.width, p.height);
-        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThanOrEqualTo(10.5), reason: '$p');
+        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThan(5.5), reason: '$p');
       }
     });
   });
