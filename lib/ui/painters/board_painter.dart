@@ -50,7 +50,7 @@ class BoardMetrics {
   }
 }
 
-/// Where the number plaque of every square sits: always the top-left corner.
+/// Small watermark numeral bounds in the top-left corner of each square.
 class NumberChip {
   NumberChip._();
 
@@ -268,7 +268,7 @@ class BoardPainter extends CustomPainter {
   bool shouldRepaint(BoardPainter old) => old.theme.id != theme.id;
 }
 
-/// Layer 3, above snakes and ladders: all 100 numbers on opaque plaques.
+/// Layer 3, above snakes and ladders: all 100 soft corner watermark numerals.
 class BoardNumbersPainter extends CustomPainter {
   BoardNumbersPainter(this.theme);
 
