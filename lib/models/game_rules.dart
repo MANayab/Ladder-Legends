@@ -1,10 +1,7 @@
-/// Rule switches that can be changed in Settings.
+/// Rules that can be changed during play. Exact finish is a fixed classic rule.
 class GameRules {
-  const GameRules({this.extraTurnOnSix = true, this.exactFinish = true});
+  const GameRules({this.extraTurnOnSix = true});
 
   /// Rolling a 6 gives the same player another turn.
   final bool extraTurnOnSix;
-
-  /// The token must land exactly on square 100 to win.
-  final bool exactFinish;
 }
