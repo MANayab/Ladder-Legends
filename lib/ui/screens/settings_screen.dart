@@ -11,13 +11,16 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     Widget tile(String title, String subtitle, IconData icon, bool value, ValueChanged<bool> onChanged) {
-      return SwitchListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        secondary: Icon(icon, size: 30),
-        title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 14)),
-        value: value,
-        onChanged: onChanged,
+      return Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          secondary: Icon(icon, size: 30),
+          title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          subtitle: Text(subtitle, style: const TextStyle(fontSize: 14)),
+          value: value,
+          onChanged: onChanged,
+        ),
       );
     }
 

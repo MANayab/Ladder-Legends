@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final t = AppScope.of(context).theme;
     final titleColor = t.isDark ? kGold : kPurple;
     final width = MediaQuery.of(context).size.width;
-    final logo = math.min(width * 0.55, 240.0);
+    final logo = math.min(width * 0.55, math.min(240.0, MediaQuery.of(context).size.height * 0.25));
     return Scaffold(
       body: ThemedBackground(
         child: Center(
