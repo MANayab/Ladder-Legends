@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
@@ -18,9 +21,15 @@ void main() {
       expect(kThemes.map((t) => t.id).toSet().length, 3);
     });
 
-    test('square numbers use a subtle watermark opacity', () {
-      expect(NumberChip.opacity, inInclusiveRange(0.65, 0.80));
-      expect(NumberChip.fontSize(30, 38), lessThan(9));
+    test('number plaques meet minimum screen-space size and type size', () {
+      expect(NumberChip.fontSize, greaterThanOrEqualTo(12));
+      for (final size in const [Size(30, 42), Size(32, 44), Size(36, 58), Size(60, 80)]) {
+        for (var square = 1; square <= 100; square++) {
+          final plaque = NumberChip.rect(square, size.width, size.height);
+          expect(plaque.width, greaterThanOrEqualTo(22), reason: 'square $square @ $size');
+          expect(plaque.height, greaterThanOrEqualTo(20), reason: 'square $square @ $size');
+        }
+      }
     });
   });
 
@@ -52,7 +61,7 @@ void main() {
       const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
       for (final p in phones) {
         final inner = BoardMetrics.innerSide(p.width, p.height);
-        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThan(5.5), reason: '$p');
+        expect(NumberChip.fontSize(inner / 10, inner / 10), greaterThanOrEqualTo(12), reason: '$p');
       }
     });
   });
@@ -106,6 +115,51 @@ void main() {
   });
 
   group('rendering', () {
+    testWidgets('opaque number plaque pixels cover all 100 squares', (tester) async {
+      const boardSize = Size(320, 440);
+      final boundaryKey = GlobalKey();
+      final theme = kVerdantAtelier;
+      await tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: SizedBox(
+              width: boardSize.width,
+              height: boardSize.height,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: CustomPaint(painter: BoardPainter(theme))),
+                  Positioned.fill(child: CustomPaint(
+                    painter: BoardArtPainter(theme: theme, layout: BoardPresets.classic),
+                  )),
+                  Positioned.fill(child: CustomPaint(painter: BoardNumbersPainter(theme))),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump();
+      final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 1);
+      final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      final argb = theme.numberBg.toARGB32();
+      final expectedR = (argb >> 16) & 0xFF;
+      final expectedG = (argb >> 8) & 0xFF;
+      final expectedB = argb & 0xFF;
+      for (var square = 1; square <= 100; square++) {
+        final rect = NumberChip.rect(square, boardSize.width / 10, boardSize.height / 10);
+        final x = rect.right.floor() - 4;
+        final y = rect.bottom.floor() - 4;
+        final offset = (y * image.width + x) * 4;
+        expect(data.getUint8(offset), expectedR, reason: 'plaque red pixel for square $square');
+        expect(data.getUint8(offset + 1), expectedG, reason: 'plaque green pixel for square $square');
+        expect(data.getUint8(offset + 2), expectedB, reason: 'plaque blue pixel for square $square');
+        expect(data.getUint8(offset + 3), 255, reason: 'plaque opacity for square $square');
+      }
+      image.dispose();
+    });
+
     for (final side in [280.0, 344.0, 600.0]) {
       testWidgets('all themes and boards paint without errors at $side', (tester) async {
         for (final theme in kThemes) {
@@ -180,7 +234,7 @@ void main() {
         expect(board.height / size.height, inInclusiveRange(0.65, 0.72),
             reason: 'playable grid uses the expected portrait height ratio at $size');
         expect(cellHeight, greaterThan(cellWidth), reason: 'portrait cells at $size');
-        expect(NumberChip.fontSize(cellWidth, cellHeight), greaterThan(5.5), reason: 'numerals at $size');
+        expect(NumberChip.fontSize, greaterThanOrEqualTo(12), reason: 'numerals at $size');
       }
     });
   });
