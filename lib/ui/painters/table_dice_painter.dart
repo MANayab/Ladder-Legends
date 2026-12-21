@@ -153,7 +153,9 @@ class DiceThrowPainter extends CustomPainter {
     }
   }
 
-  Offset3 _rotate(Offset3 p) {
+  Offset3 _rotate(Offset3 p) => _rotatePoint(p, rotationX, rotationY, rotationZ);
+
+  static Offset3 _rotatePoint(Offset3 p, double rotationX, double rotationY, double rotationZ) {
     final cx = math.cos(rotationX), sx = math.sin(rotationX);
     final cy = math.cos(rotationY), sy = math.sin(rotationY);
     final cz = math.cos(rotationZ), sz = math.sin(rotationZ);
