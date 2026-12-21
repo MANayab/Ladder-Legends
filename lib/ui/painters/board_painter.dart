@@ -55,7 +55,7 @@ class NumberChip {
   NumberChip._();
 
   static const double opacity = 0.72;
-  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.22;
+  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.25;
 
   static Rect rect(int square, double cellW, double cellH) {
     final c = BoardGeometry.cellOf(square);
