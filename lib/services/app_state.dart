@@ -29,6 +29,7 @@ class AppState extends ChangeNotifier {
   int playerCount = 2;
   GameMode mode = GameMode.vsComputer;
   BoardDifficulty board = BoardDifficulty.classic;
+  GameVariant variant = GameVariant.classic;
   List<PlayerConfig> players = defaultPlayers();
   PlayerStats stats = PlayerStats();
 
@@ -71,6 +72,7 @@ class AppState extends ChangeNotifier {
       playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
       mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
       board = BoardDifficulty.values[(p.getInt('board') ?? 1).clamp(0, BoardDifficulty.values.length - 1).toInt()];
+      variant = GameVariant.values[(p.getInt('variant') ?? 0).clamp(0, GameVariant.values.length - 1).toInt()];
       final rawPlayers = p.getString('players');
       if (rawPlayers != null) {
         final list = jsonDecode(rawPlayers) as List<dynamic>;
@@ -103,6 +105,7 @@ class AppState extends ChangeNotifier {
       await p.setInt('count', playerCount);
       await p.setInt('mode', mode.index);
       await p.setInt('board', board.index);
+      await p.setInt('variant', variant.index);
       await p.setString('players', jsonEncode([for (final x in players) x.toJson()]));
       await p.setString('stats', jsonEncode(stats.toJson()));
     } catch (_) {
@@ -169,11 +172,13 @@ class AppState extends ChangeNotifier {
     required int count,
     required GameMode newMode,
     required BoardDifficulty newBoard,
+    GameVariant? newVariant,
   }) {
     players = [for (final p in all) p.copy()];
     playerCount = count.clamp(2, 4).toInt();
     mode = newMode;
     board = newBoard;
+    if (newVariant != null) variant = newVariant;
     _commit();
   }
 
