@@ -21,6 +21,65 @@ import '../widgets/common.dart';
 import 'winner_screen.dart';
 
 /// Token position and pose, in board "cell units".
+class _AdventureLegend extends StatelessWidget {
+  const _AdventureLegend({required this.board});
+
+  final AdventureBoard board;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topRight,
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: IconButton.filledTonal(
+          tooltip: 'Adventure legend',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.auto_awesome_rounded, size: 17),
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Adventure legend'),
+              content: const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LegendLine(icon: '⚑', color: Color(0xFFF2B84B), title: 'Checkpoint', detail: 'Crossing one protects you from a later snake.'),
+                  _LegendLine(icon: '✦', color: Color(0xFF22A06B), title: 'Treasure', detail: 'Landing here moves you +2 squares.'),
+                  _LegendLine(icon: '!', color: Color(0xFFDC5260), title: 'Trap', detail: 'Landing here moves you -2 squares.'),
+                  _LegendLine(icon: '◎', color: Color(0xFF8B5CF6), title: 'Portal', detail: 'Teleport to its paired portal.'),
+                ],
+              ),
+              actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Got it'))],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendLine extends StatelessWidget {
+  const _LegendLine({required this.icon, required this.color, required this.title, required this.detail});
+  final String icon;
+  final Color color;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(children: [
+      CircleAvatar(radius: 15, backgroundColor: color, child: Text(icon, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
+      const SizedBox(width: 10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        Text(detail, style: const TextStyle(fontSize: 12)),
+      ])),
+    ]),
+  );
+}
+
 class _TokenVis {
   _TokenVis(this.x, this.y);
 
