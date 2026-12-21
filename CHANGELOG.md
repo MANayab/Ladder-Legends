@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Changed
+- Added opaque, high-contrast number plaques to all 100 board squares; plaque size is at least 22×20 logical px and numerals are at least 12 logical px.
+- Added a rendered-pixel regression test that samples every square's plaque background.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added
