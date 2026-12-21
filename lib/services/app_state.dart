@@ -18,7 +18,6 @@ class AppState extends ChangeNotifier {
   final SharedPreferences? _prefs;
 
   bool extraTurnOnSix = true;
-  bool exactFinish = true;
   bool sound = true;
   bool music = true;
   bool haptics = true;
@@ -41,7 +40,7 @@ class AppState extends ChangeNotifier {
       ];
 
   GameTheme get theme => kThemes[themeIndex];
-  GameRules get rules => GameRules(extraTurnOnSix: extraTurnOnSix, exactFinish: exactFinish);
+  GameRules get rules => GameRules(extraTurnOnSix: extraTurnOnSix);
   bool get muted => !sound && !music;
 
   static Future<AppState> load() async {
@@ -62,7 +61,6 @@ class AppState extends ChangeNotifier {
     if (p == null) return;
     try {
       extraTurnOnSix = p.getBool('extraTurn') ?? true;
-      exactFinish = true;
       sound = p.getBool('sound') ?? true;
       music = p.getBool('music') ?? true;
       haptics = p.getBool('haptics') ?? true;
@@ -95,7 +93,6 @@ class AppState extends ChangeNotifier {
     if (p == null) return;
     try {
       await p.setBool('extraTurn', extraTurnOnSix);
-      await p.setBool('exactFinish', exactFinish);
       await p.setBool('sound', sound);
       await p.setBool('music', music);
       await p.setBool('haptics', haptics);
@@ -121,11 +118,6 @@ class AppState extends ChangeNotifier {
 
   void setExtraTurn(bool v) {
     extraTurnOnSix = v;
-    _commit();
-  }
-
-  void setExactFinish(bool v) {
-    exactFinish = true;
     _commit();
   }
 
