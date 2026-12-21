@@ -1,6 +1,6 @@
 /// Rule switches that can be changed in Settings.
 class GameRules {
-  const GameRules({this.extraTurnOnSix = true, this.exactFinish = false});
+  const GameRules({this.extraTurnOnSix = true, this.exactFinish = true});
 
   /// Rolling a 6 gives the same player another turn.
   final bool extraTurnOnSix;
