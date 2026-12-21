@@ -109,17 +109,13 @@ class DiceThrowPainter extends CustomPainter {
     );
 
     final visible = <({int index, double depth})>[];
-    for (var i = 0; i < _faces.length; i++) {
+    for (final i in visibleFaceIndicesFor(
+      rotationX: rotationX,
+      rotationY: rotationY,
+      rotationZ: rotationZ,
+    )) {
       final face = _faces[i];
-      final a = transformed[face[0]];
-      final b = transformed[face[1]];
-      final c = transformed[face[2]];
-      final ab = b - a;
-      final ac = c - a;
-      final normalZ = ab.x * ac.y - ab.y * ac.x;
-      if (normalZ > 0) {
-        visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
-      }
+      visible.add((index: i, depth: face.map((v) => transformed[v].z).reduce((a, b) => a + b) / 4));
     }
     visible.sort((a, b) => a.depth.compareTo(b.depth));
 
