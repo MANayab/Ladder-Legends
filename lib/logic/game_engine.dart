@@ -138,7 +138,9 @@ class GameEngine {
             specialMessage = 'Trap triggered! -2 squares.';
             break;
           case AdventureSquareType.portal:
-            finalSquare = adventure.portals[target] ?? target;
+            finalSquare = adventure.portals[target] ??
+                adventure.portals.entries.where((entry) => entry.value == target).map((entry) => entry.key).firstOrNull ??
+                target;
             specialMessage = 'Portal! Teleported to $finalSquare.';
             break;
           case null:
