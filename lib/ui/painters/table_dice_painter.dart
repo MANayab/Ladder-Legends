@@ -45,6 +45,35 @@ class DiceThrowPainter extends CustomPainter {
   final double rotationZ;
   final bool reduceEffects;
 
+  /// Visible face indexes for a given orientation; useful for painter tests.
+  static List<int> visibleFaceIndicesFor({
+    required double rotationX,
+    required double rotationY,
+    required double rotationZ,
+  }) {
+    final raw = <Offset3>[
+      const Offset3(-1, -1, -1), const Offset3(1, -1, -1),
+      const Offset3(1, 1, -1), const Offset3(-1, 1, -1),
+      const Offset3(-1, -1, 1), const Offset3(1, -1, 1),
+      const Offset3(1, 1, 1), const Offset3(-1, 1, 1),
+    ];
+    final transformed = [
+      for (final p in raw) _rotatePoint(p, rotationX, rotationY, rotationZ),
+    ];
+    final visible = <int>[];
+    for (var i = 0; i < _faces.length; i++) {
+      final face = _faces[i];
+      final a = transformed[face[0]];
+      final b = transformed[face[1]];
+      final c = transformed[face[2]];
+      final ab = b - a;
+      final ac = c - a;
+      final normalZ = ab.x * ac.y - ab.y * ac.x;
+      if (normalZ > 1e-8) visible.add(i);
+    }
+    return List<int>.unmodifiable(visible);
+  }
+
   static const List<List<int>> _faces = [
     [4, 5, 6, 7], // front
     [1, 0, 3, 2], // back
