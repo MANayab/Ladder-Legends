@@ -19,7 +19,7 @@ void main() {
     });
 
     test('square numbers use a subtle watermark opacity', () {
-      expect(NumberChip.opacity, inInclusiveRange(0.20, 0.30));
+      expect(NumberChip.opacity, inInclusiveRange(0.65, 0.80));
       expect(NumberChip.fontSize(30, 38), lessThan(9));
     });
   });
