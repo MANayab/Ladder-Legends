@@ -54,13 +54,13 @@ class BoardMetrics {
 class NumberChip {
   NumberChip._();
 
-  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.37;
+  static double fontSize(double cellW, double cellH) => math.min(cellW, cellH) * 0.22;
 
   static Rect rect(int square, double cellW, double cellH) {
     final c = BoardGeometry.cellOf(square);
     final digits = '$square'.length;
-    final w = cellW * (digits >= 3 ? 0.76 : (digits == 2 ? 0.66 : 0.42));
-    return Rect.fromLTWH(c.col * cellW + cellW * 0.04, (9 - c.row) * cellH + cellH * 0.04, w, cellH * 0.42);
+    final w = cellW * (digits >= 3 ? 0.50 : (digits == 2 ? 0.43 : 0.30));
+    return Rect.fromLTWH(c.col * cellW + cellW * 0.06, (9 - c.row) * cellH + cellH * 0.05, w, cellH * 0.28);
   }
 }
 
@@ -278,29 +278,22 @@ class BoardNumbersPainter extends CustomPainter {
     final cellW = size.width / 10;
     final cellH = size.height / 10;
     final unit = math.min(cellW, cellH);
-    final fill = Paint()..color = theme.numberBg;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = unit * 0.016
-      ..color = theme.numberFg.withValues(alpha: 0.28);
     for (var sq = 1; sq <= 100; sq++) {
       final rect = NumberChip.rect(sq, cellW, cellH);
-      final rr = RRect.fromRectAndRadius(rect, Radius.circular(unit * 0.08));
-      canvas.drawRRect(rr, fill);
-      canvas.drawRRect(rr, edge);
       var fontSize = NumberChip.fontSize(cellW, cellH);
       var tp = _layout('$sq', fontSize);
-      if (tp.width > rect.width * 0.92) {
-        fontSize *= rect.width * 0.92 / tp.width;
+      if (tp.width > rect.width * 0.94) {
+        fontSize *= rect.width * 0.94 / tp.width;
         tp = _layout('$sq', fontSize);
       }
-      tp.paint(canvas, rect.center - Offset(tp.width / 2, tp.height / 2));
+      tp.paint(canvas, Offset(rect.left, rect.top + (rect.height - tp.height) / 2));
     }
   }
 
   TextPainter _layout(String text, double fontSize) {
     return TextPainter(
-      text: TextSpan(text: text, style: boardTextStyle(fontSize, theme.numberFg)),
+      text: TextSpan(text: text, style: boardTextStyle(
+        fontSize, theme.numberFg.withValues(alpha: 0.26), weight: FontWeight.w400)),
       textDirection: TextDirection.ltr,
     )..layout();
   }
