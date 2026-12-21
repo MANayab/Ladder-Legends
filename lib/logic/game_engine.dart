@@ -80,12 +80,8 @@ class GameEngine {
     var target = from + roll;
     var blocked = false;
     if (target > 100) {
-      if (rules.exactFinish) {
-        blocked = true;
-        target = from;
-      } else {
-        target = 100;
-      }
+      blocked = true;
+      target = from;
     }
     final steps = <int>[];
     for (var s = from + 1; s <= target; s++) {
