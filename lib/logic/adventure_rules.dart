@@ -307,9 +307,12 @@ class AdventureGame {
             finalSquare = math.max(1, landing - 2).toInt();
             break;
           case AdventureSquareType.portal:
-            finalSquare = board.portals[landing] ??
-                board.portals.entries.where((entry) => entry.value == landing).map((entry) => entry.key).firstOrNull ??
-                landing;
+            finalSquare = board.portals.containsKey(landing)
+                ? board.portals[landing]!
+                : board.portals.entries.firstWhere(
+                    (entry) => entry.value == landing,
+                    orElse: () => MapEntry(landing, landing),
+                  ).key;
             break;
           case AdventureSquareType.checkpoint:
           case null:
