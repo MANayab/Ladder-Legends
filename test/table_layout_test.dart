@@ -207,9 +207,17 @@ void main() {
         ));
         final painter = die.painter as DiceThrowPainter;
         expect(painter.value, result);
-        expect(painter.rotationX, closeTo(-0.38, 0.0001));
-        expect(painter.rotationY, closeTo(-0.42, 0.0001));
-        expect(painter.rotationZ, closeTo(0, 0.0001));
+        expect(painter.rotationX, DiceThrowPainter.settledRotationX);
+        expect(painter.rotationY, DiceThrowPainter.settledRotationY);
+        expect(painter.rotationZ, DiceThrowPainter.settledRotationZ);
+        expect(
+          DiceThrowPainter.visibleFaceIndicesFor(
+            rotationX: painter.rotationX,
+            rotationY: painter.rotationY,
+            rotationZ: painter.rotationZ,
+          ),
+          [0],
+        );
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
