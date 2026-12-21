@@ -40,7 +40,7 @@ class _AdventureLegend extends StatelessWidget {
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Adventure legend'),
-              content: const Column(
+              content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
