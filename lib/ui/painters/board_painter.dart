@@ -277,7 +277,6 @@ class BoardNumbersPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cellW = size.width / 10;
     final cellH = size.height / 10;
-    final unit = math.min(cellW, cellH);
     for (var sq = 1; sq <= 100; sq++) {
       final rect = NumberChip.rect(sq, cellW, cellH);
       var fontSize = NumberChip.fontSize(cellW, cellH);
