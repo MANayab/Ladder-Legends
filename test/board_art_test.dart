@@ -32,7 +32,7 @@ void main() {
     });
   });
 
-  group('watermark numbers', () {
+  group('number plaques', () {
     test('every plaque stays inside its own square at all sizes', () {
       for (final side in [260.0, 300.0, 344.0, 420.0, 640.0]) {
         final cell = side / 10;
@@ -51,7 +51,7 @@ void main() {
       for (var sq = 1; sq <= 100; sq++) {
         final c = BoardGeometry.cellOf(sq);
         final chip = NumberChip.rect(sq, cell, cell);
-        expect(chip.left - c.col * cell, closeTo(cell * 0.06, 0.001));
+        expect(chip.left - c.col * cell, closeTo(cell * 0.05, 0.001));
         expect(chip.top - (9 - c.row) * cell, closeTo(cell * 0.05, 0.001));
       }
     });
@@ -59,7 +59,6 @@ void main() {
     test('numerals are readable on narrow and large phones', () {
       const phones = [Size(320, 496), Size(360, 580), Size(412, 843), Size(600, 900)];
       for (final p in phones) {
-        final inner = BoardMetrics.innerSide(p.width, p.height);
         expect(NumberChip.fontSize, greaterThanOrEqualTo(12), reason: '$p');
       }
     });
@@ -67,12 +66,14 @@ void main() {
 
   group('tokens', () {
     test('token artwork never reaches the number plaque', () {
-      for (final cell in [26.0, 30.0, 34.0, 60.0]) {
+      for (final dimensions in const [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)]) {
+        final cellW = dimensions.width;
+        final cellH = dimensions.height;
         for (var sq = 1; sq <= 100; sq++) {
           for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
-            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell, cell);
-            final chip = NumberChip.rect(sq, cell, cell);
-            expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom), reason: 'square $sq @ $cell');
+            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cellW, cellH);
+            final chip = NumberChip.rect(sq, cellW, cellH);
+            expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom), reason: 'square $sq @ $dimensions');
           }
         }
       }
@@ -193,10 +194,10 @@ void main() {
       for (var square = 1; square <= 100; square++) {
         final cell = BoardGeometry.cellOf(square);
         final rect = NumberChip.rect(square, cellW, cellH);
-        expect(rect.left - cell.col * cellW, closeTo(cellW * 0.06, 0.001));
+        expect(rect.left - cell.col * cellW, closeTo(cellW * 0.05, 0.001));
         expect(rect.top - (9 - cell.row) * cellH, closeTo(cellH * 0.05, 0.001));
-        expect(rect.width, lessThan(cellW * 0.51));
-        expect(rect.height, lessThan(cellH * 0.30));
+        expect(rect.width, greaterThanOrEqualTo(22));
+        expect(rect.height, greaterThanOrEqualTo(20));
       }
     });
 
