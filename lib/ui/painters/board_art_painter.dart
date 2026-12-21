@@ -325,9 +325,11 @@ class BoardArtPainter extends CustomPainter {
     // Head: a refined tapered wedge with small almond eyes.
     final dir = pts[0] - pts[1];
     final angle = math.atan2(dir.dy, dir.dx);
-    final hr = unit * 0.15;
-    final hl = hr * 2.2;
-    final hw = hr * 0.95;
+    // The head stays centred on the danger square and is deliberately larger
+    // than the body so the trigger cell reads clearly at phone size.
+    final hr = unit * 0.20;
+    final hl = hr * 2.1;
+    final hw = hr * 1.05;
     final head = Path()
       ..moveTo(hl * 0.95, 0)
       ..cubicTo(hl * 0.75, -hw * 0.75, hl * 0.25, -hw, -hr * 0.4, -hw * 0.8)
