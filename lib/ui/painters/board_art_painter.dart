@@ -161,7 +161,7 @@ class BoardArtPainter extends CustomPainter {
         AdventureSquareType.checkpoint => '⚑',
         AdventureSquareType.treasure => '✦',
         AdventureSquareType.trap => '!',
-        AdventureSquareType.portal => '◎',
+        AdventureSquareType.portal => board.portals.containsKey(square) ? 'A' : 'B',
       };
       canvas.drawCircle(center, unit * 0.17, Paint()..color = color.withValues(alpha: 0.18));
       canvas.drawCircle(center, unit * 0.125, Paint()..color = color.withValues(alpha: 0.95));
