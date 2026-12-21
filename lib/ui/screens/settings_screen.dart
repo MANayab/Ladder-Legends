@@ -37,8 +37,6 @@ class SettingsScreen extends StatelessWidget {
                           children: [
                             tile('Extra turn on a 6', 'Roll again after throwing a six.', Icons.casino_rounded,
                                 app.extraTurnOnSix, app.setExtraTurn),
-                            tile('Exact roll to finish', 'You must land exactly on square 100 to win.',
-                                Icons.flag_rounded, app.exactFinish, app.setExactFinish),
                           ],
                         ),
                       ),
@@ -78,6 +76,18 @@ class SettingsScreen extends StatelessWidget {
                                 },
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Panel(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                        child: Column(
+                          children: [
+                            Text('NAYAB GAMES', style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w900, letterSpacing: 2.0)),
+                            const SizedBox(height: 4),
+                            Text('Developed by NAYAB GAMES', style: Theme.of(context).textTheme.bodyMedium),
                           ],
                         ),
                       ),
