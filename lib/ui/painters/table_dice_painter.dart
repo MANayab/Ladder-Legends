@@ -19,6 +19,12 @@ class DiceThrowPainter extends CustomPainter {
   /// Fixed ink colour: die pips must remain legible on every theme and light face.
   static const Color pipColor = Color(0xFF0F172A);
 
+  /// A settled Ludo-style die faces the player square-on; only its front face
+  /// has visible area. Rotation is reserved for the throw animation.
+  static const double settledRotationX = 0;
+  static const double settledRotationY = 0;
+  static const double settledRotationZ = 0;
+
   /// Face order matches [_faces]: front, back, top, bottom, right, left.
   /// Opposite faces always total seven, with the engine result on the front.
   static List<int> faceValuesFor(int value) {
