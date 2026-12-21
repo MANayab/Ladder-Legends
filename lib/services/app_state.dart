@@ -18,7 +18,7 @@ class AppState extends ChangeNotifier {
   final SharedPreferences? _prefs;
 
   bool extraTurnOnSix = true;
-  bool exactFinish = false;
+  bool exactFinish = true;
   bool sound = true;
   bool music = true;
   bool haptics = true;
@@ -62,7 +62,7 @@ class AppState extends ChangeNotifier {
     if (p == null) return;
     try {
       extraTurnOnSix = p.getBool('extraTurn') ?? true;
-      exactFinish = p.getBool('exactFinish') ?? false;
+      exactFinish = true;
       sound = p.getBool('sound') ?? true;
       music = p.getBool('music') ?? true;
       haptics = p.getBool('haptics') ?? true;
@@ -125,7 +125,7 @@ class AppState extends ChangeNotifier {
   }
 
   void setExactFinish(bool v) {
-    exactFinish = v;
+    exactFinish = true;
     _commit();
   }
 
