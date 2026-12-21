@@ -130,11 +130,11 @@ class GameEngine {
             specialMessage = 'Checkpoint reached! Your progress is protected.';
             break;
           case AdventureSquareType.treasure:
-            finalSquare = (target + 2).clamp(1, 100);
+            finalSquare = (target + 2).clamp(1, 100).toInt();
             specialMessage = 'Treasure found! +2 squares.';
             break;
           case AdventureSquareType.trap:
-            finalSquare = (target - 2).clamp(1, 100);
+            finalSquare = (target - 2).clamp(1, 100).toInt();
             specialMessage = 'Trap triggered! -2 squares.';
             break;
           case AdventureSquareType.portal:
