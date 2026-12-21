@@ -382,6 +382,26 @@ class BoardArtPainter extends CustomPainter {
       canvas.restore();
       canvas.drawCircle(Offset(hl * 0.82, side * hw * 0.16), hr * 0.05, Paint()..color = outlineC);
     }
+    // A visible curved mouth and nostril dots make the head distinct from
+    // the body even when the snake crosses busy artwork.
+    final mouth = Path()
+      ..moveTo(hl * 0.48, -hw * 0.24)
+      ..quadraticBezierTo(hl * 0.86, 0, hl * 0.48, hw * 0.24);
+    canvas.drawPath(
+      mouth,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = unit * 0.022
+        ..strokeCap = StrokeCap.round
+        ..color = outlineC,
+    );
+    for (final side in const [-1.0, 1.0]) {
+      canvas.drawCircle(
+        Offset(hl * 0.62, side * hw * 0.18),
+        unit * 0.014,
+        Paint()..color = outlineC,
+      );
+    }
     canvas.restore();
 
     canvas.drawCircle(pts[n - 1], _snakeWidth(unit, n - 1, n) * 0.55, Paint()..color = patternC);
