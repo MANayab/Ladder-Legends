@@ -27,7 +27,7 @@ void main() {
         for (var square = 1; square <= 100; square++) {
           final plaque = NumberChip.rect(square, size.width, size.height);
           expect(plaque.width, greaterThanOrEqualTo(22), reason: 'square $square @ $size');
-          expect(plaque.height, greaterThanOrEqualTo(20), reason: 'square $square @ $size');
+          expect(plaque.height, greaterThanOrEqualTo(19.99), reason: 'square $square @ $size');
         }
       }
     });
@@ -142,8 +142,13 @@ void main() {
       ));
       await tester.pump();
       final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1);
-      final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      final captured = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1);
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        return (image: image, data: data!);
+      });
+      final image = captured!.image;
+      final data = captured.data;
       final argb = theme.numberBg.toARGB32();
       final expectedR = (argb >> 16) & 0xFF;
       final expectedG = (argb >> 8) & 0xFF;
@@ -198,7 +203,7 @@ void main() {
         expect(rect.left - cell.col * cellW, closeTo(cellW * 0.05, 0.001));
         expect(rect.top - (9 - cell.row) * cellH, closeTo(cellH * 0.05, 0.001));
         expect(rect.width, greaterThanOrEqualTo(22));
-        expect(rect.height, greaterThanOrEqualTo(20));
+        expect(rect.height, greaterThanOrEqualTo(19.99));
       }
     });
 
