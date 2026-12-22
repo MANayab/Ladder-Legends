@@ -155,8 +155,9 @@ void main() {
       final expectedB = argb & 0xFF;
       for (var square = 1; square <= 100; square++) {
         final rect = NumberChip.rect(square, boardSize.width / 10, boardSize.height / 10);
-        final x = rect.right.floor() - 4;
-        final y = rect.bottom.floor() - 4;
+        // Sample the plaque interior, away from rounded corners and the outline.
+        final x = rect.center.dx.floor();
+        final y = rect.center.dy.floor();
         final offset = (y * image.width + x) * 4;
         expect(data.getUint8(offset), expectedR, reason: 'plaque red pixel for square $square');
         expect(data.getUint8(offset + 1), expectedG, reason: 'plaque green pixel for square $square');
