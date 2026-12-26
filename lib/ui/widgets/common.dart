@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../services/app_state.dart';
 
 /// Fade + gentle slide transition used for every screen change.
 Route<T> fadeSlideRoute<T>(Widget page) {
