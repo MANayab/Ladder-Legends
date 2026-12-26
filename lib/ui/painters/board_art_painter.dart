@@ -72,6 +72,18 @@ class SnakeGeometry {
     if (i >= pts.length - 1) return pts.last;
     return Offset.lerp(pts[i], pts[i + 1], f - i)!;
   }
+
+  /// Slim, head-to-tail taper shared by the painter and regression tests.
+  static double bodyWidth(double unit, int sampleIndex, int sampleCount) {
+    if (sampleCount < 2) return unit * 0.18;
+    final t = (sampleIndex / (sampleCount - 1)).clamp(0.0, 1.0);
+    return unit * 0.18 * (1 - 0.7 * t);
+  }
+
+  /// Evenly spaced positions for the transverse bands on every snake species.
+  static List<int> bandSampleIndices(int sampleCount) => [
+        for (var i = 4; i < sampleCount - 2; i += 4) i,
+      ];
 }
 
 /// Ladder geometry shared by the shadow pass and the drawing pass (pixels).
@@ -114,7 +126,7 @@ void _seg(Canvas canvas, Offset p, Offset q, Color color, double width) {
 }
 
 /// Slim, tapering body: widest at the head, fine at the tail.
-double _snakeWidth(double unit, int i, int n) => unit * 0.24 * (1 - 0.7 * (i / (n - 1)));
+double _snakeWidth(double unit, int i, int n) => SnakeGeometry.bodyWidth(unit, i, n);
 
 /// Layer 2: ladders and snakes with soft cast shadows. Numbers are drawn above this layer.
 class BoardArtPainter extends CustomPainter {
@@ -227,9 +239,35 @@ class BoardArtPainter extends CustomPainter {
       final p = g.a + (g.b - g.a) * (i / (count + 1));
       final p1 = p + g.n * g.half;
       final p2 = p - g.n * g.half;
-      _seg(canvas, p1, p2, rungDark, rungW * 1.5);
-      _seg(canvas, p1, p2, rung, rungW);
-      _seg(canvas, p1 + lift, p2 + lift, rungLight, rungW * 0.3);
+      if (theme.ladderStyle == LadderStyle.teak) {
+        // Braided rope rungs have a small natural sag and a highlighted twist.
+        final control = p + Offset(0, unit * 0.035);
+        final rope = Path()
+          ..moveTo(p1.dx, p1.dy)
+          ..quadraticBezierTo(control.dx, control.dy, p2.dx, p2.dy);
+        canvas.drawPath(rope, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = rungW * 1.8
+          ..strokeCap = StrokeCap.round
+          ..color = rungDark);
+        canvas.drawPath(rope, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = rungW
+          ..strokeCap = StrokeCap.round
+          ..color = rung);
+        final ropeHighlight = Path()
+          ..moveTo(p1.dx, p1.dy - rungW * 0.22)
+          ..quadraticBezierTo(control.dx, control.dy - rungW * 0.22, p2.dx, p2.dy - rungW * 0.22);
+        canvas.drawPath(ropeHighlight, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = rungW * 0.24
+          ..strokeCap = StrokeCap.round
+          ..color = rungLight);
+      } else {
+        _seg(canvas, p1, p2, rungDark, rungW * 1.5);
+        _seg(canvas, p1, p2, rung, rungW);
+        _seg(canvas, p1 + lift, p2 + lift, rungLight, rungW * 0.3);
+      }
     }
     for (final side in const [1.0, -1.0]) {
       final s = g.a + g.n * g.half * side;
@@ -294,6 +332,17 @@ class BoardArtPainter extends CustomPainter {
     pass(outlineC, extra: unit * 0.035);
     pass(shadeC);
     pass(lightC, scale: 0.66, shift: lift * 0.5);
+
+    // All four species share clear transverse bands; the subtle species marks
+    // below remain as secondary identity details.
+    for (final i in SnakeGeometry.bandSampleIndices(n)) {
+      final direction = pts[i - 1] - pts[i + 1];
+      final forward = direction.distance == 0 ? const Offset(0, -1) : direction / direction.distance;
+      final normal = Offset(-forward.dy, forward.dx);
+      final width = SnakeGeometry.bodyWidth(unit, i, n);
+      _seg(canvas, pts[i] + normal * width * 0.46,
+          pts[i] - normal * width * 0.46, patternC, unit * 0.028);
+    }
 
     // Direction towards the head at sample i.
     Offset forward(int i) {

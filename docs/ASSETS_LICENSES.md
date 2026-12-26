@@ -11,7 +11,8 @@ This register covers fonts, artwork and sound used by the app. Update it wheneve
 
 ## Artwork
 
-- Board tiles, number plaques, snakes, ladders, dice, characters and interface illustrations are drawn by the project's own Flutter Canvas/CustomPainter code.
+- Board tiles, number plaques, snakes (including the new slim banded bodies), rope-rung ladders, dice, characters and interface illustrations are drawn by the project's own Flutter Canvas/CustomPainter code.
+- Rope fibres, band markings, highlights and shadows are vector paths/strokes generated at runtime; no raster art or external asset files were added.
 - No copied, traced or third-party game artwork is bundled.
 - No paid image, video, model or asset-pack files are used.
 
