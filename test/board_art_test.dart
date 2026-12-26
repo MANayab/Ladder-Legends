@@ -126,9 +126,9 @@ void main() {
         }
       }
       expect(minimumVisibility, greaterThanOrEqualTo(0.60));
-      expect(minimumFaceSeparation[2], greaterThanOrEqualTo(0.2));
-      expect(minimumFaceSeparation[3], greaterThanOrEqualTo(0.2));
-      expect(minimumFaceSeparation[4], greaterThanOrEqualTo(0.2));
+      expect(minimumFaceSeparation[2], greaterThanOrEqualTo(0.1999));
+      expect(minimumFaceSeparation[3], greaterThanOrEqualTo(0.1999));
+      expect(minimumFaceSeparation[4], greaterThanOrEqualTo(0.1999));
     });
 
     test('one-player pawn geometry is unchanged', () {

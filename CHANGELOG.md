@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Changed
-- Added adaptive, uniformly scaled 2–4 player pawn layouts in a centred two-row stagger; back-row pawns render first and front-row pawns render last.
+- Added adaptive, uniformly scaled 2–4 player pawn layouts in a centred two-row stagger; back-row pawns render first and front-row pawns render last; the row separation is 0.1 cell for 2 players and 0.2 cell for 3–4.
 - Kept one-player pawn geometry unchanged; 2-player scale targets 0.8 and 3–4-player scale targets 0.55, subject only to a plaque-clearance cap.
 
 ### Tests
