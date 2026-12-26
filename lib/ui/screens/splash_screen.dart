@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../constants/branding.dart';
 import '../../services/app_state.dart';
 import '../../theme/game_theme.dart';
 import '../painters/logo_painter.dart';
@@ -41,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final t = AppScope.of(context).theme;
     final titleColor = t.isDark ? kGold : kPurple;
     final width = MediaQuery.of(context).size.width;
-    final logo = math.min(width * 0.55, 240.0);
+    final logo = math.min(width * 0.55, math.min(240.0, MediaQuery.of(context).size.height * 0.25));
     return Scaffold(
       body: ThemedBackground(
         child: Center(
@@ -63,7 +64,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: Column(
                       children: [
                         Text(
-                          'Ladder Legends',
+                          kAppName,
                           style: TextStyle(
                             fontSize: 38,
                             fontWeight: FontWeight.w900,
@@ -72,10 +73,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text('Snake & Ladder Board Game', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        Text(kStudioWordmark, textAlign: TextAlign.center, style: TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 3.0,
+                          color: t.isDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33),
+                        )),
+                        const SizedBox(height: 3),
+                        Text(kSplashCreditLine, textAlign: TextAlign.center, style: TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600,
+                          color: t.isDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33),
+                        )),
+                        const SizedBox(height: 5),
+                        const Text(kGameDescriptor, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 10),
                         Text(
-                          'Roll. Climb. Become a Legend.',
+                          kGameTagline,
                           style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: t.isDark ? kTeal : kTealDark),
                         ),
                       ],

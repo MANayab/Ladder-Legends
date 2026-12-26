@@ -18,14 +18,18 @@ class AppState extends ChangeNotifier {
   final SharedPreferences? _prefs;
 
   bool extraTurnOnSix = true;
-  bool exactFinish = false;
   bool sound = true;
   bool music = true;
   bool haptics = true;
+  bool flatView = false;
+  bool reduceEffects = false;
+  /// 0 = full width/gentle tilt, 1 = full width/stronger tilt, 2 = full width/flat.
+  int boardPresentation = 0;
   int themeIndex = 0;
   int playerCount = 2;
   GameMode mode = GameMode.vsComputer;
   BoardDifficulty board = BoardDifficulty.classic;
+  GameVariant variant = GameVariant.classic;
   List<PlayerConfig> players = defaultPlayers();
   PlayerStats stats = PlayerStats();
 
@@ -37,7 +41,7 @@ class AppState extends ChangeNotifier {
       ];
 
   GameTheme get theme => kThemes[themeIndex];
-  GameRules get rules => GameRules(extraTurnOnSix: extraTurnOnSix, exactFinish: exactFinish);
+  GameRules get rules => GameRules(extraTurnOnSix: extraTurnOnSix);
   bool get muted => !sound && !music;
 
   static Future<AppState> load() async {
@@ -58,14 +62,17 @@ class AppState extends ChangeNotifier {
     if (p == null) return;
     try {
       extraTurnOnSix = p.getBool('extraTurn') ?? true;
-      exactFinish = p.getBool('exactFinish') ?? false;
       sound = p.getBool('sound') ?? true;
       music = p.getBool('music') ?? true;
       haptics = p.getBool('haptics') ?? true;
+      flatView = p.getBool('flatView') ?? false;
+      reduceEffects = p.getBool('reduceEffects') ?? false;
+      boardPresentation = (p.getInt('boardPresentation') ?? 0).clamp(0, 2).toInt();
       themeIndex = (p.getInt('theme') ?? 0).clamp(0, kThemes.length - 1).toInt();
       playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
       mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
       board = BoardDifficulty.values[(p.getInt('board') ?? 1).clamp(0, BoardDifficulty.values.length - 1).toInt()];
+      variant = GameVariant.values[(p.getInt('variant') ?? 0).clamp(0, GameVariant.values.length - 1).toInt()];
       final rawPlayers = p.getString('players');
       if (rawPlayers != null) {
         final list = jsonDecode(rawPlayers) as List<dynamic>;
@@ -88,14 +95,17 @@ class AppState extends ChangeNotifier {
     if (p == null) return;
     try {
       await p.setBool('extraTurn', extraTurnOnSix);
-      await p.setBool('exactFinish', exactFinish);
       await p.setBool('sound', sound);
       await p.setBool('music', music);
       await p.setBool('haptics', haptics);
+      await p.setBool('flatView', flatView);
+      await p.setBool('reduceEffects', reduceEffects);
+      await p.setInt('boardPresentation', boardPresentation);
       await p.setInt('theme', themeIndex);
       await p.setInt('count', playerCount);
       await p.setInt('mode', mode.index);
       await p.setInt('board', board.index);
+      await p.setInt('variant', variant.index);
       await p.setString('players', jsonEncode([for (final x in players) x.toJson()]));
       await p.setString('stats', jsonEncode(stats.toJson()));
     } catch (_) {
@@ -114,11 +124,6 @@ class AppState extends ChangeNotifier {
     _commit();
   }
 
-  void setExactFinish(bool v) {
-    exactFinish = v;
-    _commit();
-  }
-
   void setSound(bool v) {
     sound = v;
     _commit();
@@ -131,6 +136,21 @@ class AppState extends ChangeNotifier {
 
   void setHaptics(bool v) {
     haptics = v;
+    _commit();
+  }
+
+  void setFlatView(bool v) {
+    flatView = v;
+    _commit();
+  }
+
+  void setReduceEffects(bool v) {
+    reduceEffects = v;
+    _commit();
+  }
+
+  void setBoardPresentation(int value) {
+    boardPresentation = value.clamp(0, 2).toInt();
     _commit();
   }
 
@@ -152,11 +172,13 @@ class AppState extends ChangeNotifier {
     required int count,
     required GameMode newMode,
     required BoardDifficulty newBoard,
+    GameVariant? newVariant,
   }) {
     players = [for (final p in all) p.copy()];
     playerCount = count.clamp(2, 4).toInt();
     mode = newMode;
     board = newBoard;
+    if (newVariant != null) variant = newVariant;
     _commit();
   }
 

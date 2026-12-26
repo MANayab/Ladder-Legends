@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 
 import 'wav_synth.dart';
 
-enum Sfx { dice, hop, snake, ladder, win }
+enum Sfx { dice, diceBounce, diceSettle, hop, snake, ladder, win }
 
 /// Plays code-generated sounds. Every call is wrapped in try/catch so a device
 /// without audio support never crashes the game.
@@ -45,6 +45,8 @@ class AudioService {
   void _ensureBytes() {
     if (_bytes.isNotEmpty) return;
     _bytes[Sfx.dice] = WavSynth.dice();
+    _bytes[Sfx.diceBounce] = WavSynth.diceBounce();
+    _bytes[Sfx.diceSettle] = WavSynth.diceSettle();
     _bytes[Sfx.hop] = WavSynth.hop();
     _bytes[Sfx.snake] = WavSynth.snake();
     _bytes[Sfx.ladder] = WavSynth.ladder();

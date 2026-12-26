@@ -1,0 +1,27 @@
+# Visual direction — Phase 1: the board (approved)
+
+Premium, sophisticated, adult audience. No candy colours, cartoon eyes, emoji, stickers or clutter.
+
+## Themes
+| Theme | Material | Frame | Snakes | Ladders |
+|---|---|---|---|---|
+| **Verdant Atelier** (light) | ivory ceramic tiles, soft sheen | walnut with a brass inlay line | muted botanical tones: moss, ochre, slate teal, aubergine | oak with brass pegs |
+| **Nocturne** (dark) | midnight lacquer, gloss on the upper half of each tile | blackened steel with a cool hairline and a faint edge glow | jewel tones: jade, amber, ice, mauve | brushed steel with brass rivets |
+| **Relic** (dark) | weathered stone, chiselled edge, deterministic specks | bronze with a verdigris inlay | verdigris, sienna, sand, slate | teak with rope lashing and bronze caps |
+
+Exact HEX values live in `lib/theme/game_theme.dart`. Numerals have at least 7:1 contrast on their plaques (enforced by a test).
+
+## Typography
+Inter SemiBold and Bold (SIL Open Font License, see `assets/fonts/Inter-LICENSE.txt`), subset to basic Latin (about 25 KB each), with tabular figures. Used for the board numbers and the START / FINISH labels.
+
+## Rendering order (bottom to top)
+1. Tiles, grout, START and FINISH
+2. Cast shadows, ladders, snakes
+3. Opaque screen-space number plaques (minimum 22×20 logical px) on all 100 squares, with numerals at least 12 logical px
+4. Tokens, drawn in the lower half of their square so they never touch a plaque
+
+## Performance
+Layers 1–3 are static: each sits in a `RepaintBoundary`, is painted once per theme and board, and `shouldRepaint` is false. The cast shadow is a single blurred layer. Only the token layer repaints during animation.
+
+## Out of scope for Phase 1
+Home and victory screens, animation overhaul, dice, new features, gameplay changes. These are later phases.

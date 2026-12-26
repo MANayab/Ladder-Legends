@@ -84,6 +84,19 @@ class WavSynth {
     return encode(concat(parts));
   }
 
+  /// Original synthesized soft wooden/plastic bounce. No external sample.
+  static Uint8List diceBounce() => encode(concat([
+        tone(freq: 155, freqEnd: 95, ms: 55, volume: 0.28, harmonics: 0.45),
+        tone(freq: 82, freqEnd: 62, ms: 45, volume: 0.12, harmonics: 0.2),
+      ]));
+
+  /// Short, warm settle cue synthesized from two quiet tones.
+  static Uint8List diceSettle() => encode(concat([
+        tone(freq: 392, freqEnd: 330, ms: 80, volume: 0.22, harmonics: 0.1),
+        silence(18),
+        tone(freq: 494, ms: 95, volume: 0.20, harmonics: 0.1),
+      ]));
+
   static Uint8List hop() => encode(tone(freq: 420, freqEnd: 640, ms: 90, volume: 0.45));
 
   static Uint8List snake() => encode(tone(freq: 640, freqEnd: 130, ms: 650, volume: 0.5, vibrato: 0.05));

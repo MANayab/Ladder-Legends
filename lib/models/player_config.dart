@@ -6,6 +6,15 @@ enum GameMode { passAndPlay, vsComputer, quickMatch }
 
 enum BoardDifficulty { easy, classic, hard, random }
 
+enum GameVariant { classic, adventure }
+
+extension GameVariantText on GameVariant {
+  String get label => this == GameVariant.classic ? 'Classic' : 'Adventure';
+  String get description => this == GameVariant.classic
+      ? 'Classic snakes and ladders.'
+      : 'Discover checkpoints, treasure, traps and paired portals.';
+}
+
 extension GameModeText on GameMode {
   String get label => switch (this) {
         GameMode.passAndPlay => 'Pass & Play',
@@ -74,9 +83,11 @@ class GameConfig {
     required List<PlayerConfig> players,
     required this.mode,
     required this.board,
+    this.variant = GameVariant.classic,
   }) : players = List<PlayerConfig>.unmodifiable(players.map((p) => p.copy()));
 
   final List<PlayerConfig> players;
   final GameMode mode;
   final BoardDifficulty board;
+  final GameVariant variant;
 }

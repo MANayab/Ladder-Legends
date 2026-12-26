@@ -26,6 +26,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
   late int _count;
   late GameMode _mode;
   late BoardDifficulty _board;
+  late GameVariant _variant;
   final List<TextEditingController> _controllers = [];
 
   @override
@@ -36,6 +37,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
     _count = app.playerCount;
     _mode = widget.mode ?? app.mode;
     _board = app.board;
+    _variant = app.variant;
     for (final p in _players) {
       _controllers.add(TextEditingController(text: p.name));
     }
@@ -90,12 +92,12 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
       final name = _players[i].name.trim();
       _players[i].name = name.isEmpty ? 'Player ${i + 1}' : name;
     }
-    app.savePlayers(all: _players, count: _count, newMode: _mode, newBoard: _board);
+    app.savePlayers(all: _players, count: _count, newMode: _mode, newBoard: _board, newVariant: _variant);
     if (widget.editOnly) {
       Navigator.of(context).pop();
       return;
     }
-    final config = GameConfig(players: _players.take(_count).toList(), mode: _mode, board: _board);
+    final config = GameConfig(players: _players.take(_count).toList(), mode: _mode, board: _board, variant: _variant);
     Navigator.of(context).push(fadeSlideRoute<void>(GameScreen(config: config)));
   }
 
@@ -229,6 +231,23 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                           onSelectionChanged: (s) => setState(() => _applyMode(s.first)),
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      const Text('Game', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<GameVariant>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment<GameVariant>(value: GameVariant.classic, icon: Icon(Icons.grid_view_rounded), label: Text('Classic')),
+                            ButtonSegment<GameVariant>(value: GameVariant.adventure, icon: Icon(Icons.auto_awesome_rounded), label: Text('Adventure')),
+                          ],
+                          selected: {_variant},
+                          onSelectionChanged: (s) => setState(() => _variant = s.first),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(_variant.description, style: const TextStyle(fontSize: 12)),
                       const SizedBox(height: 14),
                       const Text('Players', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 6),
