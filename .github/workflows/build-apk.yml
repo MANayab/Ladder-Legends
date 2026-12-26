@@ -109,3 +109,6 @@ jobs:
         with:
           files: release/LadderLegends.apk
           generate_release_notes: true
+          append_body: true
+          body: |
+            **APK signing:** This release APK is debug-signed because no release-signing secrets are configured. It is suitable for direct Android testing, not production Play Store distribution.
