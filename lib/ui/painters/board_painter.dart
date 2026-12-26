@@ -87,10 +87,14 @@ class TokenMetrics {
     }
     if (playerCount == 1) return 1.0;
     final requested = playerCount == 2 ? 0.8 : 0.55;
-    // Read the real plaque edge: its 20 px minimum makes it taller than 46%
-    // on the smallest supported cells. Centre the two rows at 0.663/0.863 H.
     final plaqueBottom = NumberChip.rect(1, cellW, cellH).bottom - 9 * cellH;
-    final maxPawnSize = 2 * math.min(cellH * 0.663 - plaqueBottom, cellH * 0.137) - 0.4;
+    // Two players use a 0.1-cell row stagger; their 0.26-cell horizontal
+    // separation keeps face centres apart while preserving the 0.8 scale.
+    // Three/four players use ±0.1-cell rows, capped against the true plaque edge.
+    final backCentre = playerCount == 2 ? 0.69 : 0.663;
+    final frontCentre = playerCount == 2 ? 0.79 : 0.863;
+    final maxPawnSize = 2 * math.min(cellH * backCentre - plaqueBottom,
+        cellH * (1 - frontCentre)) - 0.4;
     return math.min(requested, maxPawnSize / size(cellW, cellH));
   }
 
@@ -114,9 +118,8 @@ class TokenMetrics {
       throw ArgumentError('Invalid player index/count for token layout.');
     }
     if (playerCount == 1) return 0;
-    return playerCount == 2
-        ? (playerIndex == 0 ? -0.1 : 0.1)
-        : (playerIndex < (playerCount == 3 ? 2 : 2) ? -0.1 : 0.1);
+    if (playerCount == 2) return playerIndex == 0 ? -0.05 : 0.05;
+    return playerIndex < 2 ? -0.1 : 0.1;
   }
 
   /// One-player placement is deliberately byte-for-byte geometrically equivalent
@@ -126,7 +129,8 @@ class TokenMetrics {
     if (playerCount == 1) return box(center, 0, cellW, cellH);
     final s = size(cellW, cellH) * scaleFor(playerCount, cellW, cellH);
     final cx = (center.dx + xFor(playerIndex, playerCount)) * cellW;
-    final cy = center.dy * cellH + cellH * (0.263 + yFor(playerIndex, playerCount));
+    final groupOffset = playerCount == 2 ? 0.24 : 0.263;
+    final cy = center.dy * cellH + cellH * (groupOffset + yFor(playerIndex, playerCount));
     return Rect.fromCenter(center: Offset(cx, cy), width: s, height: s);
   }
 
