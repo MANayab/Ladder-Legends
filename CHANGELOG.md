@@ -7,9 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ### Changed
 - Added opaque, high-contrast number plaques to all 100 board squares; plaque size is at least 22×20 logical px and numerals are at least 12 logical px.
-- Added a rendered-pixel regression test that samples every square's plaque background.
+- Added a rendered-pixel regression test that measures opaque plaque-background coverage across all 100 squares (55% minimum, RGB tolerance 3).
 - Stabilized plaque minimum-size assertions against floating-point edge precision and moved GPU image capture onto the widget test's async zone.
-- Moved the 100-square plaque pixel sample to each plaque's interior center so rounded corners and outline anti-aliasing cannot produce false failures.
 
 ## [1.0.0] - 2026-12-20
 

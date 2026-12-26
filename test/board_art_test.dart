@@ -154,15 +154,44 @@ void main() {
       final expectedG = (argb >> 8) & 0xFF;
       final expectedB = argb & 0xFF;
       for (var square = 1; square <= 100; square++) {
-        final rect = NumberChip.rect(square, boardSize.width / 10, boardSize.height / 10);
-        // Sample the plaque interior, away from rounded corners and the outline.
-        final x = rect.center.dx.floor();
-        final y = rect.center.dy.floor();
-        final offset = (y * image.width + x) * 4;
-        expect(data.getUint8(offset), expectedR, reason: 'plaque red pixel for square $square');
-        expect(data.getUint8(offset + 1), expectedG, reason: 'plaque green pixel for square $square');
-        expect(data.getUint8(offset + 2), expectedB, reason: 'plaque blue pixel for square $square');
-        expect(data.getUint8(offset + 3), 255, reason: 'plaque opacity for square $square');
+        final plaque = NumberChip.rect(
+          square,
+          boardSize.width / 10,
+          boardSize.height / 10,
+        ).deflate(2);
+        final left = plaque.left.ceil();
+        final top = plaque.top.ceil();
+        final right = plaque.right.floor();
+        final bottom = plaque.bottom.floor();
+        var matchingOpaquePixels = 0;
+        var sampledPixels = 0;
+
+        // Count the full inset interior; never rely on one centre/corner pixel.
+        for (var y = top; y < bottom; y++) {
+          for (var x = left; x < right; x++) {
+            final offset = (y * image.width + x) * 4;
+            final red = data.getUint8(offset);
+            final green = data.getUint8(offset + 1);
+            final blue = data.getUint8(offset + 2);
+            final alpha = data.getUint8(offset + 3);
+            sampledPixels++;
+            if (alpha == 255 &&
+                (red - expectedR).abs() <= 3 &&
+                (green - expectedG).abs() <= 3 &&
+                (blue - expectedB).abs() <= 3) {
+              matchingOpaquePixels++;
+            }
+          }
+        }
+
+        final coverage = matchingOpaquePixels / sampledPixels;
+        expect(
+          coverage,
+          greaterThanOrEqualTo(0.55),
+          reason: 'square $square plaque background coverage '
+              'was ' + (coverage * 100).toStringAsFixed(1) + '% '
+              '($matchingOpaquePixels/$sampledPixels opaque matching pixels)',
+        );
       }
       image.dispose();
     });
