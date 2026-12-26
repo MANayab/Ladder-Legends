@@ -72,6 +72,8 @@ void main() {
     test('adaptive pawn layouts keep faces visible and boxes plaque-safe on all squares', () {
       const dimensions = [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)];
       var minimumVisibility = 1.0;
+      var minimumCellEdgeClearance = double.infinity;
+      var minimumPlaqueClearance = double.infinity;
       final minimumFaceSeparation = <int, double>{2: double.infinity, 3: double.infinity, 4: double.infinity};
       for (final size in dimensions) {
         final cellW = size.width;
@@ -87,6 +89,15 @@ void main() {
             final boxes = [for (var i = 0; i < count; i++) TokenMetrics.boxFor(centre, i, count, cellW, cellH)];
             for (var i = 0; i < count; i++) {
               final box = boxes[i];
+              final cellClearance = [
+                box.left - cellRect.left,
+                cellRect.right - box.right,
+                box.top - cellRect.top,
+                cellRect.bottom - box.bottom,
+              ].reduce(math.min);
+              if (cellClearance < minimumCellEdgeClearance) minimumCellEdgeClearance = cellClearance;
+              final plaqueClearance = box.top - plaque.bottom;
+              if (plaqueClearance < minimumPlaqueClearance) minimumPlaqueClearance = plaqueClearance;
               expect(cellRect.contains(box.topLeft) && cellRect.contains(box.bottomRight), isTrue,
                   reason: '$count players, square $square, $size, pawn $i');
               expect(box.overlaps(plaque), isFalse,
@@ -129,6 +140,16 @@ void main() {
       expect(minimumFaceSeparation[2], greaterThanOrEqualTo(0.1999));
       expect(minimumFaceSeparation[3], greaterThanOrEqualTo(0.1999));
       expect(minimumFaceSeparation[4], greaterThanOrEqualTo(0.1999));
+      // Emit the worst-case measured geometry so the PR has concrete QA evidence.
+      print(
+        'PAWN_LAYOUT_METRICS '
+        'min_face_visibility_pct=${(minimumVisibility * 100).toStringAsFixed(2)} '
+        'min_face_separation_2=${minimumFaceSeparation[2]!.toStringAsFixed(4)} '
+        'min_face_separation_3=${minimumFaceSeparation[3]!.toStringAsFixed(4)} '
+        'min_face_separation_4=${minimumFaceSeparation[4]!.toStringAsFixed(4)} '
+        'min_cell_edge_clearance_px=${minimumCellEdgeClearance.toStringAsFixed(3)} '
+        'min_plaque_clearance_px=${minimumPlaqueClearance.toStringAsFixed(3)}',
+      );
     });
 
     test('one-player pawn geometry is unchanged', () {
