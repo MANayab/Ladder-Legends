@@ -94,7 +94,7 @@ void main() {
                 cellRect.right - box.right,
                 box.top - cellRect.top,
                 cellRect.bottom - box.bottom,
-              ].reduce(math.min);
+              ].reduce((a, b) => a < b ? a : b);
               if (cellClearance < minimumCellEdgeClearance) minimumCellEdgeClearance = cellClearance;
               final plaqueClearance = box.top - plaque.bottom;
               if (plaqueClearance < minimumPlaqueClearance) minimumPlaqueClearance = plaqueClearance;
