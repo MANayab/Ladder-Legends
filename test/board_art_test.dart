@@ -175,33 +175,6 @@ void main() {
         final data = classic.data;
         final emptyData = empty.data;
 
-        for (final square in const [1, 10, 100]) {
-          final region = NumberChip.rect(
-            square,
-            boardSize.width / 10,
-            boardSize.height / 10,
-          ).deflate(2);
-          final counts = <int, int>{};
-          for (var y = region.top.ceil(); y < region.bottom.floor(); y++) {
-            for (var x = region.left.ceil(); x < region.right.floor(); x++) {
-              final offset = (y * image.width + x) * 4;
-              final rgba = (data.getUint8(offset) << 24) |
-                  (data.getUint8(offset + 1) << 16) |
-                  (data.getUint8(offset + 2) << 8) |
-                  data.getUint8(offset + 3);
-              counts.update(rgba, (count) => count + 1, ifAbsent: () => 1);
-            }
-          }
-          final topColours = counts.entries.toList()
-            ..sort((a, b) => b.value.compareTo(a.value));
-          debugPrint(
-            'PLAQUE_DIAGNOSTIC theme=${theme.id} square=$square '
-            'numberBg=${theme.numberBg.toARGB32().toRadixString(16)} '
-            'numberFg=${theme.numberFg.toARGB32().toRadixString(16)} '
-            'top8=${topColours.take(8).map((entry) => '${entry.key.toRadixString(16).padLeft(8, '0')}:${entry.value}').join(',')}',
-          );
-        }
-
         for (var square = 1; square <= 100; square++) {
           final plaque = NumberChip.rect(
             square,
