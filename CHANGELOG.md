@@ -6,10 +6,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Changed
-- Increased on-board pawn scale and strengthened the grounding shadow; player lanes are deterministic and symmetric for 2–4 players.
+- Added adaptive, uniformly scaled 2–4 player pawn layouts in a centred two-row stagger; back-row pawns render first and front-row pawns render last.
+- Kept one-player pawn geometry unchanged; 2-player scale targets 0.8 and 3–4-player scale targets 0.55, subject only to a plaque-clearance cap.
 
 ### Tests
-- Added 2–4 player lane, in-cell bounds and plaque-clearance coverage across compact portrait and square-cell dimensions.
+- Added measured face-visibility, pairwise face-centre separation, cell-bound and plaque-intersection checks for every square and square 1 at four compact cell sizes.
 
 
 ### Added

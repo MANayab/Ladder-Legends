@@ -30,3 +30,8 @@ Home and victory screens, animation overhaul, dice, new features, gameplay chang
 ## Pawn placement refinement (Jungle 1C)
 
 On-board pawns use a slightly larger square footprint and a stronger soft grounding shadow. Player lanes are deterministic, symmetric and selected by the 2–4 player count. The full character box remains within its cell and the visible silhouette remains below the number plaque; geometry tests cover all 100 squares at compact portrait and square-cell sizes. This is presentation-only and does not change movement, turn order, presets or Adventure generation.
+
+
+## Adaptive multi-player pawn layout (Jungle 1C)
+
+One pawn retains the original 1.0-scale, bottom-aligned placement. Shared squares use uniformly scaled square art: 2 players request 0.8 scale and 3–4 players request 0.55, capped only when necessary to preserve the plaque and cell clearances. Multiplayer pawns occupy a centred two-row stagger: the back row is painted first at -0.1 cell and the front row last at +0.1 cell. Geometry regression tests cover every square (including square 1 explicitly) at 26×42, 30×44, 34×54 and 60×80 logical-pixel cells. Tests measure upper-45% face visibility, box/cell and box/plaque intersections, and normalized pairwise face-centre separation.
