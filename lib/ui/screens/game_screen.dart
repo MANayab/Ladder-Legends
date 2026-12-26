@@ -619,7 +619,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
-  /// Tokens are drawn in the lower half of their square, below the number plaque.
+  /// Tokens use stable, symmetric player lanes in the lower half of each square.
   Widget _tokens(double cellW, double cellH) {
     final order = [for (var i = 0; i < _vis.length; i++) i];
     order.sort((a, b) {
@@ -627,12 +627,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       if (b == _engine.current) return -1;
       return a.compareTo(b);
     });
-    const offsets = [-0.2, 0.2, -0.07, 0.07];
     final ringT = 0.5 + 0.5 * math.sin(_pulse.value * 2 * math.pi);
     final children = <Widget>[];
     for (final i in order) {
       final v = _vis[i];
-      final box = TokenMetrics.box(Offset(v.x, v.y), offsets[i % offsets.length], cellW, cellH);
+      final lane = TokenMetrics.offsetFor(i, _vis.length);
+      final box = TokenMetrics.box(Offset(v.x, v.y), lane, cellW, cellH);
       final isCurrent = i == _engine.current && !_engine.isOver;
       children.add(
         Positioned(

@@ -82,6 +82,33 @@ void main() {
       }
     });
 
+    test('2–4 player pawn lanes are symmetric, stable and plaque-safe', () {
+      for (final dimensions in const [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)]) {
+        final cellW = dimensions.width;
+        final cellH = dimensions.height;
+        for (final count in [2, 3, 4]) {
+          final offsets = [for (var i = 0; i < count; i++) TokenMetrics.offsetFor(i, count)];
+          expect(offsets.toSet().length, count);
+          expect(offsets.reduce((a, b) => a + b), closeTo(0, 0.0001));
+          for (var square = 1; square <= 100; square++) {
+            final centre = SnakeGeometry.centerOf(square);
+            final chip = NumberChip.rect(square, cellW, cellH);
+            for (var player = 0; player < count; player++) {
+              final box = TokenMetrics.box(centre, offsets[player], cellW, cellH);
+              expect(box.left, greaterThanOrEqualTo(
+                BoardGeometry.cellOf(square).col * cellW - 0.001,
+              ), reason: '$count players, square $square, $dimensions');
+              expect(box.right, lessThanOrEqualTo(
+                (BoardGeometry.cellOf(square).col + 1) * cellW + 0.001,
+              ), reason: '$count players, square $square, $dimensions');
+              expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom),
+                  reason: '$count players, square $square, $dimensions');
+            }
+          }
+        }
+      }
+    });
+
     test('token box stays inside its square', () {
       const cell = 30.0;
       for (var sq = 1; sq <= 100; sq++) {

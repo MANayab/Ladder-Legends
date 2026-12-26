@@ -76,7 +76,23 @@ class NumberChip {
 class TokenMetrics {
   TokenMetrics._();
 
-  static double size(double cellW, double cellH) => math.min(cellW * 0.56, cellH * 0.52);
+  // A modest size increase keeps the entire silhouette below the plaque even
+  // on compact square cells, while making the pawn read more clearly on phones.
+  static double size(double cellW, double cellH) => math.min(cellW * 0.58, cellH * 0.52);
+
+  /// Symmetric, deterministic horizontal lanes for 2–4 simultaneous players.
+  /// Keeping every centre inside the cell prevents edge clipping at square 1.
+  static double offsetFor(int playerIndex, int playerCount) {
+    if (playerCount < 2 || playerCount > 4 || playerIndex < 0 || playerIndex >= playerCount) {
+      throw ArgumentError('Token layout supports player indices in a 2–4 player game.');
+    }
+    const lanes = <int, List<double>>{
+      2: [-0.15, 0.15],
+      3: [-0.18, 0.0, 0.18],
+      4: [-0.18, -0.06, 0.06, 0.18],
+    };
+    return lanes[playerCount]![playerIndex];
+  }
 
   /// [center] is in logical cell units; the destination character box stays square.
   static Rect box(Offset center, double offsetUnits, double cellW, double cellH) {
