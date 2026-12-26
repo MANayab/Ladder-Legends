@@ -119,7 +119,7 @@ void main() {
 
   group('rendering', () {
     testWidgets('plaque faces remain opaque and readable for every theme and square', (tester) async {
-      const boardSize = Size(320, 440);
+      const boardSize = Size(480, 660);
       final boundaryKey = GlobalKey();
       const emptyLayout = BoardLayout(name: 'Empty artwork', snakes: {}, ladders: {});
 
