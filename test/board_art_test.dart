@@ -153,6 +153,22 @@ void main() {
       final expectedR = (argb >> 16) & 0xFF;
       final expectedG = (argb >> 8) & 0xFF;
       final expectedB = argb & 0xFF;
+      for (final square in [1, 10, 100]) {
+        final plaque = NumberChip.rect(square, boardSize.width / 10, boardSize.height / 10).deflate(2);
+        final colors = <int, int>{};
+        for (var y = plaque.top.ceil(); y < plaque.bottom.floor(); y++) {
+          for (var x = plaque.left.ceil(); x < plaque.right.floor(); x++) {
+            final offset = (y * image.width + x) * 4;
+            final rgba = (data.getUint8(offset) << 24) |
+                (data.getUint8(offset + 1) << 16) |
+                (data.getUint8(offset + 2) << 8) |
+                data.getUint8(offset + 3);
+            colors[rgba] = (colors[rgba] ?? 0) + 1;
+          }
+        }
+        final top = colors.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+        debugPrint('PLAQUE_DIAG square=$square numberBg=${theme.numberBg.toARGB32().toRadixString(16)} numberFg=${theme.numberFg.toARGB32().toRadixString(16)} top8=${top.take(8).map((e) => '${e.key.toRadixString(16)}:${e.value}').join(',')}');
+      }
       for (var square = 1; square <= 100; square++) {
         final plaque = NumberChip.rect(
           square,
