@@ -5,22 +5,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Added
+- Screen-space opaque number plaques on all 100 board squares, with 12 logical-pixel numerals and a minimum 22×20 logical-pixel plaque.
+- Rendered-pixel regression coverage for all 100 squares and all three in-app themes, including an opacity invariant against different underlying board artwork.
+- Automated Android APK builds for every pull request, with read-only default workflow permissions and write permission isolated to tag releases.
+
 ### Changed
-- Added opaque, high-contrast number plaques to all 100 board squares; plaque size is at least 22×20 logical px and numerals are at least 12 logical px.
-- Added a rendered-pixel regression test that measures opaque plaque-background coverage across all 100 squares (55% minimum, RGB tolerance 3).
-- Stabilized plaque minimum-size assertions against floating-point edge precision and moved GPU image capture onto the widget test's async zone.
+- Updated the portrait board presentation and player/gameplay layout while retaining the Classic and Adventure rules.
+- Bundled the Inter SemiBold and Bold font files in the application; font rendering works offline.
+
+### Build
+- Release artifact: LadderLegends.apk.
+- This release APK is debug-signed because no release-signing secrets are configured. It is suitable for direct Android testing, not a production Play Store signing identity.
+- Verification: Flutter analyze passed; 75 tests passed; release APK built at 50.9 MB (below the 52 MB budget).
 
 ## [1.0.0] - 2026-12-20
 
 ### Added
-- Snake & Ladder game on a 10×10 zig-zag board for 2–4 players (Human or Computer, Easy/Hard).
-- Modes: Pass & Play, vs Computer, Quick Match (random board).
-- Easy, Classic and Hard boards plus a validated random generator (always winnable, no overlaps or chains).
-- Rules: extra turn on a 6 (default on), exact roll to finish (default off).
-- Six original code-drawn characters and four snakes (Zig, Zap, Mellow, Gloom).
-- Three themes: Candy Meadow, Neon Night, Jungle Ruins.
-- 3D-style dice, code-generated sound effects and music, haptics, mute toggle.
-- Winner screen with confetti, ranking, Rematch and Home.
-- Saved settings, last players, theme and win stats.
-- GitHub Actions workflow that builds `LadderLegends.apk` and publishes it on `v*` tags.
-- Unit tests for movement, snakes, ladders, exact finish, extra turn, layout validation and AI.
+- Snake & Ladder game on a 10×10 zig-zag board for 2–4 players (Human or Computer).
+- Pass & Play, vs Computer and Quick Match modes.
+- Easy, Classic and Hard boards plus a validated random generator.
+- Classic and Adventure modes with deterministic Adventure board events.
+- Six original code-drawn characters and four original snake designs.
+- Three in-app visual themes: Verdant Atelier, Nocturne and Relic.
+- Dice, code-generated sound effects and music, haptics, mute toggle, winner screen, ranking, rematch and saved settings.
+- Offline-first Android app with no ads, tracking, accounts or in-app purchases.
