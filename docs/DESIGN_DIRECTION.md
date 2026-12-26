@@ -7,7 +7,7 @@ Premium, sophisticated, adult audience. No candy colours, cartoon eyes, emoji, s
 |---|---|---|---|---|
 | **Verdant Atelier** (light) | ivory ceramic tiles, soft sheen | walnut with a brass inlay line | muted botanical tones: moss, ochre, slate teal, aubergine | oak with brass pegs |
 | **Nocturne** (dark) | midnight lacquer, gloss on the upper half of each tile | blackened steel with a cool hairline and a faint edge glow | jewel tones: jade, amber, ice, mauve | brushed steel with brass rivets |
-| **Relic** (dark) | weathered stone, chiselled edge, deterministic specks | bronze with a verdigris inlay | verdigris, sienna, sand, slate | teak with rope lashing and bronze caps |
+| **Relic** (dark) | warm cream and cool grey checker tiles with subtle chiselled bevels and deterministic specks | carved teak with a brass hairline and recessed groove | verdigris, sienna, sand, slate | teak with rope lashing and bronze caps |
 
 Exact HEX values live in `lib/theme/game_theme.dart`. Numerals have at least 7:1 contrast on their plaques (enforced by a test).
 
@@ -30,3 +30,8 @@ Home and victory screens, animation overhaul, dice, new features, gameplay chang
 ## Jungle UI kit (Jungle 1D)
 
 All screen backgrounds use a layered temple-jungle scene with canopy leaves, side vines, distant stonework and a rope-ladder perimeter. Section headers are rope-suspended carved plank signs with leaf accents. Panels use warm carved timber, inset edging and restrained depth; primary, gold, teal and secondary actions are carved-wood buttons with readable ivory labels. The UI remains responsive and keeps the existing navigation, controls, settings and game rules unchanged.
+
+
+## Jungle board materials (Jungle 1E)
+
+The Relic/Jungle board uses alternating warm-cream and cool-grey stone tiles, with restrained directional highlights, dark lower bevels and deterministic fine weathering. Start and finish squares retain distinct muted moss and aged-gold accents. The surrounding frame is carved teak with layered shadow, a recessed dark groove, a fine brass inlay and subtle deterministic grain marks. The board remains a 10×10 playable grid; numbering, snake/ladder geometry, pawn placement and game rules are unchanged.

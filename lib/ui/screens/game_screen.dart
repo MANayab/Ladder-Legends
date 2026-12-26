@@ -576,7 +576,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     final unit = math.min(innerW / 10, innerH / 10);
     return Container(
       key: const ValueKey('full-screen-board'),
-      padding: EdgeInsets.all(frame),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(unit * 0.3),
         gradient: LinearGradient(
@@ -591,35 +590,46 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
             blurRadius: _app.reduceEffects ? 5 : (theme.glow ? 14 : 12),
             offset: _app.reduceEffects ? const Offset(0, 2) : (theme.glow ? Offset.zero : const Offset(0, 6)),
           ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.20),
+            blurRadius: _app.reduceEffects ? 2 : 5,
+            offset: const Offset(0, 2),
+            spreadRadius: -1,
+          ),
         ],
       ),
-      child: SizedBox(
-        width: innerW,
-        height: innerH,
-        child: Stack(
-          children: [
-            Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
-            Positioned.fill(
-              child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout, adventure: _adventureBoard))),
+      child: CustomPaint(
+        painter: BoardFramePainter(theme),
+        child: Padding(
+          padding: EdgeInsets.all(frame),
+          child: SizedBox(
+            width: innerW,
+            height: innerH,
+            child: Stack(
+              children: [
+                Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: BoardPainter(theme)))),
+                Positioned.fill(
+                  child: RepaintBoundary(child: CustomPaint(painter: BoardArtPainter(theme: theme, layout: _layout, adventure: _adventureBoard))),
+                ),
+                Positioned.fill(
+                  child: RepaintBoundary(child: CustomPaint(painter: BoardNumbersPainter(theme))),
+                ),
+                if (_adventureBoard != null)
+                  Positioned.fill(child: _AdventureLegend(board: _adventureBoard)),
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_frame, _pulse]),
+                    builder: (context, _) => _tokens(innerW / 10, innerH / 10),
+                  ),
+                ),
+              ],
             ),
-            Positioned.fill(
-              child: RepaintBoundary(child: CustomPaint(painter: BoardNumbersPainter(theme))),
-            ),
-            if (_adventureBoard != null)
-              Positioned.fill(child: _AdventureLegend(board: _adventureBoard)),
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_frame, _pulse]),
-                builder: (context, _) => _tokens(innerW / 10, innerH / 10),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  /// Tokens are drawn in the lower half of their square, below the number plaque.
   Widget _tokens(double cellW, double cellH) {
     final order = [for (var i = 0; i < _vis.length; i++) i];
     order.sort((a, b) {

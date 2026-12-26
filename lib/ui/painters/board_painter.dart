@@ -182,7 +182,7 @@ class BoardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = edgeWidth
         ..strokeCap = StrokeCap.round
-        ..color = Colors.white.withValues(alpha: material == TileMaterial.ceramic ? 0.55 : 0.14),
+        ..color = Colors.white.withValues(alpha: material == TileMaterial.ceramic ? 0.55 : (material == TileMaterial.stone ? 0.32 : 0.14)),
     );
     canvas.drawPath(
       darkEdge,
@@ -190,7 +190,7 @@ class BoardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = edgeWidth
         ..strokeCap = StrokeCap.round
-        ..color = Colors.black.withValues(alpha: material == TileMaterial.ceramic ? 0.10 : 0.28),
+        ..color = Colors.black.withValues(alpha: material == TileMaterial.ceramic ? 0.10 : (material == TileMaterial.stone ? 0.22 : 0.28)),
     );
 
     if (material == TileMaterial.lacquer) {
@@ -211,7 +211,7 @@ class BoardPainter extends CustomPainter {
         canvas.drawCircle(
           Offset(rect.left + rng.nextDouble() * rect.width, rect.top + rng.nextDouble() * rect.height),
           unit * (0.012 + rng.nextDouble() * 0.018),
-          Paint()..color = Colors.black.withValues(alpha: 0.10),
+          Paint()..color = Colors.black.withValues(alpha: 0.075),
         );
       }
     }
@@ -272,6 +272,72 @@ class BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BoardPainter old) => old.theme.id != theme.id;
+}
+
+
+/// Carved teak frame details painted into the six-pixel board surround.
+class BoardFramePainter extends CustomPainter {
+  BoardFramePainter(this.theme);
+
+  final GameTheme theme;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = math.min(size.width / 10, size.height / 10);
+    final band = BoardMetrics.frame;
+    final outer = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(unit * 0.3));
+    final inner = outer.deflate(band * 0.55);
+    canvas.drawRRect(
+      outer.deflate(band * 0.12),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.8, band * 0.16)
+        ..color = Colors.black.withValues(alpha: 0.34),
+    );
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.65, band * 0.10)
+        ..color = theme.inlay.withValues(alpha: 0.82),
+    );
+    canvas.drawRRect(
+      inner.deflate(band * 0.22),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.7, band * 0.08)
+        ..color = Colors.white.withValues(alpha: 0.20),
+    );
+
+    final grain = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.45, band * 0.07)
+      ..strokeCap = StrokeCap.round
+      ..color = theme.frameA.withValues(alpha: 0.52);
+    final inset = band * 0.28;
+    for (var i = 0; i < 3; i++) {
+      final offset = inset + i * band * 0.16;
+      final top = Path()
+        ..moveTo(band * 1.1, offset)
+        ..cubicTo(size.width * 0.32, offset + band * 0.10, size.width * 0.66, offset - band * 0.08, size.width - band * 1.1, offset);
+      final bottom = Path()
+        ..moveTo(band * 1.1, size.height - offset)
+        ..cubicTo(size.width * 0.32, size.height - offset - band * 0.08, size.width * 0.66, size.height - offset + band * 0.10, size.width - band * 1.1, size.height - offset);
+      final left = Path()
+        ..moveTo(offset, band * 1.1)
+        ..cubicTo(offset + band * 0.08, size.height * 0.32, offset - band * 0.06, size.height * 0.66, offset, size.height - band * 1.1);
+      final right = Path()
+        ..moveTo(size.width - offset, band * 1.1)
+        ..cubicTo(size.width - offset - band * 0.08, size.height * 0.32, size.width - offset + band * 0.06, size.height * 0.66, size.width - offset, size.height - band * 1.1);
+      canvas.drawPath(top, grain);
+      canvas.drawPath(bottom, grain);
+      canvas.drawPath(left, grain);
+      canvas.drawPath(right, grain);
+    }
+  }
+
+  @override
+  bool shouldRepaint(BoardFramePainter old) => old.theme.id != theme.id;
 }
 
 /// Layer 3, above board art: opaque, high-contrast plaques for all 100 numerals.

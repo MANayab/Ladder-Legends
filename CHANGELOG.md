@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Changed
+- Refined the Relic/Jungle board with warm-cream and cool-grey checker tiles, directional stone bevels, deterministic weathering, and a carved teak frame with recessed groove, brass inlay and subtle grain.
+
+### Changed
 - Added the Jungle Temple UI kit: layered jungle backdrop, rope-ladder frame, hanging wooden section signs, carved-wood panels and buttons.
 
 
