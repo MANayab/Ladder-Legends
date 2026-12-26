@@ -2,63 +2,57 @@
 
 **Snake & Ladder Board Game — Roll. Climb. Become a Legend.**
 
-Free offline Snake & Ladder board game for Android (Flutter) with 4-player mode, original characters and auto-built APKs.
+Ladder Legends is a free, offline Android board game built with Flutter. Play locally with 2–4 people or challenge the computer.
 
 ## Features
 
-- 10×10 board, zig-zag numbering with opaque 22×20 px minimum number plaques and 12 px minimum numerals, 2–4 players (Human or Computer – Easy/Hard)
-- Modes: **Pass & Play**, **vs Computer**, **Quick Match** (random board)
-- 3D-style dice roll with sound and haptics; tokens hop square by square, slide down snakes and climb ladders
-- Boards: **Easy**, **Classic**, **Hard** and a **Random** generator (always winnable, never overlapping)
-- Rules you can toggle: extra turn on a 6 (default on), exact roll to finish (default off), sound, music, haptics
-- Six original characters drawn in code: Ember Fox, Luna Owl, Mossy Turtle, Coral Axolotl, Bolt Robot, Maple Panda
-- Four friendly snakes: Zig, Zap, Mellow and Gloom
-- Three themes: **Candy Meadow**, **Neon Night**, **Jungle Ruins**
-- Winner screen with confetti and ranking, Rematch and Home
-- Saves settings, last players, theme and win stats on the device
-- 100% offline, no ads, no tracking, no external assets
+- 10×10 zig-zag board with opaque, readable number plaques on all 100 squares.
+- **2–4 players** in Pass & Play or vs Computer (Easy/Hard).
+- **Quick Match** for a fresh random board.
+- **Boards:** Easy, Classic, Hard and validated Random.
+- **Modes:** Classic and Adventure. Adventure adds deterministic checkpoints, treasure, traps and portals; Classic keeps the original snakes-and-ladders rules.
+- Six original code-drawn characters: Ember Fox, Luna Owl, Mossy Turtle, Coral Axolotl, Bolt Robot and Maple Panda.
+- Four original snakes: Zig, Zap, Mellow and Gloom.
+- Three selectable in-app themes: **Verdant Atelier** (warm ceramic), **Nocturne** (dark lacquer) and **Relic** (weathered stone and teak).
+- Dice, synthesized sound effects/music, haptics, mute controls, winner ranking and rematch.
+- Settings and player preferences are saved locally.
+- Fully offline: no ads, tracking, accounts, network gameplay or in-app purchases.
 
 ## Download
 
-1. Open the **Actions** tab → latest **Build Ladder Legends APK** run → download the **LadderLegends-apk** artifact (a zip containing `LadderLegends.apk`), **or**
-2. Open **Releases** and download `LadderLegends.apk` (created when a tag such as `v1.0.0` is pushed).
-3. On your phone allow "Install unknown apps" for your browser/file manager and open the APK.
+**[Download the latest Android release](https://github.com/MANayab/Ladder-Legends/releases/latest)**
+
+Download LadderLegends.apk from the latest release assets. To test an unreleased commit, open Actions, select a successful build, and download the LadderLegends-apk artifact (ZIP containing the APK).
+
+On Android, allow your browser or file manager to install unknown apps when prompted, then open the downloaded APK.
 
 ## Build it yourself
 
 ```bash
 flutter create . --platforms=android --org com.ladderlegends --project-name ladder_legends   # only if android/ is missing
-python3 tool/patch_android.py        # sets id, label, portrait, icon (and signing if secrets exist)
+python3 tool/patch_android.py
 flutter pub get
+flutter analyze
 flutter test
 flutter build apk --release
 ```
 
-The GitHub Actions workflow (`.github/workflows/build-apk.yml`) does all of this automatically on every push to `main`.
+GitHub Actions builds the APK for pull requests and pushes to main. Tag pushes beginning with v publish a GitHub Release.
 
-### Release signing (optional)
+## Fonts and assets
 
-Add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` in *Settings → Secrets and variables → Actions*. Without them the APK is signed with the debug key so it always builds. See `docs/BEGINNER_GUIDE.md`.
+Inter SemiBold and Bold are bundled in assets/fonts/; they are included in the APK and do not require an internet connection. Their licence is included at [assets/fonts/Inter-LICENSE.txt](assets/fonts/Inter-LICENSE.txt). Board, character, snake, ladder and dice illustrations are drawn by the app's own Flutter Canvas code.
 
 ## Project layout
 
-```
-lib/main.dart            app entry
-lib/models               plain data classes
-lib/logic                pure-Dart rules: board, dice, AI, engine, generator/validator
-lib/services             saved state, code-generated audio
-lib/theme                the three themes
-lib/ui/screens           Splash, Home, Setup, Game, Winner, Theme, Settings, How to Play, Stats
-lib/ui/painters          CustomPainter art: characters, board, snakes, ladders, dice, logo
-lib/ui/widgets           buttons, dice, avatar, confetti
-test/                    unit tests for the game logic
-tool/                    Android patch + icon scripts
-```
-
-## Screenshots
-
-Add your screenshots to `docs/screenshots/` and link them here.
+- lib/logic — pure-Dart rules, board generation and validation
+- lib/models — game and board data
+- lib/services — saved state and synthesized audio
+- lib/theme — theme palettes and styling
+- lib/ui — screens, widgets and CustomPainter artwork
+- test/ — unit, widget, rendering and simulation tests
+- docs/ — design, asset and release documentation
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Privacy: see [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+MIT — see [LICENSE](LICENSE). See [PRIVACY_POLICY.md](PRIVACY_POLICY.md) for privacy information.

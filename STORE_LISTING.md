@@ -1,7 +1,7 @@
 # Repo & Store Text
 
 ## GitHub "About"
-Free offline Snake & Ladder board game for Android (Flutter) with 4-player mode, original characters and auto-built APKs.
+Free offline Snake & Ladder game for Android. Play with 2–4 local players or challenge the computer; no ads or tracking.
 
 ## Topics
 flutter, dart, android, apk, game, board-game, snakes-and-ladders, multiplayer, offline-game, github-actions
@@ -10,30 +10,28 @@ flutter, dart, android, apk, game, board-game, snakes-and-ladders, multiplayer, 
 Roll the dice, climb ladders, dodge snakes and become a Ladder Legend!
 
 ## Play Store — full description
-Ladder Legends is a fresh, friendly take on the classic Snake & Ladder board game. Roll the dice, hop across the board, climb ladders, slide down silly snakes and race to square 100!
+
+Ladder Legends is a friendly, modern take on the classic Snake & Ladder board game. Roll the dice, move across a 10×10 board, climb ladders and watch out for snakes as you race to square 100.
 
 **Play your way**
-• Pass & Play – share one phone with 2 to 4 players
-• vs Computer – race Easy or Hard CPU rivals
-• Quick Match – jump into a brand-new random board every time
+- Pass & Play with 2 to 4 people on one device.
+- Challenge an Easy or Hard computer opponent.
+- Start a Quick Match on a randomly generated board.
 
-**Boards for everyone**
-• Easy, Classic and Hard boards, plus a Random generator that is always fair and winnable
+**Choose your game**
+- Classic mode keeps the familiar snakes-and-ladders rules.
+- Adventure mode adds deterministic checkpoints, treasure, traps and portals.
+- Choose Easy, Classic, Hard or a validated Random board.
 
-**Six original characters**
-• Ember Fox, Luna Owl, Mossy Turtle, Coral Axolotl, Bolt Robot and Maple Panda – each with its own idle bounce, hop and happy or sad reactions
+**Original characters and artwork**
+- Six original characters: Ember Fox, Luna Owl, Mossy Turtle, Coral Axolotl, Bolt Robot and Maple Panda.
+- Four original snakes: Zig, Zap, Mellow and Gloom.
+- Three in-app visual themes: Verdant Atelier, Nocturne and Relic.
 
-**Four friendly snakes**
-• Zig, Zap, Mellow and Gloom slither across the board with big eyes and cheeky tongues
+**More features**
+- Clear number plaques on every board square.
+- Dice, synthesized sound effects and music, haptics and mute controls.
+- Winner ranking, rematch and locally saved settings.
+- Works offline. No ads, tracking, accounts or in-app purchases.
 
-**Three beautiful themes**
-• Candy Meadow, Neon Night and Jungle Ruins – each changes the board, snakes, ladders and dice
-
-**Features**
-• Smooth 3D-style dice roll with sound and haptics
-• Extra turn on a 6 and optional exact roll to finish
-• Winner screen with confetti and ranking, plus one-tap Rematch
-• Saves your settings, players, theme and win stats
-• Works completely offline – no ads, no tracking, no accounts
-
-Roll. Climb. Become a Legend.
+Roll. Climb. Become a Legend!

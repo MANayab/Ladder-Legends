@@ -1,13 +1,26 @@
 # Releasing a new version
 
-Follow this checklist for every change that ships.
+Every change ships through a feature branch, pull request and green CI. Do not commit feature or release changes directly to main.
 
-1. **Code and tests** – update the code and add or adjust tests in `test/`.
-2. **Version** – bump `version:` in `pubspec.yaml` as `MAJOR.MINOR.PATCH+BUILD` (e.g. `1.1.0+2`). The build number must always increase.
-3. **Changelog** – move the `[Unreleased]` items in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section (Added / Changed / Fixed / Removed).
-4. **Docs** – update everything the change touches: `README.md` (features, download link, screenshots), `STORE_LISTING.md`, `docs/BEGINNER_GUIDE.md`.
-5. **Commit** with a Conventional Commit message (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`) and push to `main`. Wait for the Actions run to turn green.
-6. **Tag** the release: `git tag vX.Y.Z && git push origin vX.Y.Z` (or Releases → Draft a new release → new tag). The tag must match the `pubspec.yaml` version without the `+BUILD` part, otherwise the workflow stops.
-7. **Verify** the Releases page has `LadderLegends.apk` and the release notes match the changelog.
+## Feature delivery
 
-Signing: add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (see `docs/BEGINNER_GUIDE.md`, section 6) to sign with your own key. Never commit keystores or passwords.
+1. Create a focused branch from the current main.
+2. Implement one scoped change. Add/update tests and update CHANGELOG.md, README.md and relevant design/asset documentation.
+3. Push the branch and open a pull request targeting main.
+4. Wait for GitHub Actions: dependency resolution, flutter analyze, all tests and the release APK build must pass. Confirm the APK is below 52 MB.
+5. Review the complete diff and merge using a normal merge commit.
+6. Verify the follow-up CI run on the resulting main commit is green.
+
+## Version and release preparation
+
+1. In a separate release-preparation branch, bump version: in pubspec.yaml using MAJOR.MINOR.PATCH+BUILD. The build number must increase; the tag omits the +BUILD suffix.
+2. Move the corresponding [Unreleased] notes in CHANGELOG.md into a dated version section.
+3. Update README.md, STORE_LISTING.md, docs/BEGINNER_GUIDE.md, this guide and docs/ASSETS_LICENSES.md. Keep feature and theme names aligned with the shipped app. Add screenshots only when real screenshots have been captured.
+4. Open a release-preparation PR into main. Require the same green checks and APK-size gate; merge with a normal merge commit.
+5. Verify CI is green on the new main SHA.
+6. Create and push the matching version tag (for example, v1.1.0). The tag must match the semantic version in pubspec.yaml without the build number.
+7. Verify the GitHub Release exists, contains LadderLegends.apk, and has accurate release notes.
+
+## Signing
+
+The current repository workflow has no release-signing secrets configured. It therefore builds the APK with the Android debug key. State this clearly in release notes. Do not describe the artifact as production-signed or Play Store-ready. A production signing identity must be configured and managed securely by the repository owner; never commit keystores or passwords.
