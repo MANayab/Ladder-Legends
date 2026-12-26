@@ -115,6 +115,21 @@ void main() {
       expect(SnakeGeometry.centerOf(20), const Offset(0.5, 8.5));
       expect(SnakeGeometry.centerOf(100), const Offset(0.5, 0.5));
     });
+
+    test('snake bodies are slim, tapered and banded on every species', () {
+      for (final sampleCount in [24, 36, 40]) {
+        final headWidth = SnakeGeometry.bodyWidth(100, 0, sampleCount);
+        final tailWidth = SnakeGeometry.bodyWidth(100, sampleCount - 1, sampleCount);
+        expect(headWidth, closeTo(18, 0.001));
+        expect(tailWidth, closeTo(5.4, 0.001));
+        expect(headWidth, greaterThan(tailWidth));
+        expect(SnakeGeometry.bandSampleIndices(sampleCount), isNotEmpty);
+        expect(
+          SnakeGeometry.bandSampleIndices(sampleCount).every((i) => i > 0 && i < sampleCount - 1),
+          isTrue,
+        );
+      }
+    });
   });
 
   group('rendering', () {
