@@ -174,8 +174,6 @@ void main() {
         final image = classic.image;
         final data = classic.data;
         final emptyData = empty.data;
-        var totalBackgroundLike = 0;
-        var totalNumeralLike = 0;
 
         for (var square = 1; square <= 100; square++) {
           final plaque = NumberChip.rect(
@@ -221,8 +219,6 @@ void main() {
 
           final backgroundCoverage = backgroundLike / sampledPixels;
           final numeralCoverage = numeralLike / sampledPixels;
-          totalBackgroundLike += backgroundLike;
-          totalNumeralLike += numeralLike;
           expect(
             backgroundCoverage,
             greaterThanOrEqualTo(0.55),
@@ -239,11 +235,6 @@ void main() {
           );
         }
 
-        debugPrint(
-          'PLAQUE_COVERAGE theme=${theme.id} backgroundLike=$totalBackgroundLike '
-          'numeralLike=$totalNumeralLike squares=100; opacity invariant passed '
-          'against empty artwork',
-        );
         image.dispose();
         empty.image.dispose();
       }
