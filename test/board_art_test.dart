@@ -160,6 +160,8 @@ void main() {
           final adaptive = TokenMetrics.boxFor(centre, 0, 1, dimensions.width, dimensions.height);
           expect(adaptive, original, reason: 'square $square @ $dimensions');
           expect(TokenMetrics.scaleFor(1, dimensions.width, dimensions.height), 1.0);
+          expect(TokenMetrics.size(dimensions.width, dimensions.height),
+              math.min(dimensions.width * 0.56, dimensions.height * 0.52));
         }
       }
     });

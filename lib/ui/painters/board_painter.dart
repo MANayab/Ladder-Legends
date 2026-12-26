@@ -76,8 +76,11 @@ class NumberChip {
 class TokenMetrics {
   TokenMetrics._();
 
-  /// Base square art size; multi-player layouts uniformly scale this box.
-  static double size(double cellW, double cellH) => math.min(cellW * 0.58, cellH * 0.52);
+  /// Original single-player footprint, retained exactly from the pre-1C layout.
+  static double size(double cellW, double cellH) => math.min(cellW * 0.56, cellH * 0.52);
+
+  /// Slightly larger starting footprint for adaptive multiplayer layouts only.
+  static double multiplayerSize(double cellW, double cellH) => math.min(cellW * 0.58, cellH * 0.52);
 
   /// Requested scale follows the approved 1 / 0.8 / 0.55 progression. The
   /// available lower-cell height caps it when a large square would hit a plaque.
@@ -95,7 +98,7 @@ class TokenMetrics {
     final frontCentre = playerCount == 2 ? 0.79 : 0.863;
     final maxPawnSize = 2 * math.min(cellH * backCentre - plaqueBottom,
         cellH * (1 - frontCentre)) - 0.4;
-    return math.min(requested, maxPawnSize / size(cellW, cellH));
+    return math.min(requested, maxPawnSize / multiplayerSize(cellW, cellH));
   }
 
   /// Horizontal positions in cell units. Each row is centred as a group.
@@ -127,7 +130,7 @@ class TokenMetrics {
   /// compact two-row group below the plaque; width and height scale together.
   static Rect boxFor(Offset center, int playerIndex, int playerCount, double cellW, double cellH) {
     if (playerCount == 1) return box(center, 0, cellW, cellH);
-    final s = size(cellW, cellH) * scaleFor(playerCount, cellW, cellH);
+    final s = multiplayerSize(cellW, cellH) * scaleFor(playerCount, cellW, cellH);
     final cx = (center.dx + xFor(playerIndex, playerCount)) * cellW;
     final groupOffset = playerCount == 2 ? 0.24 : 0.263;
     final cy = center.dy * cellH + cellH * (groupOffset + yFor(playerIndex, playerCount));
