@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/logic/board_generator.dart';
 import 'package:ladder_legends/logic/board_geometry.dart';
+import 'package:ladder_legends/models/board_layout.dart';
 import 'package:ladder_legends/models/character.dart';
 import 'package:ladder_legends/models/player_config.dart';
 import 'package:ladder_legends/services/app_state.dart';
@@ -116,100 +117,132 @@ void main() {
   });
 
   group('rendering', () {
-    testWidgets('opaque number plaque pixels cover all 100 squares', (tester) async {
+    testWidgets('plaque faces remain opaque and readable for every theme and square', (tester) async {
       const boardSize = Size(320, 440);
       final boundaryKey = GlobalKey();
-      final theme = kVerdantAtelier;
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: RepaintBoundary(
-            key: boundaryKey,
-            child: SizedBox(
-              width: boardSize.width,
-              height: boardSize.height,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: CustomPaint(painter: BoardPainter(theme))),
-                  Positioned.fill(child: CustomPaint(
-                    painter: BoardArtPainter(theme: theme, layout: BoardPresets.classic),
-                  )),
-                  Positioned.fill(child: CustomPaint(painter: BoardNumbersPainter(theme))),
-                ],
+      const emptyLayout = BoardLayout(name: 'Empty artwork', snakes: {}, ladders: {});
+
+      Future<({ui.Image image, ByteData data})> capture(
+        GameTheme theme,
+        BoardLayout layout,
+      ) async {
+        await tester.pumpWidget(MaterialApp(
+          home: Center(
+            child: RepaintBoundary(
+              key: boundaryKey,
+              child: SizedBox(
+                width: boardSize.width,
+                height: boardSize.height,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: CustomPaint(painter: BoardPainter(theme))),
+                    Positioned.fill(child: CustomPaint(
+                      painter: BoardArtPainter(theme: theme, layout: layout),
+                    )),
+                    Positioned.fill(child: CustomPaint(painter: BoardNumbersPainter(theme))),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ));
-      await tester.pump();
-      final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final captured = await tester.runAsync(() async {
-        final image = await boundary.toImage(pixelRatio: 1);
-        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-        return (image: image, data: data!);
-      });
-      final image = captured!.image;
-      final data = captured.data;
-      final argb = theme.numberBg.toARGB32();
-      final expectedR = (argb >> 16) & 0xFF;
-      final expectedG = (argb >> 8) & 0xFF;
-      final expectedB = argb & 0xFF;
-      for (final square in [1, 10, 100]) {
-        final plaque = NumberChip.rect(square, boardSize.width / 10, boardSize.height / 10).deflate(2);
-        final colors = <int, int>{};
-        for (var y = plaque.top.ceil(); y < plaque.bottom.floor(); y++) {
-          for (var x = plaque.left.ceil(); x < plaque.right.floor(); x++) {
-            final offset = (y * image.width + x) * 4;
-            final rgba = (data.getUint8(offset) << 24) |
-                (data.getUint8(offset + 1) << 16) |
-                (data.getUint8(offset + 2) << 8) |
-                data.getUint8(offset + 3);
-            colors[rgba] = (colors[rgba] ?? 0) + 1;
-          }
-        }
-        final top = colors.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-        debugPrint('PLAQUE_DIAG square=$square numberBg=${theme.numberBg.toARGB32().toRadixString(16)} numberFg=${theme.numberFg.toARGB32().toRadixString(16)} top8=${top.take(8).map((e) => '${e.key.toRadixString(16)}:${e.value}').join(',')}');
+        ));
+        await tester.pump();
+        final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final captured = await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          return (image: image, data: data!);
+        });
+        return captured!;
       }
-      for (var square = 1; square <= 100; square++) {
-        final plaque = NumberChip.rect(
-          square,
-          boardSize.width / 10,
-          boardSize.height / 10,
-        ).deflate(2);
-        final left = plaque.left.ceil();
-        final top = plaque.top.ceil();
-        final right = plaque.right.floor();
-        final bottom = plaque.bottom.floor();
-        var matchingOpaquePixels = 0;
-        var sampledPixels = 0;
 
-        // Count the full inset interior; never rely on one centre/corner pixel.
-        for (var y = top; y < bottom; y++) {
-          for (var x = left; x < right; x++) {
-            final offset = (y * image.width + x) * 4;
-            final red = data.getUint8(offset);
-            final green = data.getUint8(offset + 1);
-            final blue = data.getUint8(offset + 2);
-            final alpha = data.getUint8(offset + 3);
-            sampledPixels++;
-            if (alpha == 255 &&
-                (red - expectedR).abs() <= 3 &&
-                (green - expectedG).abs() <= 3 &&
-                (blue - expectedB).abs() <= 3) {
-              matchingOpaquePixels++;
+      int channelDistance(int r, int g, int b, Color target) {
+        final argb = target.toARGB32();
+        final dr = r - ((argb >> 16) & 0xFF);
+        final dg = g - ((argb >> 8) & 0xFF);
+        final db = b - (argb & 0xFF);
+        return dr * dr + dg * dg + db * db;
+      }
+
+      for (final theme in kThemes) {
+        final classic = await capture(theme, BoardPresets.classic);
+        final empty = await capture(theme, emptyLayout);
+        final image = classic.image;
+        final data = classic.data;
+        final emptyData = empty.data;
+        var totalBackgroundLike = 0;
+        var totalNumeralLike = 0;
+
+        for (var square = 1; square <= 100; square++) {
+          final plaque = NumberChip.rect(
+            square,
+            boardSize.width / 10,
+            boardSize.height / 10,
+          ).deflate(2);
+          final left = plaque.left.ceil();
+          final top = plaque.top.ceil();
+          final right = plaque.right.floor();
+          final bottom = plaque.bottom.floor();
+          var backgroundLike = 0;
+          var numeralLike = 0;
+          var sampledPixels = 0;
+
+          for (var y = top; y < bottom; y++) {
+            for (var x = left; x < right; x++) {
+              final offset = (y * image.width + x) * 4;
+              final red = data.getUint8(offset);
+              final green = data.getUint8(offset + 1);
+              final blue = data.getUint8(offset + 2);
+              final alpha = data.getUint8(offset + 3);
+              final emptyOffset = (y * empty.image.width + x) * 4;
+              for (var channel = 0; channel < 4; channel++) {
+                expect(
+                  data.getUint8(offset + channel),
+                  emptyData.getUint8(emptyOffset + channel),
+                  reason: '${theme.id} square $square plaque pixel changed with artwork beneath it at ($x,$y)',
+                );
+              }
+              sampledPixels++;
+              if (alpha == 255) {
+                final bgDistance = channelDistance(red, green, blue, theme.numberBg);
+                final fgDistance = channelDistance(red, green, blue, theme.numberFg);
+                if (bgDistance <= fgDistance) {
+                  backgroundLike++;
+                } else {
+                  numeralLike++;
+                }
+              }
             }
           }
+
+          final backgroundCoverage = backgroundLike / sampledPixels;
+          final numeralCoverage = numeralLike / sampledPixels;
+          totalBackgroundLike += backgroundLike;
+          totalNumeralLike += numeralLike;
+          expect(
+            backgroundCoverage,
+            greaterThanOrEqualTo(0.55),
+            reason: '${theme.id} square $square background-like coverage '
+                '${(backgroundCoverage * 100).toStringAsFixed(1)}% '
+                '($backgroundLike/$sampledPixels); numeral-like=$numeralLike',
+          );
+          expect(
+            numeralCoverage,
+            greaterThanOrEqualTo(0.05),
+            reason: '${theme.id} square $square numeral-like coverage '
+                '${(numeralCoverage * 100).toStringAsFixed(1)}% '
+                '($numeralLike/$sampledPixels); background-like=$backgroundLike',
+          );
         }
 
-        final coverage = matchingOpaquePixels / sampledPixels;
-        expect(
-          coverage,
-          greaterThanOrEqualTo(0.55),
-          reason: 'square $square plaque background coverage '
-              'was ' + (coverage * 100).toStringAsFixed(1) + '% '
-              '($matchingOpaquePixels/$sampledPixels opaque matching pixels)',
+        debugPrint(
+          'PLAQUE_COVERAGE theme=${theme.id} backgroundLike=$totalBackgroundLike '
+          'numeralLike=$totalNumeralLike squares=100; opacity invariant passed '
+          'against empty artwork',
         );
+        image.dispose();
+        empty.image.dispose();
       }
-      image.dispose();
     });
 
     for (final side in [280.0, 344.0, 600.0]) {
