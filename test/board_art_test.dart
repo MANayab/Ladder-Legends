@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -68,30 +69,76 @@ void main() {
   });
 
   group('tokens', () {
-    test('token artwork never reaches the number plaque', () {
-      for (final dimensions in const [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)]) {
-        final cellW = dimensions.width;
-        final cellH = dimensions.height;
-        for (var sq = 1; sq <= 100; sq++) {
-          for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
-            final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cellW, cellH);
-            final chip = NumberChip.rect(sq, cellW, cellH);
-            expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom), reason: 'square $sq @ $dimensions');
+    test('adaptive pawn layouts keep faces visible and boxes plaque-safe on all squares', () {
+      const dimensions = [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)];
+      var minimumVisibility = 1.0;
+      final minimumFaceSeparation = <int, double>{2: double.infinity, 3: double.infinity, 4: double.infinity};
+      for (final size in dimensions) {
+        final cellW = size.width;
+        final cellH = size.height;
+        for (final count in [2, 3, 4]) {
+          final actualScale = TokenMetrics.scaleFor(count, cellW, cellH);
+          expect(actualScale, greaterThan(0));
+          for (var square = 1; square <= 100; square++) {
+            final centre = SnakeGeometry.centerOf(square);
+            final cell = BoardGeometry.cellOf(square);
+            final cellRect = Rect.fromLTWH(cell.col * cellW, (9 - cell.row) * cellH, cellW, cellH);
+            final plaque = NumberChip.rect(square, cellW, cellH);
+            final boxes = [for (var i = 0; i < count; i++) TokenMetrics.boxFor(centre, i, count, cellW, cellH)];
+            for (var i = 0; i < count; i++) {
+              final box = boxes[i];
+              expect(cellRect.contains(box.topLeft) && cellRect.contains(box.bottomRight), isTrue,
+                  reason: '$count players, square $square, $size, pawn $i');
+              expect(box.overlaps(plaque), isFalse,
+                  reason: '$count players, square $square, $size, pawn $i overlaps plaque');
+              final face = TokenMetrics.faceRect(box);
+              var visibleArea = face.width * face.height;
+              for (var front = 0; front < count; front++) {
+                if (TokenMetrics.yFor(front, count) <= TokenMetrics.yFor(i, count)) continue;
+                final covered = face.intersect(boxes[front]);
+                if (!covered.isEmpty) visibleArea -= covered.width * covered.height;
+              }
+              final visibility = visibleArea / (face.width * face.height);
+              if (visibility < minimumVisibility) minimumVisibility = visibility;
+              expect(visibility, greaterThanOrEqualTo(0.60),
+                  reason: '$count players, square $square, $size, pawn $i');
+              for (var j = i + 1; j < count; j++) {
+                final a = TokenMetrics.faceCenter(box);
+                final b = TokenMetrics.faceCenter(boxes[j]);
+                final separation = math.sqrt(math.pow((a.dx - b.dx) / cellW, 2) +
+                    math.pow((a.dy - b.dy) / cellH, 2));
+                if (separation < minimumFaceSeparation[count]!) minimumFaceSeparation[count] = separation;
+                expect(separation, greaterThanOrEqualTo(0.2 - 0.0001),
+                    reason: '$count players, square $square, $size, pair $i/$j');
+              }
+            }
           }
         }
       }
+      // Explicit start-square coverage (square 1) for each multiplayer count.
+      for (final count in [2, 3, 4]) {
+        final centre = SnakeGeometry.centerOf(1);
+        final boxes = [for (var i = 0; i < count; i++) TokenMetrics.boxFor(centre, i, count, 26, 42)];
+        for (var i = 0; i < count; i++) {
+          expect(boxes[i].overlaps(NumberChip.rect(1, 26, 42)), isFalse);
+          expect(boxes[i].top, greaterThanOrEqualTo(9 * 42));
+          expect(boxes[i].bottom, lessThanOrEqualTo(10 * 42));
+        }
+      }
+      expect(minimumVisibility, greaterThanOrEqualTo(0.60));
+      expect(minimumFaceSeparation[2], greaterThanOrEqualTo(0.1999));
+      expect(minimumFaceSeparation[3], greaterThanOrEqualTo(0.1999));
+      expect(minimumFaceSeparation[4], greaterThanOrEqualTo(0.1999));
     });
 
-    test('token box stays inside its square', () {
-      const cell = 30.0;
-      for (var sq = 1; sq <= 100; sq++) {
-        final c = BoardGeometry.cellOf(sq);
-        final square = Rect.fromLTWH(c.col * cell, (9 - c.row) * cell, cell, cell);
-        for (final offset in const [-0.2, 0.2, -0.07, 0.07]) {
-          final box = TokenMetrics.box(SnakeGeometry.centerOf(sq), offset, cell, cell);
-          expect(box.left, greaterThanOrEqualTo(square.left - 0.001));
-          expect(box.right, lessThanOrEqualTo(square.right + 0.001));
-          expect(box.bottom, lessThanOrEqualTo(square.bottom + 0.001));
+    test('one-player pawn geometry is unchanged', () {
+      for (final dimensions in const [Size(26, 42), Size(30, 44), Size(34, 54), Size(60, 80)]) {
+        for (var square = 1; square <= 100; square++) {
+          final centre = SnakeGeometry.centerOf(square);
+          final original = TokenMetrics.box(centre, 0, dimensions.width, dimensions.height);
+          final adaptive = TokenMetrics.boxFor(centre, 0, 1, dimensions.width, dimensions.height);
+          expect(adaptive, original, reason: 'square $square @ $dimensions');
+          expect(TokenMetrics.scaleFor(1, dimensions.width, dimensions.height), 1.0);
         }
       }
     });

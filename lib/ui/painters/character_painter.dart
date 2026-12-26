@@ -59,8 +59,8 @@ class CharacterPainter extends CustomPainter {
     }
     if (shadow) {
       canvas.drawOval(
-        Rect.fromCenter(center: const Offset(50, 93), width: 46 * (1 - lift * 0.35), height: 9),
-        _fill(Colors.black.withValues(alpha: 0.20 * (1 - lift * 0.5))),
+        Rect.fromCenter(center: const Offset(50, 94), width: 54 * (1 - lift * 0.35), height: 11),
+        _fill(Colors.black.withValues(alpha: 0.26 * (1 - lift * 0.5))),
       );
     }
     final bob = math.sin(phase * 2 * math.pi);

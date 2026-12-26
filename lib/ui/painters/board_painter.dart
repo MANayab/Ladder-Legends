@@ -76,15 +76,75 @@ class NumberChip {
 class TokenMetrics {
   TokenMetrics._();
 
-  static double size(double cellW, double cellH) => math.min(cellW * 0.56, cellH * 0.52);
+  /// Base square art size; multi-player layouts uniformly scale this box.
+  static double size(double cellW, double cellH) => math.min(cellW * 0.58, cellH * 0.52);
 
-  /// [center] is in logical cell units; the destination character box stays square.
+  /// Requested scale follows the approved 1 / 0.8 / 0.55 progression. The
+  /// available lower-cell height caps it when a large square would hit a plaque.
+  static double scaleFor(int playerCount, double cellW, double cellH) {
+    if (playerCount < 1 || playerCount > 4) {
+      throw ArgumentError('Token layout supports one to four players.');
+    }
+    if (playerCount == 1) return 1.0;
+    final requested = playerCount == 2 ? 0.8 : 0.55;
+    final plaqueBottom = NumberChip.rect(1, cellW, cellH).bottom - 9 * cellH;
+    // Two players use a 0.1-cell row stagger; their 0.26-cell horizontal
+    // separation keeps face centres apart while preserving the 0.8 scale.
+    // Three/four players use ±0.1-cell rows, capped against the true plaque edge.
+    final backCentre = playerCount == 2 ? 0.69 : 0.663;
+    final frontCentre = playerCount == 2 ? 0.79 : 0.863;
+    final maxPawnSize = 2 * math.min(cellH * backCentre - plaqueBottom,
+        cellH * (1 - frontCentre)) - 0.4;
+    return math.min(requested, maxPawnSize / size(cellW, cellH));
+  }
+
+  /// Horizontal positions in cell units. Each row is centred as a group.
+  static double xFor(int playerIndex, int playerCount) {
+    if (playerIndex < 0 || playerIndex >= playerCount || playerCount < 1 || playerCount > 4) {
+      throw ArgumentError('Invalid player index/count for token layout.');
+    }
+    const positions = <int, List<double>>{
+      1: [0],
+      2: [-0.13, 0.13],
+      3: [-0.13, 0.13, 0],
+      4: [-0.13, 0.13, -0.13, 0.13],
+    };
+    return positions[playerCount]![playerIndex];
+  }
+
+  /// Back row is painted first at -0.1 cell; front row is painted last at +0.1.
+  static double yFor(int playerIndex, int playerCount) {
+    if (playerIndex < 0 || playerIndex >= playerCount || playerCount < 1 || playerCount > 4) {
+      throw ArgumentError('Invalid player index/count for token layout.');
+    }
+    if (playerCount == 1) return 0;
+    if (playerCount == 2) return playerIndex == 0 ? -0.05 : 0.05;
+    return playerIndex < 2 ? -0.1 : 0.1;
+  }
+
+  /// One-player placement is deliberately byte-for-byte geometrically equivalent
+  /// to the original bottom-aligned box. Multi-player boxes are centred in a
+  /// compact two-row group below the plaque; width and height scale together.
+  static Rect boxFor(Offset center, int playerIndex, int playerCount, double cellW, double cellH) {
+    if (playerCount == 1) return box(center, 0, cellW, cellH);
+    final s = size(cellW, cellH) * scaleFor(playerCount, cellW, cellH);
+    final cx = (center.dx + xFor(playerIndex, playerCount)) * cellW;
+    final groupOffset = playerCount == 2 ? 0.24 : 0.263;
+    final cy = center.dy * cellH + cellH * (groupOffset + yFor(playerIndex, playerCount));
+    return Rect.fromCenter(center: Offset(cx, cy), width: s, height: s);
+  }
+
+  /// Compatibility helper for the original single-pawn box.
   static Rect box(Offset center, double offsetUnits, double cellW, double cellH) {
     final s = size(cellW, cellH);
     final cx = (center.dx + offsetUnits) * cellW;
     final bottom = (center.dy + 0.5) * cellH;
     return Rect.fromLTWH(cx - s / 2, bottom - s, s, s);
   }
+
+  /// Upper 45% of the art box is the face/silhouette-critical region.
+  static Rect faceRect(Rect box) => Rect.fromLTWH(box.left, box.top, box.width, box.height * 0.45);
+  static Offset faceCenter(Rect box) => faceRect(box).center;
 
   /// Highest point of the character artwork inside its box.
   static double artTop(Rect box) => box.top + box.height * 0.08;

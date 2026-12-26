@@ -619,20 +619,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     );
   }
 
-  /// Tokens are drawn in the lower half of their square, below the number plaque.
+  /// Draw the compact rear row first and the front row last, preserving face visibility.
   Widget _tokens(double cellW, double cellH) {
-    final order = [for (var i = 0; i < _vis.length; i++) i];
-    order.sort((a, b) {
-      if (a == _engine.current) return 1;
-      if (b == _engine.current) return -1;
-      return a.compareTo(b);
-    });
-    const offsets = [-0.2, 0.2, -0.07, 0.07];
+    final count = _vis.length;
+    final order = [for (var i = 0; i < count; i++) i]
+      ..sort((a, b) => TokenMetrics.yFor(a, count).compareTo(TokenMetrics.yFor(b, count)));
     final ringT = 0.5 + 0.5 * math.sin(_pulse.value * 2 * math.pi);
     final children = <Widget>[];
     for (final i in order) {
       final v = _vis[i];
-      final box = TokenMetrics.box(Offset(v.x, v.y), offsets[i % offsets.length], cellW, cellH);
+      final box = TokenMetrics.boxFor(Offset(v.x, v.y), i, count, cellW, cellH);
       final isCurrent = i == _engine.current && !_engine.isOver;
       children.add(
         Positioned(

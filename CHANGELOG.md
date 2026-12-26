@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Changed
+- Added adaptive, uniformly scaled 2–4 player pawn layouts in a centred two-row stagger; back-row pawns render first and front-row pawns render last; the row separation is 0.1 cell for 2 players and 0.2 cell for 3–4.
+- Kept one-player pawn geometry unchanged; 2-player scale targets 0.8 and 3–4-player scale targets 0.55, subject only to a plaque-clearance cap.
+
+### Tests
+- Added measured face-visibility, pairwise face-centre separation, cell-bound and plaque-intersection checks for every square and square 1 at four compact cell sizes.
+
+
 ### Added
 - Slim, tapered bodies with transverse bands across all four original snake species.
 - Curved, highlighted rope rungs and rope lashings on teak ladders, drawn entirely with Flutter Canvas paths.
