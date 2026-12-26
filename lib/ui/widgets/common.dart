@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../services/app_state.dart';
-import '../../theme/game_theme.dart';
 
 /// Fade + gentle slide transition used for every screen change.
 Route<T> fadeSlideRoute<T>(Widget page) {
@@ -93,7 +92,7 @@ class _JungleBackdropPainter extends CustomPainter {
         canvas.save();
         canvas.translate(leaf.dx, leaf.dy);
         canvas.rotate((side == 0 ? 1 : -1) * 0.55);
-        canvas.drawOval(const Rect.fromCenter(center: Offset.zero, width: 18, height: 8),
+        canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 18, height: 8),
             Paint()..color = i.isEven ? const Color(0xFF79A85C) : const Color(0xFF456F43));
         canvas.restore();
       }
@@ -158,7 +157,6 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppScope.of(context).theme;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
