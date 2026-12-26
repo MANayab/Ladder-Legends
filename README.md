@@ -14,6 +14,7 @@ Ladder Legends is a free, offline Android board game built with Flutter. Play lo
 - Six original code-drawn characters: Ember Fox, Luna Owl, Mossy Turtle, Coral Axolotl, Bolt Robot and Maple Panda.
 - Four original slim, banded snakes: Zig, Zap, Mellow and Gloom.
 - Wooden ladders with individually drawn rope rungs and lashings in the Relic/Jungle board art.
+- Larger, gently elevated pawns with stable, symmetric 2–4 player lanes that stay within each square and below number plaques.
 - Three selectable in-app themes: **Verdant Atelier** (warm ceramic), **Nocturne** (dark lacquer) and **Relic** (weathered stone and teak).
 - Dice, synthesized sound effects/music, haptics, mute controls, winner ranking and rematch.
 - Settings and player preferences are saved locally.

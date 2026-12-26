@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Changed
+- Increased on-board pawn scale and strengthened the grounding shadow; player lanes are deterministic and symmetric for 2–4 players.
+
+### Tests
+- Added 2–4 player lane, in-cell bounds and plaque-clearance coverage across compact portrait and square-cell dimensions.
+
+
 ### Added
 - Slim, tapered bodies with transverse bands across all four original snake species.
 - Curved, highlighted rope rungs and rope lashings on teak ladders, drawn entirely with Flutter Canvas paths.

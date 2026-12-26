@@ -25,3 +25,8 @@ Layers 1–3 are static: each sits in a `RepaintBoundary`, is painted once per t
 
 ## Out of scope for Phase 1
 Home and victory screens, animation overhaul, dice, new features, gameplay changes. These are later phases.
+
+
+## Pawn placement refinement (Jungle 1C)
+
+On-board pawns use a slightly larger square footprint and a stronger soft grounding shadow. Player lanes are deterministic, symmetric and selected by the 2–4 player count. The full character box remains within its cell and the visible silhouette remains below the number plaque; geometry tests cover all 100 squares at compact portrait and square-cell sizes. This is presentation-only and does not change movement, turn order, presets or Adventure generation.
