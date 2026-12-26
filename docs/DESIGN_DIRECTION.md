@@ -25,3 +25,8 @@ Layers 1–3 are static: each sits in a `RepaintBoundary`, is painted once per t
 
 ## Out of scope for Phase 1
 Home and victory screens, animation overhaul, dice, new features, gameplay changes. These are later phases.
+
+
+## Jungle UI kit (Jungle 1D)
+
+All screen backgrounds use a layered temple-jungle scene with canopy leaves, side vines, distant stonework and a rope-ladder perimeter. Section headers are rope-suspended carved plank signs with leaf accents. Panels use warm carved timber, inset edging and restrained depth; primary, gold, teal and secondary actions are carved-wood buttons with readable ivory labels. The UI remains responsive and keeps the existing navigation, controls, settings and game rules unchanged.
