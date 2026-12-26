@@ -87,7 +87,11 @@ class TokenMetrics {
     }
     if (playerCount == 1) return 1.0;
     final requested = playerCount == 2 ? 0.8 : 0.55;
-    return math.min(requested, cellH * 0.275 / size(cellW, cellH));
+    // Read the real plaque edge: its 20 px minimum makes it taller than 46%
+    // on the smallest supported cells. Centre the two rows at 0.663/0.863 H.
+    final plaqueBottom = NumberChip.rect(1, cellW, cellH).bottom - 9 * cellH;
+    final maxPawnSize = 2 * math.min(cellH * 0.663 - plaqueBottom, cellH * 0.137) - 0.4;
+    return math.min(requested, maxPawnSize / size(cellW, cellH));
   }
 
   /// Horizontal positions in cell units. Each row is centred as a group.
@@ -122,7 +126,7 @@ class TokenMetrics {
     if (playerCount == 1) return box(center, 0, cellW, cellH);
     final s = size(cellW, cellH) * scaleFor(playerCount, cellW, cellH);
     final cx = (center.dx + xFor(playerIndex, playerCount)) * cellW;
-    final cy = center.dy * cellH + cellH * (0.25 + yFor(playerIndex, playerCount));
+    final cy = center.dy * cellH + cellH * (0.263 + yFor(playerIndex, playerCount));
     return Rect.fromCenter(center: Offset(cx, cy), width: s, height: s);
   }
 
