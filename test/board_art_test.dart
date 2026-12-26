@@ -93,14 +93,11 @@ void main() {
           for (var square = 1; square <= 100; square++) {
             final centre = SnakeGeometry.centerOf(square);
             final chip = NumberChip.rect(square, cellW, cellH);
+            final cell = BoardGeometry.cellOf(square);
             for (var player = 0; player < count; player++) {
               final box = TokenMetrics.box(centre, offsets[player], cellW, cellH);
-              expect(box.left, greaterThanOrEqualTo(
-                BoardGeometry.cellOf(square).col * cellW - 0.001,
-              ), reason: '$count players, square $square, $dimensions');
-              expect(box.right, lessThanOrEqualTo(
-                (BoardGeometry.cellOf(square).col + 1) * cellW + 0.001,
-              ), reason: '$count players, square $square, $dimensions');
+              expect(box.left, greaterThanOrEqualTo(cell.col * cellW - 0.001));
+              expect(box.right, lessThanOrEqualTo((cell.col + 1) * cellW + 0.001));
               expect(TokenMetrics.artTop(box), greaterThanOrEqualTo(chip.bottom),
                   reason: '$count players, square $square, $dimensions');
             }
