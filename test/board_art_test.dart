@@ -21,6 +21,13 @@ void main() {
     test('there are three distinct themes with the approved names', () {
       expect(kThemes.map((t) => t.name), ['Verdant Atelier', 'Nocturne', 'Relic']);
       expect(kThemes.map((t) => t.id).toSet().length, 3);
+      expect(kRelic.tileA, const Color(0xFFE8E0CC));
+      expect(kRelic.tileB, const Color(0xFFB9B7A8));
+      expect(kRelic.tileStart, const Color(0xFFB7C7A6));
+      expect(kRelic.tileEnd, const Color(0xFFD9B86C));
+      expect(kRelic.frameA, const Color(0xFF9A6739));
+      expect(kRelic.frameB, const Color(0xFF4A2F1D));
+      expect(kRelic.tileMaterial, TileMaterial.stone);
     });
 
     test('number plaques meet minimum screen-space size and type size', () {
@@ -33,6 +40,12 @@ void main() {
         }
       }
     });
+  });
+
+  test('carved frame painter is stable for the Jungle theme', () {
+    final painter = BoardFramePainter(kRelic);
+    expect(painter.shouldRepaint(BoardFramePainter(kRelic)), isFalse);
+    expect(painter.shouldRepaint(BoardFramePainter(kVerdantAtelier)), isTrue);
   });
 
   group('number plaques', () {
