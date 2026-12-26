@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Changed
+- Added the Jungle Temple UI kit: layered jungle backdrop, rope-ladder frame, hanging wooden section signs, carved-wood panels and buttons.
+
+
 ### Added
 - Slim, tapered bodies with transverse bands across all four original snake species.
 - Curved, highlighted rope rungs and rope lashings on teak ladders, drawn entirely with Flutter Canvas paths.
