@@ -301,7 +301,7 @@ class GameButton extends StatelessWidget {
     final (colors, fg) = switch (kind) {
       ButtonKind.primary => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFF6EDC9)),
       ButtonKind.gold => (<Color>[const Color(0xFF89552F), const Color(0xFF56351F)], const Color(0xFFF6EDC9)),
-      ButtonKind.teal => (<Color>[const Color(0xFF536F3D), const Color(0xFF2F4B2D)], const Color(0xFFFFF0D2)),
+      ButtonKind.teal => (<Color>[const Color(0xFF536F3D), const Color(0xFF2F4B2D)], const Color(0xFFF6EDC9)),
       ButtonKind.ghost => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFF6EDC9)),
     };
     final enabled = onPressed != null;
