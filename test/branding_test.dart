@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/constants/branding.dart';
@@ -30,6 +32,13 @@ Future<void> _pumpScaled(WidgetTester tester, {required AppState state, required
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('footer version constant matches pubspec.yaml', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final match = RegExp(r'^version:\s*([^+\s]+)', multiLine: true).firstMatch(pubspec);
+    expect(match, isNotNull);
+    expect(kAppVersion, match!.group(1));
+  });
 
   testWidgets('home footer uses one shared studio wordmark and complete credits', (tester) async {
     final state = await _loadState(tester);

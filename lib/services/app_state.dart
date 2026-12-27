@@ -26,6 +26,7 @@ class AppState extends ChangeNotifier {
   /// 0 = full width/gentle tilt, 1 = full width/stronger tilt, 2 = full width/flat.
   int boardPresentation = 0;
   int themeIndex = 0;
+  bool _themeNeedsMigration = false;
   int playerCount = 2;
   GameMode mode = GameMode.vsComputer;
   BoardDifficulty board = BoardDifficulty.classic;
@@ -53,6 +54,7 @@ class AppState extends ChangeNotifier {
     }
     final state = AppState._(prefs);
     state._read();
+    if (state._themeNeedsMigration) await state._persist();
     AudioService.instance.configure(sound: state.sound, music: state.music);
     return state;
   }
@@ -68,7 +70,14 @@ class AppState extends ChangeNotifier {
       flatView = p.getBool('flatView') ?? false;
       reduceEffects = p.getBool('reduceEffects') ?? false;
       boardPresentation = (p.getInt('boardPresentation') ?? 0).clamp(0, 2).toInt();
-      themeIndex = (p.getInt('theme') ?? 0).clamp(0, kThemes.length - 1).toInt();
+      final savedThemeId = p.getString('themeId');
+      final savedThemeIndex = p.getInt('theme');
+      // Earlier releases stored the IDs candy/neon/jungle and an index. All
+      // three now resolve to the sole supported Jungle theme.
+      themeIndex = 0;
+      _themeNeedsMigration = savedThemeId != null
+          ? savedThemeId != kJungleThemeId || savedThemeIndex != 0
+          : savedThemeIndex != null;
       playerCount = (p.getInt('count') ?? 2).clamp(2, 4).toInt();
       mode = GameMode.values[(p.getInt('mode') ?? 1).clamp(0, GameMode.values.length - 1).toInt()];
       board = BoardDifficulty.values[(p.getInt('board') ?? 1).clamp(0, BoardDifficulty.values.length - 1).toInt()];
@@ -101,7 +110,8 @@ class AppState extends ChangeNotifier {
       await p.setBool('flatView', flatView);
       await p.setBool('reduceEffects', reduceEffects);
       await p.setInt('boardPresentation', boardPresentation);
-      await p.setInt('theme', themeIndex);
+      await p.setInt('theme', 0);
+      await p.setString('themeId', kJungleThemeId);
       await p.setInt('count', playerCount);
       await p.setInt('mode', mode.index);
       await p.setInt('board', board.index);

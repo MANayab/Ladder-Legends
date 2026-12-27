@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/branding.dart';
-import '../../services/app_state.dart';
 
 /// Shared studio footer used by the home menu and Settings.
 class BrandFooter extends StatelessWidget {
@@ -9,10 +8,21 @@ class BrandFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppScope.of(context).theme.isDark;
-    final ink = dark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33);
-    final muted = dark ? Colors.white.withValues(alpha: 0.88) : const Color(0xFF302840);
-    return Column(
+    const ink = Color(0xFFF6EDC9);
+    const muted = Color(0xFFF6EDC9);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0B777), width: 1.2),
+      ),
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(kStudioWordmark, textAlign: TextAlign.center, style: TextStyle(
@@ -30,6 +40,7 @@ class BrandFooter extends StatelessWidget {
           color: muted, fontSize: 13, fontWeight: FontWeight.w600,
         )),
       ],
+      ),
     );
   }
 }

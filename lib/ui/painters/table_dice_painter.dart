@@ -129,7 +129,7 @@ class DiceThrowPainter extends CustomPainter {
       }
       path.close();
       final brightness = (0.70 + (item.depth + 1) * 0.13).clamp(0.55, 1.0).toDouble();
-      final base = Color.lerp(theme.tileA, Colors.white, 0.78)!;
+      final base = const Color(0xFFF6EDC9);
       final lit = Color.lerp(base, Colors.white, (brightness - 0.7) * 0.8)!;
       canvas.drawPath(
         path,
@@ -147,7 +147,7 @@ class DiceThrowPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(1.2, half * 0.055)
           ..strokeJoin = StrokeJoin.round
-          ..color = theme.inlay.withValues(alpha: 0.95),
+          ..color = const Color(0xFFD7B879).withValues(alpha: 0.98),
       );
       _paintPips(canvas, pts, numbers[item.index]);
     }

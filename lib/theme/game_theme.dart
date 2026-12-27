@@ -200,7 +200,11 @@ const GameTheme kRelic = GameTheme(
   ],
 );
 
-const List<GameTheme> kThemes = [kVerdantAtelier, kNocturne, kRelic];
+const String kJungleThemeId = 'jungle';
+
+// The selector intentionally exposes only the Jungle theme. Legacy theme
+// definitions remain above for compatibility with existing board rendering.
+const List<GameTheme> kThemes = [kRelic];
 
 ThemeData buildAppTheme(GameTheme t) {
   final scheme = ColorScheme.fromSeed(seedColor: t.seed, brightness: t.brightness);

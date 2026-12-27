@@ -18,9 +18,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('themes', () {
-    test('there are three distinct themes with the approved names', () {
-      expect(kThemes.map((t) => t.name), ['Verdant Atelier', 'Nocturne', 'Relic']);
-      expect(kThemes.map((t) => t.id).toSet().length, 3);
+    test('only the Jungle theme remains selectable', () {
+      expect(kThemes.map((t) => t.name), ['Relic']);
+      expect(kThemes.map((t) => t.id), ['jungle']);
     });
 
     test('number plaques meet minimum screen-space size and type size', () {

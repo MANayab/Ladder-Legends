@@ -28,6 +28,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
   late BoardDifficulty _board;
   late GameVariant _variant;
   final List<TextEditingController> _controllers = [];
+  final ScrollController _setupScrollController = ScrollController();
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
     for (final c in _controllers) {
       c.dispose();
     }
+    _setupScrollController.dispose();
     super.dispose();
   }
 
@@ -101,11 +103,37 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
     Navigator.of(context).push(fadeSlideRoute<void>(GameScreen(config: config)));
   }
 
+  Widget _woodLabel(String text, {double fontSize = 16, bool bold = true}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
+        ),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: const Color(0xFFD6B66C), width: 1),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: const Color(0xFFF6EDC9),
+          fontSize: fontSize,
+          fontWeight: bold ? FontWeight.w900 : FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   Widget _playerCard(int i) {
     final p = _players[i];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Panel(
+    return KeyedSubtree(
+      key: ValueKey('player-card-$i'),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -198,6 +226,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -211,12 +240,21 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
             children: [
               ScreenHeader(title: widget.editOnly ? 'Players' : 'Player Setup'),
               Expanded(
-                child: ResponsiveBody(
-                  child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    controller: _setupScrollController,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('Mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Mode'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -232,7 +270,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text('Game', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Game'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -247,9 +285,9 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(_variant.description, style: const TextStyle(fontSize: 12)),
+                      _woodLabel(_variant.description, fontSize: 12, bold: false),
                       const SizedBox(height: 14),
-                      const Text('Players', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Players'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -268,8 +306,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(quick ? 'Board (random in Quick Match)' : 'Board',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel(quick ? 'Board (random in Quick Match)' : 'Board'),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -285,9 +322,13 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                       ),
                       const SizedBox(height: 16),
                       for (var i = 0; i < _count; i++) _playerCard(i),
-                    ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
+              ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),

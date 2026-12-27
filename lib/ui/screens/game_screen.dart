@@ -74,7 +74,7 @@ class _LegendLine extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(children: [
-      CircleAvatar(radius: 15, backgroundColor: color, child: Text(icon, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
+      CircleAvatar(radius: 15, backgroundColor: color, child: Text(icon, style: const TextStyle(color: Color(0xFFF6EDC9), fontWeight: FontWeight.w900))),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -453,63 +453,69 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   // ---------- UI ----------
 
   Widget _topBar(AppState app) {
-    return SizedBox(
-      height: 52,
-      child: Row(
-        children: [
-          IconButton(
-            iconSize: 28,
-            constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
-            tooltip: 'Quit',
-            icon: const Icon(Icons.close_rounded),
-            onPressed: _askQuit,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 3, 8, 0),
+      child: Container(
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
           ),
-          Expanded(
-            child: _diceAtRest ? const SizedBox.shrink() : Text(
-              _layout.name,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE0B777), width: 1.5),
+          boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 4))],
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              iconSize: 26,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              tooltip: 'Quit',
+              color: const Color(0xFFF6EDC9),
+              icon: const Icon(Icons.close_rounded),
+              onPressed: _askQuit,
             ),
-          ),
-          IconButton(
-            iconSize: 22,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            tooltip: _flatView ? 'Enable perspective' : 'Flat view',
-            icon: Icon(_flatView ? Icons.crop_square_rounded : Icons.view_in_ar_rounded),
-            onPressed: () {
-              setState(() => _flatView = !_flatView);
-              _app.setFlatView(_flatView);
-            },
-          ),
-          IconButton(
-            iconSize: 28,
-            constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
-            tooltip: app.muted ? 'Unmute' : 'Mute',
-            icon: Icon(app.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
-            onPressed: app.toggleMute,
-          ),
-        ],
+            const Icon(Icons.eco_rounded, color: Color(0xFFD6B66C), size: 19),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Text(
+                _layout.name,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFF6EDC9),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  shadows: [Shadow(color: Color(0xAA241307), blurRadius: 3, offset: Offset(0, 2))],
+                ),
+              ),
+            ),
+            IconButton(
+              iconSize: 22,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              tooltip: _flatView ? 'Enable perspective' : 'Flat view',
+              color: const Color(0xFFF6EDC9),
+              icon: Icon(_flatView ? Icons.crop_square_rounded : Icons.view_in_ar_rounded),
+              onPressed: () {
+                setState(() => _flatView = !_flatView);
+                _app.setFlatView(_flatView);
+              },
+            ),
+            IconButton(
+              iconSize: 25,
+              constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+              tooltip: app.muted ? 'Unmute' : 'Mute',
+              color: const Color(0xFFF6EDC9),
+              icon: Icon(app.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+              onPressed: app.toggleMute,
+            ),
+          ],
+        ),
       ),
     );
-  }
-
-  Offset _seatDiceAnchor(int index, double width, double boardLeft, double top, double bottomTop) {
-    final p = switch (_engine.players.length) {
-      2 => index == 0 ? const Offset(0, 0) : const Offset(1, 1),
-      3 => index == 0 ? const Offset(0, 0) : index == 1 ? const Offset(1, 0) : const Offset(0.5, 1),
-      _ => switch (index) {
-          0 => const Offset(0, 0),
-          1 => const Offset(1, 0),
-          2 => const Offset(1, 1),
-          _ => const Offset(0, 1),
-        },
-    };
-    final x = p.dx == 0.5 ? width / 2 - 96 : p.dx == 0 ? boardLeft + 150 : boardLeft + width - 150;
-    _diceArcDown = p.dy == 0;
-    final y = p.dy == 0 ? math.max(88.0, top + 28) : bottomTop + 20;
-    return Offset(x, y);
   }
 
   Widget _diceOverlay() {
@@ -540,10 +546,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           rz = math.pi * (turns * 0.55) * (1 - t);
         }
         return Positioned(
-          left: center.dx - 24,
-          top: center.dy - 24,
-          width: 48,
-          height: 48,
+          left: center.dx - 34,
+          top: center.dy - 34,
+          width: 68,
+          height: 68,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _onRollTap,
@@ -663,8 +669,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 3, 7, 3),
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color.lerp(theme.panel, Colors.white, theme.isDark ? 0.10 : 0.32)!, theme.panel]),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
+        ),
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: active ? kGold : theme.inlay.withValues(alpha: 0.35), width: active ? 2 : 1),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: _app.reduceEffects ? 0.12 : 0.28),
@@ -691,11 +700,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                   p.config.isCpu ? '${p.config.name} 🤖' : p.config.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: Color(0xFFF6EDC9), fontSize: 12, fontWeight: FontWeight.w800),
                 ),
                 Text(
                   p.position == 0 ? 'Start' : 'Square ${p.position}',
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: Color(0xFFF6EDC9), fontSize: 10, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -730,6 +739,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
         if (!didPop) _askQuit();
       },
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: ThemedBackground(
           child: SafeArea(
             child: LayoutBuilder(
@@ -754,8 +764,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 final boardLeft = (w - boardOuterWidth) / 2;
                 final seatTop = math.max(52.0, boardTop - 38);
                 final seatBottomTop = math.min(h - 42, boardTop + boardOuterHeight + 4);
-                _lastDiceStart = _seatDiceAnchor(_engine.current, w, boardLeft, seatTop, seatBottomTop);
-                _lastDiceEnd = Offset(w / 2, math.max(88.0, boardTop - 30));
+                // Keep the ivory die in the lower clearing beneath the board.
+                _lastDiceStart = Offset(w / 2, math.min(h - 66.0, boardTop + boardOuterHeight + 54));
+                _lastDiceEnd = _lastDiceStart;
+                _diceArcDown = false;
                 final top = <Widget>[];
                 final bottom = <Widget>[];
                 if (_engine.players.length == 2) {
@@ -764,8 +776,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                 } else if (_engine.players.length == 3) {
                   top.add(Positioned(left: 4, top: seatTop, child: _tableSeat(0)));
                   top.add(Positioned(right: 4, top: seatTop, child: _tableSeat(1)));
-                  bottom.add(Positioned(left: 0, right: 0, top: seatBottomTop,
-                    child: Center(child: _tableSeat(2))));
+                  bottom.add(Positioned(left: 4, top: seatBottomTop, child: _tableSeat(2)));
                 } else {
                   top.add(Positioned(left: 4, top: seatTop, child: _tableSeat(0)));
                   top.add(Positioned(right: 4, top: seatTop, child: _tableSeat(1)));
@@ -807,18 +818,23 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
                         child: Center(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: theme.panel.withValues(alpha: theme.isDark ? 0.88 : 0.94),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: theme.inlay.withValues(alpha: 0.55)),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFC18A4E), Color(0xFF89552F), Color(0xFF57351F)],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFFE0B777), width: 1.3),
+                              boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 7, offset: Offset(0, 3))],
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                               child: Text(
                                 _status,
                                 textAlign: TextAlign.center,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                                style: const TextStyle(color: Color(0xFFF6EDC9), fontSize: 13, fontWeight: FontWeight.w800),
                               ),
                             ),
                           ),

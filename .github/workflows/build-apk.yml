@@ -77,11 +77,27 @@ jobs:
       - name: Unit and widget tests
         run: flutter test
 
+      - name: Upload screen preview PNGs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-previews
+          path: build/screen-previews/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Build release APK
         run: flutter build apk --release
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk LadderLegends.apk
+
+      - name: Enforce APK size budget
+        run: |
+          SIZE=$(stat -c%s LadderLegends.apk)
+          LIMIT=$((52 * 1024 * 1024))
+          echo "APK size: $SIZE bytes"
+          test "$SIZE" -lt "$LIMIT"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

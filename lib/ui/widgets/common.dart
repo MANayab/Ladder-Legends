@@ -30,9 +30,68 @@ class ThemedBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const cream = Color(0xFFF6EDC9);
+    const gold = Color(0xFFFFD36A);
+    const wood = Color(0xFF684126);
+    final base = Theme.of(context);
+    final jungleScheme = ColorScheme.fromSeed(
+      seedColor: gold,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: gold,
+      onPrimary: cream,
+      secondary: gold,
+      onSecondary: cream,
+      surface: wood,
+      onSurface: cream,
+      onSurfaceVariant: cream,
+    );
+    final jungleTheme = base.copyWith(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: Colors.transparent,
+      colorScheme: jungleScheme,
+      textTheme: base.textTheme.apply(bodyColor: cream, displayColor: cream),
+      primaryTextTheme: base.primaryTextTheme.apply(bodyColor: cream, displayColor: cream),
+      iconTheme: const IconThemeData(color: cream),
+      inputDecorationTheme: InputDecorationTheme(
+        labelStyle: const TextStyle(color: cream),
+        hintStyle: const TextStyle(color: cream),
+        counterStyle: const TextStyle(color: cream),
+        filled: true,
+        fillColor: const Color(0xFF56351F),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: gold.withValues(alpha: 0.75)),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: gold, width: 2),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: const WidgetStatePropertyAll(cream),
+          backgroundColor: const WidgetStatePropertyAll(wood),
+          side: const WidgetStatePropertyAll(BorderSide(color: gold, width: 1.2)),
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: wood,
+        selectedColor: const Color(0xFF80502D),
+        labelStyle: const TextStyle(color: cream),
+        secondaryLabelStyle: const TextStyle(color: cream),
+        side: const BorderSide(color: gold, width: 1),
+      ),
+    );
     return CustomPaint(
       painter: _JungleBackdropPainter(),
-      child: child,
+      child: Theme(
+        data: jungleTheme,
+        child: DefaultTextStyle(
+          style: const TextStyle(color: cream),
+          child: child,
+        ),
+      ),
     );
   }
 }
@@ -73,10 +132,6 @@ class _JungleBackdropPainter extends CustomPainter {
         canvas.drawLine(Offset(x - 2, y), Offset(x + 2, y + 4), Paint()
           ..color = const Color(0xFFE0BD7C)..strokeWidth = 1);
       }
-    }
-    for (var y = 36.0; y < size.height; y += 44) {
-      canvas.drawLine(Offset(9, y), Offset(size.width - 9, y), Paint()
-        ..color = const Color(0xFF76502F)..strokeWidth = 2.2);
     }
     // Hanging vines and broad leaves in the outer margins.
     for (var side = 0; side < 2; side++) {
@@ -162,7 +217,7 @@ class Panel extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFB98245), Color(0xFF80502D), Color(0xFF59351F)],
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
           stops: [0, 0.48, 1],
         ),
         borderRadius: BorderRadius.circular(14),
@@ -200,7 +255,7 @@ class ScreenHeader extends StatelessWidget {
               IconButton(
                 iconSize: 28,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                color: const Color(0xFFFFE5B0),
+                color: const Color(0xFFF6EDC9),
                 icon: const Icon(Icons.arrow_back_rounded),
                 tooltip: 'Back',
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
@@ -211,7 +266,7 @@ class ScreenHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFE8BD), shadows: [Shadow(color: Color(0xAA241307), blurRadius: 3, offset: Offset(0, 2))]),
+                    color: Color(0xFFF6EDC9), shadows: [Shadow(color: Color(0xAA241307), blurRadius: 3, offset: Offset(0, 2))]),
                 ),
               ),
               const Icon(Icons.eco_rounded, color: Color(0xFF9BC46C), size: 25),
@@ -245,10 +300,10 @@ class GameButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (colors, fg) = switch (kind) {
-      ButtonKind.primary => (<Color>[const Color(0xFFC18A4E), const Color(0xFF704126)], const Color(0xFFFFF0D2)),
-      ButtonKind.gold => (<Color>[const Color(0xFFE8B95E), const Color(0xFF9A5B2A)], const Color(0xFFFFF4D9)),
-      ButtonKind.teal => (<Color>[const Color(0xFF6D8C4C), const Color(0xFF304D32)], const Color(0xFFFFF0D2)),
-      ButtonKind.ghost => (<Color>[const Color(0xFF9C6A3C), const Color(0xFF65402A)], const Color(0xFFFFE8BD)),
+      ButtonKind.primary => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFF6EDC9)),
+      ButtonKind.gold => (<Color>[const Color(0xFF89552F), const Color(0xFF56351F)], const Color(0xFFF6EDC9)),
+      ButtonKind.teal => (<Color>[const Color(0xFF536F3D), const Color(0xFF2F4B2D)], const Color(0xFFF6EDC9)),
+      ButtonKind.ghost => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFF6EDC9)),
     };
     final enabled = onPressed != null;
     final radius = BorderRadius.circular(12);
@@ -310,7 +365,7 @@ class _HangingWoodSignPainter extends CustomPainter {
     final plank = RRect.fromRectAndRadius(rect, const Radius.circular(10));
     canvas.drawRRect(plank, Paint()..shader = const LinearGradient(
       begin: Alignment.topCenter, end: Alignment.bottomCenter,
-      colors: [Color(0xFFC18A4E), Color(0xFF89552F), Color(0xFF57351F)],
+      colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
     ).createShader(rect));
     canvas.drawRRect(plank, Paint()..style = PaintingStyle.stroke..strokeWidth = 2
       ..color = const Color(0xFFE0B777));
