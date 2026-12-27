@@ -28,6 +28,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
   late BoardDifficulty _board;
   late GameVariant _variant;
   final List<TextEditingController> _controllers = [];
+  final ScrollController _setupScrollController = ScrollController();
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
     for (final c in _controllers) {
       c.dispose();
     }
+    _setupScrollController.dispose();
     super.dispose();
   }
 
@@ -127,9 +129,11 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
 
   Widget _playerCard(int i) {
     final p = _players[i];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Panel(
+    return KeyedSubtree(
+      key: ValueKey('player-card-$i'),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Panel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -222,6 +226,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -235,8 +240,17 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
             children: [
               ScreenHeader(title: widget.editOnly ? 'Players' : 'Player Setup'),
               Expanded(
-                child: ResponsiveBody(
-                  child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    controller: _setupScrollController,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -308,7 +322,10 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                       ),
                       const SizedBox(height: 16),
                       for (var i = 0; i < _count; i++) _playerCard(i),
-                    ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
