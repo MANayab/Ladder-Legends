@@ -83,27 +83,33 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
       isTrue,
       reason: '$name contains text outside the jungle cream/gold palette: $foreground',
     );
-    final length = renderObject.text.toPlainText().length;
-    final boxes = renderObject.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length));
-    if (boxes.isEmpty) continue;
+    final origin = renderObject.localToGlobal(Offset.zero) - boundaryOrigin;
+    final width = renderObject.size.width;
+    final height = renderObject.size.height;
+    final left = origin.dx;
+    final top = origin.dy;
+    final right = left + width;
+    final bottom = top + height;
+    final centerX = (left + right) / 2;
+    final centerY = (top + bottom) / 2;
     var bestContrast = 0.0;
     var sampledPixel = false;
-    for (final box in boxes) {
-      final a = renderObject.localToGlobal(Offset(box.left, box.top)) - boundaryOrigin;
-      final b = renderObject.localToGlobal(Offset(box.right, box.bottom)) - boundaryOrigin;
-      for (final point in [
-        Offset(a.dx + 1.5, a.dy + 1.5),
-        Offset(b.dx - 1.5, a.dy + 1.5),
-        Offset(a.dx + 1.5, b.dy - 1.5),
-        Offset(b.dx - 1.5, b.dy - 1.5),
-      ]) {
-        final x = point.dx.floor();
-        final y = point.dy.floor();
-        if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
-        final background = _pixel(rgba, x, y, image.width);
-        sampledPixel = true;
-        bestContrast = math.max(bestContrast, _contrast(foreground, background)).toDouble();
-      }
+    // Sample just outside the glyph layout box. These pixels are the actual
+    // wood plank or jungle backdrop immediately behind that text.
+    for (final point in [
+      Offset(left - 3, centerY),
+      Offset(right + 3, centerY),
+      Offset(centerX, top - 3),
+      Offset(centerX, bottom + 3),
+      Offset(left + 3, top - 3),
+      Offset(right - 3, bottom + 3),
+    ]) {
+      final x = point.dx.floor();
+      final y = point.dy.floor();
+      if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
+      final background = _pixel(rgba, x, y, image.width);
+      sampledPixel = true;
+      bestContrast = math.max(bestContrast, _contrast(foreground, background)).toDouble();
     }
     if (!sampledPixel) continue;
     expect(
