@@ -72,6 +72,7 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
   final output = Directory('build/screen-previews')..createSync(recursive: true);
   File('${output.path}/$name.png').writeAsBytesSync(png.buffer.asUint8List());
 
+  final boundaryOrigin = boundary.localToGlobal(Offset.zero);
   var checkedText = 0;
   for (final element in find.byType(Text, skipOffstage: false).evaluate()) {
     final renderObject = element.renderObject;
@@ -88,8 +89,8 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
     var bestContrast = 0.0;
     var sampledPixel = false;
     for (final box in boxes) {
-      final a = renderObject.localToGlobal(Offset(box.left, box.top));
-      final b = renderObject.localToGlobal(Offset(box.right, box.bottom));
+      final a = renderObject.localToGlobal(Offset(box.left, box.top)) - boundaryOrigin;
+      final b = renderObject.localToGlobal(Offset(box.right, box.bottom)) - boundaryOrigin;
       for (final point in [
         Offset(a.dx + 1.5, a.dy + 1.5),
         Offset(b.dx - 1.5, a.dy + 1.5),
