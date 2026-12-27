@@ -60,9 +60,15 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
   await tester.pump(Duration(milliseconds: name == 'splash' ? 1500 : 80));
 
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_previewKey));
-  final image = await boundary.toImage(pixelRatio: 1);
-  final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-  final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+  final capture = await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+    return (image: image, rgba: rgba, png: png);
+  });
+  final image = capture!.image;
+  final rgba = capture.rgba;
+  final png = capture.png;
   final output = Directory('build/screen-previews')..createSync(recursive: true);
   File('${output.path}/$name.png').writeAsBytesSync(png.buffer.asUint8List());
 
