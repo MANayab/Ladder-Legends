@@ -15,7 +15,7 @@ class SettingsScreen extends StatelessWidget {
         type: MaterialType.transparency,
         child: SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          secondary: Icon(icon, size: 30),
+          secondary: Icon(icon, size: 30, color: const Color(0xFFF6EDC9)),
           title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           subtitle: Text(subtitle, style: const TextStyle(fontSize: 14)),
           value: value,
@@ -43,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
                                 app.extraTurnOnSix, app.setExtraTurn),
                             const ListTile(
                               contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              leading: Icon(Icons.flag_rounded, size: 30),
+                              leading: Icon(Icons.flag_rounded, size: 30, color: Color(0xFFF6EDC9)),
                               title: Text('Exact roll to finish', style: TextStyle(fontWeight: FontWeight.w800)),
                               subtitle: Text('A player must land exactly on square 100 to win.', style: TextStyle(fontSize: 14)),
                             ),
@@ -66,7 +66,7 @@ class SettingsScreen extends StatelessWidget {
                                 app.flatView, app.setFlatView),
                             ListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              leading: const Icon(Icons.aspect_ratio_rounded, size: 30),
+                              leading: const Icon(Icons.aspect_ratio_rounded, size: 30, color: Color(0xFFFFD36A)),
                               title: const Text('Board zoom / tilt', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                               subtitle: Text(switch (app.boardPresentation) {
                                 1 => 'Full width · stronger tilt',
