@@ -45,24 +45,46 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const SizedBox(width: 150, height: 150, child: CustomPaint(painter: LogoPainter())),
                 const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    kAppName,
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w900,
-                      color: titleColor,
-                      shadows: const [Shadow(color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 3))],
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
                     ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE0B777), width: 1.4),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 4)),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 2),
-                const Text(kGameDescriptor, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(
-                  kGameTagline,
-                  style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: const Color(0xFFF6EDC9)),
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          kAppName,
+                          style: TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w900,
+                            color: titleColor,
+                            shadows: const [Shadow(color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 3))],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(kGameDescriptor, textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      const Text(
+                        kGameTagline,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Color(0xFFF6EDC9)),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 26),
                 GameButton(
