@@ -108,7 +108,7 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
     expect(
       bestContrast,
       greaterThanOrEqualTo(4.5),
-      reason: '$name text must reach 4.5:1 against a sampled real pixel of its rendered background.',
+      reason: '$name text "${renderObject.text.toPlainText()}" must reach 4.5:1 against a sampled real pixel of its rendered background.',
     );
     checkedText++;
   }

@@ -58,7 +58,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   const SizedBox(height: 12),
                   Opacity(
                     opacity: fade,
-                    child: Column(
+                    child: Container(
+                      width: math.min(width * 0.90, 360.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE0B777), width: 1.5),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x99000000), blurRadius: 14, offset: Offset(0, 6)),
+                        ],
+                      ),
+                      child: Column(
                       children: [
                         Text(
                           kAppName,
@@ -87,6 +102,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: const Color(0xFFF6EDC9)),
                         ),
                       ],
+                      ),
                     ),
                   ),
                 ],
