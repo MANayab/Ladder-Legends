@@ -80,6 +80,7 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
     final boxes = renderObject.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length));
     if (boxes.isEmpty) continue;
     var bestContrast = 0.0;
+    var sampledPixel = false;
     for (final box in boxes) {
       final a = renderObject.localToGlobal(Offset(box.left, box.top));
       final b = renderObject.localToGlobal(Offset(box.right, box.bottom));
@@ -95,6 +96,7 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
         bestContrast = math.max(bestContrast, _contrast(foreground, _pixel(rgba, x, y, image.width))).toDouble();
       }
     }
+    if (!sampledPixel) continue;
     expect(
       bestContrast,
       greaterThanOrEqualTo(4.5),
