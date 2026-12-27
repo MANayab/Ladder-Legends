@@ -93,7 +93,9 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
         final x = point.dx.floor();
         final y = point.dy.floor();
         if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
-        bestContrast = math.max(bestContrast, _contrast(foreground, _pixel(rgba, x, y, image.width))).toDouble();
+        final background = _pixel(rgba, x, y, image.width);
+        sampledPixel = true;
+        bestContrast = math.max(bestContrast, _contrast(foreground, background)).toDouble();
       }
     }
     if (!sampledPixel) continue;
