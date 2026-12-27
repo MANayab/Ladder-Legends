@@ -47,7 +47,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             animation: _controller,
             builder: (context, _) {
               final pop = Curves.elasticOut.transform(math.min(1.0, _controller.value * 1.6));
-              final fade = Curves.easeIn.transform(((_controller.value - 0.35) / 0.4).clamp(0.0, 1.0).toDouble());
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -56,9 +55,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: SizedBox(width: logo, height: logo, child: const CustomPaint(painter: LogoPainter())),
                   ),
                   const SizedBox(height: 12),
-                  Opacity(
-                    opacity: fade,
-                    child: Container(
+                  Container(
                       width: math.min(width * 0.90, 360.0),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                       decoration: BoxDecoration(
@@ -104,7 +101,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ],
                       ),
                     ),
-                  ),
                 ],
               );
             },
