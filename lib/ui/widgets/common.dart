@@ -44,6 +44,7 @@ class ThemedBackground extends StatelessWidget {
       onSecondary: cream,
       surface: wood,
       onSurface: cream,
+      onSurfaceVariant: cream,
     );
     final jungleTheme = base.copyWith(
       brightness: Brightness.dark,
@@ -54,7 +55,7 @@ class ThemedBackground extends StatelessWidget {
       iconTheme: const IconThemeData(color: cream),
       inputDecorationTheme: InputDecorationTheme(
         labelStyle: const TextStyle(color: cream),
-        hintStyle: TextStyle(color: cream.withValues(alpha: 0.82)),
+        hintStyle: const TextStyle(color: cream),
         counterStyle: const TextStyle(color: cream),
         filled: true,
         fillColor: const Color(0xFF56351F),
