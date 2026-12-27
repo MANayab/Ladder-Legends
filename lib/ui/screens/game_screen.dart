@@ -74,7 +74,7 @@ class _LegendLine extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(children: [
-      CircleAvatar(radius: 15, backgroundColor: color, child: Text(icon, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
+      CircleAvatar(radius: 15, backgroundColor: color, child: Text(icon, style: const TextStyle(color: Color(0xFFF6EDC9), fontWeight: FontWeight.w900))),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),

@@ -94,7 +94,7 @@ class _ThemeCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                          color: selected ? kGold : textColor.withValues(alpha: 0.6)),
+                          color: selected ? kGold : textColor),
                       const SizedBox(width: 6),
                       Text(selected ? 'Selected' : 'Tap to use',
                           style: TextStyle(fontWeight: FontWeight.w700, color: textColor)),

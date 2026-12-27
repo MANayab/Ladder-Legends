@@ -254,7 +254,7 @@ class ScreenHeader extends StatelessWidget {
               IconButton(
                 iconSize: 28,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                color: const Color(0xFFFFE5B0),
+                color: const Color(0xFFF6EDC9),
                 icon: const Icon(Icons.arrow_back_rounded),
                 tooltip: 'Back',
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
@@ -265,7 +265,7 @@ class ScreenHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFE8BD), shadows: [Shadow(color: Color(0xAA241307), blurRadius: 3, offset: Offset(0, 2))]),
+                    color: Color(0xFFF6EDC9), shadows: [Shadow(color: Color(0xAA241307), blurRadius: 3, offset: Offset(0, 2))]),
                 ),
               ),
               const Icon(Icons.eco_rounded, color: Color(0xFF9BC46C), size: 25),

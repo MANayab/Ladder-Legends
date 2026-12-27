@@ -81,7 +81,7 @@ Future<void> _renderAndCheck(WidgetTester tester, AppState state, Widget screen,
     expect(
       foreground == _cream || foreground == _gold,
       isTrue,
-      reason: '$name contains text outside the jungle cream/gold palette: $foreground',
+      reason: '$name text "${renderObject.text.toPlainText()}" uses a color outside the jungle cream/gold palette: $foreground',
     );
     final origin = renderObject.localToGlobal(Offset.zero) - boundaryOrigin;
     final width = renderObject.size.width;
