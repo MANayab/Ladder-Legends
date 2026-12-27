@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ladder_legends/services/app_state.dart';
+import 'package:ladder_legends/theme/game_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('theme selector exposes only the Jungle theme', () {
+    expect(kThemes.map((theme) => theme.id).toList(), ['jungle']);
+  });
 
   test('legacy candy, neon and jungle theme IDs migrate to persisted jungle', () async {
     const legacyIds = ['candy', 'neon', 'jungle'];
