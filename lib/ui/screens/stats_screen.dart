@@ -74,9 +74,13 @@ class StatsScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('Wins by character', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                      Panel(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        child: const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('Wins by character',
+                            style: TextStyle(color: Color(0xFFF6EDC9), fontSize: 18, fontWeight: FontWeight.w900)),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       for (final c in GameCharacter.values) ...[
