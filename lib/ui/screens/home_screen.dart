@@ -34,8 +34,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppScope.of(context).theme;
-    final titleColor = t.isDark ? kGold : kPurple;
+    const titleColor = t.isDark ? kGold : kPurple;
     return Scaffold(
       body: ThemedBackground(
         child: SafeArea(
@@ -64,7 +63,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   kGameTagline,
-                  style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: t.isDark ? kTeal : kTealDark),
+                  style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: const Color(0xFFF6EDC9)),
                 ),
                 const SizedBox(height: 26),
                 GameButton(

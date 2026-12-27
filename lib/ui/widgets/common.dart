@@ -30,9 +30,62 @@ class ThemedBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const cream = Color(0xFFF6EDC9);
+    const gold = Color(0xFFFFD36A);
+    const wood = Color(0xFF684126);
+    final base = Theme.of(context);
+    final jungleTheme = base.copyWith(
+      scaffoldBackgroundColor: Colors.transparent,
+      colorScheme: base.colorScheme.copyWith(
+        primary: gold,
+        onPrimary: cream,
+        secondary: gold,
+        onSecondary: cream,
+        surface: wood,
+        onSurface: cream,
+      ),
+      textTheme: base.textTheme.apply(bodyColor: cream, displayColor: cream),
+      primaryTextTheme: base.primaryTextTheme.apply(bodyColor: cream, displayColor: cream),
+      iconTheme: const IconThemeData(color: cream),
+      inputDecorationTheme: InputDecorationTheme(
+        labelStyle: const TextStyle(color: cream),
+        hintStyle: TextStyle(color: cream.withValues(alpha: 0.82)),
+        counterStyle: const TextStyle(color: cream),
+        filled: true,
+        fillColor: const Color(0xFF56351F),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: gold.withValues(alpha: 0.75)),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: gold, width: 2),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: const WidgetStatePropertyAll(cream),
+          backgroundColor: const WidgetStatePropertyAll(wood),
+          side: const WidgetStatePropertyAll(BorderSide(color: gold, width: 1.2)),
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: wood,
+        selectedColor: const Color(0xFF80502D),
+        labelStyle: const TextStyle(color: cream),
+        secondaryLabelStyle: const TextStyle(color: cream),
+        side: const BorderSide(color: gold, width: 1),
+      ),
+    );
     return CustomPaint(
       painter: _JungleBackdropPainter(),
-      child: child,
+      child: Theme(
+        data: jungleTheme,
+        child: DefaultTextStyle(
+          style: const TextStyle(color: cream),
+          child: child,
+        ),
+      ),
     );
   }
 }
@@ -73,10 +126,6 @@ class _JungleBackdropPainter extends CustomPainter {
         canvas.drawLine(Offset(x - 2, y), Offset(x + 2, y + 4), Paint()
           ..color = const Color(0xFFE0BD7C)..strokeWidth = 1);
       }
-    }
-    for (var y = 36.0; y < size.height; y += 44) {
-      canvas.drawLine(Offset(9, y), Offset(size.width - 9, y), Paint()
-        ..color = const Color(0xFF76502F)..strokeWidth = 2.2);
     }
     // Hanging vines and broad leaves in the outer margins.
     for (var side = 0; side < 2; side++) {

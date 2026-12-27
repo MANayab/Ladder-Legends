@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/branding.dart';
-import '../../services/app_state.dart';
 
 /// Shared studio footer used by the home menu and Settings.
 class BrandFooter extends StatelessWidget {
@@ -9,9 +8,8 @@ class BrandFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppScope.of(context).theme.isDark;
-    final ink = dark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33);
-    final muted = dark ? Colors.white.withValues(alpha: 0.88) : const Color(0xFF302840);
+    const ink = Color(0xFFF6EDC9);
+    const muted = Color(0xFFF6EDC9);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

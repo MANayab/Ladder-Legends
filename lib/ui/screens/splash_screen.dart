@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../constants/branding.dart';
-import '../../services/app_state.dart';
-import '../../theme/game_theme.dart';
 import '../painters/logo_painter.dart';
 import '../widgets/common.dart';
 import 'home_screen.dart';
@@ -39,8 +37,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final t = AppScope.of(context).theme;
-    final titleColor = t.isDark ? kGold : kPurple;
+    const titleColor = Color(0xFFF6EDC9);
     final width = MediaQuery.of(context).size.width;
     final logo = math.min(width * 0.55, math.min(240.0, MediaQuery.of(context).size.height * 0.25));
     return Scaffold(
@@ -75,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         const SizedBox(height: 4),
                         Text(kStudioWordmark, textAlign: TextAlign.center, style: TextStyle(
                           fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 3.0,
-                          color: t.isDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33),
+                          color: const Color(0xFFF6EDC9),
                         )),
                         const SizedBox(height: 3),
                         Text(kSplashCreditLine, textAlign: TextAlign.center, style: TextStyle(
@@ -87,7 +84,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         const SizedBox(height: 10),
                         Text(
                           kGameTagline,
-                          style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: t.isDark ? kTeal : kTealDark),
+                          style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: const Color(0xFFF6EDC9)),
                         ),
                       ],
                     ),

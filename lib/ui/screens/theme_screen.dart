@@ -53,14 +53,18 @@ class _ThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = theme.isDark ? Colors.white : const Color(0xFF3B2A52);
+    const textColor = Color(0xFFF6EDC9);
     return InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: theme.background, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFB98245), Color(0xFF80502D), Color(0xFF59351F)],
+          ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: selected ? kGold : theme.border.withValues(alpha: 0.5), width: selected ? 3.5 : 1.5),
         ),
@@ -85,7 +89,7 @@ class _ThemeCard extends StatelessWidget {
                 children: [
                   Text(theme.name, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: textColor)),
                   const SizedBox(height: 4),
-                  Text(theme.tagline, style: TextStyle(fontSize: 14, color: textColor.withValues(alpha: 0.85))),
+                  Text(theme.tagline, style: TextStyle(fontSize: 14, color: textColor)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
