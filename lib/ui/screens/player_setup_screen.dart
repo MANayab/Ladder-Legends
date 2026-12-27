@@ -329,6 +329,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                   ),
                 ),
               ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 child: ConstrainedBox(
