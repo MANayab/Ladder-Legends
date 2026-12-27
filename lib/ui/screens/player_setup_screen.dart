@@ -101,6 +101,30 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
     Navigator.of(context).push(fadeSlideRoute<void>(GameScreen(config: config)));
   }
 
+  Widget _woodLabel(String text, {double fontSize = 16, bool bold = true}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
+        ),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: const Color(0xFFD6B66C), width: 1),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: const Color(0xFFF6EDC9),
+          fontSize: fontSize,
+          fontWeight: bold ? FontWeight.w900 : FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   Widget _playerCard(int i) {
     final p = _players[i];
     return Padding(
@@ -216,7 +240,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('Mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Mode'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -232,7 +256,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text('Game', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Game'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -247,9 +271,9 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(_variant.description, style: const TextStyle(fontSize: 12)),
+                      _woodLabel(_variant.description, fontSize: 12, bold: false),
                       const SizedBox(height: 14),
-                      const Text('Players', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel('Players'),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
@@ -268,8 +292,7 @@ class _PlayerSetupScreenState extends State<PlayerSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(quick ? 'Board (random in Quick Match)' : 'Board',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                      _woodLabel(quick ? 'Board (random in Quick Match)' : 'Board'),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
