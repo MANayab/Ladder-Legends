@@ -40,6 +40,7 @@ class BrandFooter extends StatelessWidget {
           color: muted, fontSize: 13, fontWeight: FontWeight.w600,
         )),
       ],
+      ),
     );
   }
 }
