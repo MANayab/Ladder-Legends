@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/game_theme.dart';
 import '../widgets/common.dart';
 
 class HowToPlayScreen extends StatelessWidget {
@@ -35,7 +34,7 @@ class HowToPlayScreen extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(rule.$1, size: 30, color: kPurpleLight),
+                              Icon(rule.$1, size: 30, color: const Color(0xFFF6EDC9)),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
