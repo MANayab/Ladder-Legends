@@ -63,7 +63,7 @@ class _ThemeCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFB98245), Color(0xFF80502D), Color(0xFF59351F)],
+            colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
           ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: selected ? kGold : theme.border.withValues(alpha: 0.5), width: selected ? 3.5 : 1.5),

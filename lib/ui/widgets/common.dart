@@ -211,7 +211,7 @@ class Panel extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFB98245), Color(0xFF80502D), Color(0xFF59351F)],
+          colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
           stops: [0, 0.48, 1],
         ),
         borderRadius: BorderRadius.circular(14),
@@ -294,10 +294,10 @@ class GameButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (colors, fg) = switch (kind) {
-      ButtonKind.primary => (<Color>[const Color(0xFFC18A4E), const Color(0xFF704126)], const Color(0xFFFFF0D2)),
-      ButtonKind.gold => (<Color>[const Color(0xFFE8B95E), const Color(0xFF9A5B2A)], const Color(0xFFFFF4D9)),
-      ButtonKind.teal => (<Color>[const Color(0xFF6D8C4C), const Color(0xFF304D32)], const Color(0xFFFFF0D2)),
-      ButtonKind.ghost => (<Color>[const Color(0xFF9C6A3C), const Color(0xFF65402A)], const Color(0xFFFFE8BD)),
+      ButtonKind.primary => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFFFF0D2)),
+      ButtonKind.gold => (<Color>[const Color(0xFF89552F), const Color(0xFF56351F)], const Color(0xFFFFF4D9)),
+      ButtonKind.teal => (<Color>[const Color(0xFF536F3D), const Color(0xFF2F4B2D)], const Color(0xFFFFF0D2)),
+      ButtonKind.ghost => (<Color>[const Color(0xFF80502D), const Color(0xFF59351F)], const Color(0xFFFFE8BD)),
     };
     final enabled = onPressed != null;
     final radius = BorderRadius.circular(12);
@@ -359,7 +359,7 @@ class _HangingWoodSignPainter extends CustomPainter {
     final plank = RRect.fromRectAndRadius(rect, const Radius.circular(10));
     canvas.drawRRect(plank, Paint()..shader = const LinearGradient(
       begin: Alignment.topCenter, end: Alignment.bottomCenter,
-      colors: [Color(0xFFC18A4E), Color(0xFF89552F), Color(0xFF57351F)],
+      colors: [Color(0xFF80502D), Color(0xFF684126), Color(0xFF432819)],
     ).createShader(rect));
     canvas.drawRRect(plank, Paint()..style = PaintingStyle.stroke..strokeWidth = 2
       ..color = const Color(0xFFE0B777));
