@@ -34,7 +34,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const titleColor = t.isDark ? kGold : kPurple;
+    const titleColor = Color(0xFFF6EDC9);
     return Scaffold(
       body: ThemedBackground(
         child: SafeArea(

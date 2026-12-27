@@ -77,7 +77,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         const SizedBox(height: 3),
                         Text(kSplashCreditLine, textAlign: TextAlign.center, style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w600,
-                          color: t.isDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF241C33),
+                          color: const Color(0xFFF6EDC9),
                         )),
                         const SizedBox(height: 5),
                         const Text(kGameDescriptor, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
