@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../constants/branding.dart';
 
 import '../../models/player_config.dart';
-import '../../services/app_state.dart';
 import '../../theme/game_theme.dart';
 import '../painters/logo_painter.dart';
 import '../widgets/common.dart';
