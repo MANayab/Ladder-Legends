@@ -20,7 +20,7 @@ void main() {
         child: const MaterialApp(home: PlayerSetupScreen()),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 120));
 
     final lastCard = find.byKey(const ValueKey('player-card-3'));
     final startButton = find.text('START GAME');
@@ -29,7 +29,7 @@ void main() {
     expect(tester.getRect(startButton).bottom, lessThanOrEqualTo(800));
 
     await tester.ensureVisible(lastCard);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     final cardRect = tester.getRect(lastCard);
     final buttonRect = tester.getRect(startButton);
