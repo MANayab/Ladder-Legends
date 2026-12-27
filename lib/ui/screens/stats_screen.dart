@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/character.dart';
 import '../../services/app_state.dart';
-import '../../theme/game_theme.dart';
 import '../widgets/character_avatar.dart';
 import '../widgets/common.dart';
 
@@ -34,7 +33,7 @@ class StatsScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: kPurpleLight, size: 28),
+            Icon(icon, color: const Color(0xFFFFD36A), size: 28),
             const SizedBox(height: 4),
             Text('$value', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
             Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
