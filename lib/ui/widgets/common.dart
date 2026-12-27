@@ -34,16 +34,21 @@ class ThemedBackground extends StatelessWidget {
     const gold = Color(0xFFFFD36A);
     const wood = Color(0xFF684126);
     final base = Theme.of(context);
+    final jungleScheme = ColorScheme.fromSeed(
+      seedColor: gold,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: gold,
+      onPrimary: cream,
+      secondary: gold,
+      onSecondary: cream,
+      surface: wood,
+      onSurface: cream,
+    );
     final jungleTheme = base.copyWith(
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: Colors.transparent,
-      colorScheme: base.colorScheme.copyWith(
-        primary: gold,
-        onPrimary: cream,
-        secondary: gold,
-        onSecondary: cream,
-        surface: wood,
-        onSurface: cream,
-      ),
+      colorScheme: jungleScheme,
       textTheme: base.textTheme.apply(bodyColor: cream, displayColor: cream),
       primaryTextTheme: base.primaryTextTheme.apply(bodyColor: cream, displayColor: cream),
       iconTheme: const IconThemeData(color: cream),
